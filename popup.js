@@ -1,6 +1,8 @@
 import {$, request, report} from './ui.js';
-$('#options').addEventListener('click', () => chrome.runtime.openOptionsPage());
+let configured = true;
+$('#options').addEventListener('click', () => configured ? chrome.runtime.openOptionsPage() : chrome.tabs.create({url: chrome.runtime.getURL('settings.html')}));
 request('state').then(({settings, events, domains}) => {
+  configured = settings.configured;
   $('#heading').textContent = settings.enabled ? 'A little breathing room.' : 'Protection is off.';
   $('#protection').textContent = settings.enabled ? `${settings.mode === 'block' ? 'Blocking' : `${settings.minutes}-minute cooling-off`} · ${domains.length} listed domains` : 'Open your plan to turn protection back on.';
   $('#reminder').textContent = settings.reason || 'Make room for what matters.';

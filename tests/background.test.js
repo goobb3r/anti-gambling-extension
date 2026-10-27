@@ -23,7 +23,7 @@ globalThis.chrome = {
     async getDynamicRules() { return clone(dynamicRules); }, async updateDynamicRules({addRules}) { dynamicRules = clone(addRules); },
     async getSessionRules() { return clone(sessionRules); }, async updateSessionRules({addRules}) { sessionRules = clone(addRules); }
   },
-  tabs: {async query() { return clone(tabs); }, async update(id, value) { updates.push({id, ...value}); const tab = tabs.find(t => t.id === id); if (tab) Object.assign(tab, value); }},
+  tabs: {async create(value) { tabs.push({id: tabs.length + 1, ...value}); }, async query() { return clone(tabs); }, async update(id, value) { updates.push({id, ...value}); const tab = tabs.find(t => t.id === id); if (tab) Object.assign(tab, value); }},
   alarms: {async clear(name) { return alarms.delete(name); }, async create(name, value) { alarms.set(name, value); }, onAlarm: {addListener: f => listeners.alarm = f}}
 };
 await import('../background.js');

@@ -55,10 +55,20 @@ try {
     for (let i = 0; i < 50; i++) { try { if (await evaluate(expression)) return; } catch {} await wait(100); }
     throw new Error(`Browser condition failed: ${expression}`);
   }
+  const errors = [];
+  socket.addEventListener('message', event => { const m = JSON.parse(event.data); if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.text); });
+  await cdp('Runtime.enable');
+  await cdp('Emulation.setDeviceMetricsOverride', {width:1440,height:1100,deviceScaleFactor:1,mobile:false});
   await cdp('Page.navigate', {url: `${extensionRoot}options.html`});
+  await until(`document.querySelector('#protection-badge')?.textContent === 'On'`);
+  assert.equal(await evaluate(`document.querySelector('#recent-empty').hidden`), false);
+  assert.equal(await evaluate(`document.querySelector('#settings') === null`), true);
+  await evaluate(`document.querySelector('a[href="settings.html"]').click()`);
   await until(`document.querySelector('#activity')?.value.length > 0`);
-  await evaluate(`document.querySelector('#custom').value = 'example.com'; document.querySelector('#settings').requestSubmit()`);
+  await evaluate(`document.querySelector('#custom').value = 'example.com'; document.querySelector('#reason').value = 'More time for the people I care about.'; document.querySelector('#settings').requestSubmit()`);
   await until(`document.querySelector('#status')?.textContent === 'Your plan is saved.'`);
+  const settingsShot = await cdp('Page.captureScreenshot', {format:'png',captureBeyondViewport:true});
+  await writeFile(path.join(profile, 'settings-preview.png'), Buffer.from(settingsShot.data, 'base64'));
   await cdp('Page.navigate', {url:'https://example.com/'});
   await until(`location.href.includes('/pause.html?site=example.com') && document.querySelector('#explanation')?.textContent.includes('block')`);
   assert.equal(await evaluate(`document.querySelector('#continue-section').hidden`), true);
@@ -71,8 +81,29 @@ try {
   await evaluate(`document.querySelector('#leave').click()`);
   await until(`location.href.endsWith('/left.html')`);
   await cdp('Page.navigate', {url: `${extensionRoot}options.html`});
-  await until(`document.querySelector('#activity')?.value.length > 0`);
+  await until(`document.querySelector('#left')?.textContent === '1'`);
   assert.equal(await evaluate(`document.querySelector('#left').textContent`), '1');
+  assert.equal(await evaluate(`document.querySelector('#reason').textContent`), 'More time for the people I care about.');
+  assert.equal(await evaluate(`document.querySelectorAll('#chart .chart-column').length`), 7);
+  assert.equal(await evaluate(`document.querySelectorAll('#recent tr').length`), 1);
+  // A fixture outside the seven-day range verifies date filtering in this disposable profile.
+  await evaluate(`(async()=>{const {events}=await chrome.storage.local.get('events');events.push({id:'older-fixture',site:'example.org',startedAt:Date.now()-10*86400000,actions:['left']});await chrome.storage.local.set({events});})()`);
+  await evaluate(`document.querySelector('#period').value='30';document.querySelector('#period').dispatchEvent(new Event('change'))`);
+  await until(`document.querySelector('#left')?.textContent === '2'`);
+  assert.equal(await evaluate(`document.querySelectorAll('#chart .chart-column').length`), 30);
+  await evaluate(`document.querySelector('#period').value='7';document.querySelector('#period').dispatchEvent(new Event('change'))`);
+  await until(`document.querySelector('#left')?.textContent === '1'`);
+  await cdp('Emulation.setDeviceMetricsOverride', {width:1440,height:1100,deviceScaleFactor:1,mobile:false});
+  const dashboardShot = await cdp('Page.captureScreenshot', {format:'png',captureBeyondViewport:true});
+  await writeFile(path.join(profile, 'dashboard-preview.png'), Buffer.from(dashboardShot.data, 'base64'));
+  await cdp('Emulation.setDeviceMetricsOverride', {width:390,height:844,deviceScaleFactor:1,mobile:true});
+  assert.equal(await evaluate(`document.documentElement.scrollWidth <= innerWidth`), true);
+  const mobileShot = await cdp('Page.captureScreenshot', {format:'png',captureBeyondViewport:true});
+  await writeFile(path.join(profile, 'dashboard-mobile.png'), Buffer.from(mobileShot.data, 'base64'));
+  await cdp('Page.navigate', {url: `${extensionRoot}settings.html`});
+  await until(`document.querySelector('#activity')?.value.length > 0`);
+  assert.equal(await evaluate(`document.documentElement.scrollWidth <= innerWidth`), true);
+  await cdp('Emulation.setDeviceMetricsOverride', {width:1440,height:1100,deviceScaleFactor:1,mobile:false});
   await evaluate(`document.querySelector('#mode').value='cooldown'; document.querySelector('#minutes').value='1'; document.querySelector('#settings').requestSubmit()`);
   await until(`document.querySelector('#status')?.textContent === 'Your plan is saved.'`);
   await cdp('Page.navigate', {url:'https://example.com/'});
@@ -83,7 +114,9 @@ try {
   await until(`document.querySelector('#continue')?.disabled === false`);
   await evaluate(`document.querySelector('#continue').click()`);
   await until(`location.hostname === 'example.com'`);
-  console.log('PASS: real-browser redirect, block mode, coping action, leave tracking, cooldown gate, and temporary access.');
+  assert.deepEqual(errors, []);
+  console.log('PASS: dashboard navigation, empty state, saved reminder, live data, 7/30-day filters, mobile overflow, redirect, block mode, coping action, leave tracking, cooldown gate, and temporary access.');
+  console.log(`Dashboard screenshot: ${path.join(profile, 'dashboard-preview.png')}`);
   console.log(`Screenshot: ${screenshotPath}`);
   console.log(`Temporary browser profile: ${profile}`);
 } finally {

@@ -7,8 +7,14 @@ A dependency-free Chrome Manifest V3 extension for interrupting visits to listed
 1. Open `chrome://extensions` in Chrome 120 or newer.
 2. Enable **Developer mode**.
 3. Click **Load unpacked** and select this folder.
-4. The personal-plan page opens. Blocking is enabled by default; choose a mode, reminder, coping action, optional email contact, and resource region. Save the plan.
+4. Settings opens on first installation. Blocking is enabled by default; choose a mode, reminder, coping action, optional email contact, and resource region. Save the plan.
 5. Pin Pause from Chrome's Extensions menu for quick access.
+
+## Dashboard and settings
+
+**Your plan** is the dashboard: your personal reminder, protection status, domain count, coping action, support links, daily interruption chart, and five most recent episodes. Use the period selector to view the last 7 or 30 calendar days, including today, in your browser's local timezone. Data updates when activity or settings change. All figures use real local records; a new installation displays an empty state.
+
+**Settings** is a separate page accessible from the sidebar and dashboard edit links. It contains protection controls, reminders, support contact, domain management, and privacy/data deletion. Existing saved settings and activity are preserved. The toolbar opens setup for an unconfigured installation and the dashboard after setup.
 
 After editing source files, click **Reload** on the extension card and refresh any open extension pages.
 
@@ -55,4 +61,4 @@ The design uses access restrictions, personal planning, and optional support. A 
 
 ## Files
 
-`background.js`: rule enforcement, deadlines, actions, storage. `core.js`: domain list and pure logic. `options.*`: setup and activity. `pause.*`: interruption. `popup.*`: toolbar status. `ui.js` / `styles.css`: shared interface.
+`background.js`: rule enforcement, deadlines, actions, storage. `core.js`: domain list and pure logic. `options.*`: dashboard. `settings.*`: configuration and data controls. `dashboard.css`: dashboard/settings layout. `pause.*`: interruption. `popup.*`: toolbar status. `ui.js` / `styles.css`: shared utilities and interruption/popup styling.

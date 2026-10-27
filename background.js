@@ -101,7 +101,7 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
 chrome.runtime.onInstalled.addListener(({reason}) => serial(async () => {
   await chrome.storage.local.setAccessLevel({accessLevel: 'TRUSTED_CONTEXTS'});
   await syncRules((await readState()).settings);
-  if (reason === 'install') await chrome.runtime.openOptionsPage();
+  if (reason === 'install') await chrome.tabs.create({url: chrome.runtime.getURL('settings.html')});
 }));
 chrome.runtime.onStartup.addListener(() => serial(async () => {
   await chrome.storage.session.set({grants: {}});
