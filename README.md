@@ -1,4 +1,4 @@
-# Pause — browser extension MVP
+# Steady — browser extension MVP
 
 A dependency-free Chrome Manifest V3 extension for interrupting visits to listed gambling websites. All personal data stays in `chrome.storage.local`. No telemetry, remote code, or backend.
 
@@ -8,7 +8,7 @@ A dependency-free Chrome Manifest V3 extension for interrupting visits to listed
 2. Enable **Developer mode**.
 3. Click **Load unpacked** and select this folder.
 4. Settings opens on first installation. Blocking is enabled by default; choose a mode, reminder, coping action, optional email contact, and resource region. Save the plan.
-5. Pin Pause from Chrome's Extensions menu for quick access.
+5. Pin Steady from Chrome's Extensions menu for quick access.
 
 ## Dashboard and settings
 
@@ -22,12 +22,12 @@ After editing source files, click **Reload** on the extension card and refresh a
 
 Use `example.com` as a custom blocked domain so testing does not require opening a gambling website.
 
-- Save full blocking with `example.com` added. Opening it should redirect to Pause before the site loads.
+- Save full blocking with `example.com` added. Opening it should redirect to Steady before the site loads.
 - Select cooling-off and the one-minute prototype test setting. Refresh and open a second tab: the deadline must remain the same. Restart Chrome during the pause: its deadline persists.
 - Try the coping action, support link, and optional email draft. Messages are never sent automatically.
-- Continue must be unavailable before the deadline; afterward it opens the site's homepage for ten minutes. Other listed domains remain blocked. At access expiry, open tabs on that site return to Pause. Browser restart revokes temporary access.
+- Continue must be unavailable before the deadline; afterward it opens the site's homepage for ten minutes. Other listed domains remain blocked. At access expiry, open tabs on that site return to Steady. Browser restart revokes temporary access.
 - Repeated attempts on the same domain within 30 minutes count once. Activity records button choices, not verified prevention.
-- Save block mode during temporary access: site tabs should return to Pause.
+- Save block mode during temporary access: site tabs should return to Steady.
 - Exclude the test domain and save: it should load normally. Restore it and save to block again.
 - Clear activity: counts disappear but the plan and current deadline remain. Reset: personal data is deleted and default blocking restored.
 - Check the extension card and service-worker console for errors.
@@ -36,7 +36,7 @@ Use `example.com` as a custom blocked domain so testing does not require opening
 
 Run `node --test` (Node 20+; no installation needed), or `npm test` if npm is installed. Tests cover domain boundaries, validation, rules, episode grouping, retention, and service-worker flows with a mocked Chrome API. Browser smoke testing is still needed: mocks do not validate Chrome's actual redirect engine.
 
-Run `node browser-check.mjs` for an optional headless Edge smoke test on Windows (Node 22+). It uses a separate temporary browser profile and `example.com`, and checks real redirection, blocking, coping actions, leaving, activity counts, and the cooling-off gate. It advances the stored deadline to test access without waiting a minute. It prints a screenshot path and the temporary profile location, which are retained for inspection. Set `PAUSE_BROWSER` to override the browser executable; the browser must support loading unpacked extensions from the command line. This does not install Pause into your normal browser profile.
+Run `node browser-check.mjs` for an optional headless Edge smoke test on Windows (Node 22+). It uses a separate temporary browser profile and `example.com`, and checks real redirection, blocking, coping actions, leaving, activity counts, and the cooling-off gate. It advances the stored deadline to test access without waiting a minute. It prints a screenshot path and the temporary profile location, which are retained for inspection. Set `PAUSE_BROWSER` to override the browser executable; the browser must support loading unpacked extensions from the command line. This does not install Steady into your normal browser profile.
 
 Initial validation: eight automated tests passed and the headless Edge smoke test passed. Chrome-specific installation and the longer manual scenarios above should still be checked before broader distribution.
 
