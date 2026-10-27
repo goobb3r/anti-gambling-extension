@@ -1,10 +1,10 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Take a moment · Steady</title><link rel="stylesheet" href="styles.css"></head><body><main class="pause-shell">
 <header><a class="brand" href="options.html"><img class="steady-logo" src="assets/steady.svg" alt="" width="34" height="34"> steady</a><a href="options.html">Your plan</a></header>
-<section class="card pause-card"><img class="steady-emblem" src="assets/steady.svg" alt="" width="66" height="66"><span class="eyebrow" id="site">A moment for yourself</span><h1>You have room<br>to choose differently.</h1><p class="intro" id="explanation">You don't need to make a decision right now.</p>
+<section class="card pause-card centered-pause"><span class="eyebrow" id="site">A moment for yourself</span><h1>You have room<br>to choose differently.</h1>
+<div id="cooling" hidden><div id="timer" role="timer" aria-label="Cooling-off time remaining"></div></div>
+<div class="actions coping-actions"><button id="leave" type="button">Leave this site</button><button id="activity-button" type="button" class="secondary">Try my next step</button></div>
+<p class="intro" id="explanation">You don't need to make a decision right now.</p>
 <div id="personal" hidden><span class="section-number">WHAT MATTERS TO YOU</span><p class="quote" id="reason"></p></div>
-<div id="cooling" hidden><span class="section-number">TIME TO STEP AWAY</span><div id="timer" role="timer" aria-label="Cooling-off time remaining"></div><p class="muted">You can leave at any time. The website will not open automatically.</p></div>
-<div class="actions"><button id="leave" type="button">Leave this site</button><button id="activity-button" type="button" class="secondary">Try my next step</button></div>
 <div id="activity" class="plan" hidden tabindex="-1"><span class="section-number">YOUR NEXT STEP</span><p id="activity-text"></p><p class="muted">There is no need to wait beside the countdown. You can close this tab.</p></div>
 <hr class="divider"><p>Want some support right now?</p><div class="actions"><a id="contact" class="button secondary" hidden>Draft a message</a><a id="support" class="button secondary" target="_blank" rel="noopener noreferrer">Find support</a></div>
-<div id="continue-section" hidden><hr class="divider"><button id="continue" class="secondary" type="button" disabled>Continue after the pause</button><p class="muted">Opens this site's homepage for 10 minutes in this browser. You can still choose to leave.</p></div>
 <p id="status" role="status" class="status"></p></section><footer>Steady supports the plan you chose. This is not a treatment or emergency service.</footer></main><script type="module" src="pause.js"></script></body></html>

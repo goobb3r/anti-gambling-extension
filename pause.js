@@ -1,8 +1,11 @@
 import {$, request, report, contactLink, SUPPORT} from './ui.js';
-import {createCountdown} from './countdown.js';
+import {createAccessFlow} from './access-flow.js';
 const site = new URLSearchParams(location.search).get('site');
 let state;
-const dial = createCountdown($('#timer'), remaining => { $('#continue').disabled = remaining > 0; });
+const dial = createAccessFlow($('#cooling'), $('#timer'), {
+  getTarget: async () => ({site, episodeId: state.episodeId}),
+  continueAccess: target => request('continue', target)
+});
 async function action(name) {
   if (state?.episodeId) await request('action', {episodeId: state.episodeId, action: name});
 }
@@ -21,7 +24,7 @@ async function load() {
   if (settings.contact) $('#contact').href = contactLink(settings.contact);
   const [label, url] = SUPPORT[settings.region]; $('#support').textContent = label; $('#support').href = url;
   const cooldown = !state.inactive && settings.mode === 'cooldown';
-  $('#cooling').hidden = !cooldown; $('#continue-section').hidden = !cooldown;
+  $('#cooling').hidden = !cooldown;
   $('#explanation').textContent = state.inactive ? 'This site is not currently protected. You can leave this page or review your plan.' :
     settings.mode === 'block' ? 'You chose to block this website. Take this moment to return to something that matters to you.' : 'You chose to pause before visiting this website. Your next step is up to you.';
   if (cooldown) tick(); else dial.stop();
@@ -35,13 +38,11 @@ $('#activity-button').addEventListener('click', async () => {
   try { await action('activity'); } catch (error) { report(error); }
 });
 for (const name of ['contact', 'support']) $(`#${name}`).addEventListener('click', () => action(name).catch(report));
-$('#continue').addEventListener('click', async () => {
-  $('#continue').disabled = true;
-  try { await request('continue', {site, episodeId: state.episodeId}); }
-  catch (error) { report(error); await load(); }
-});
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'local' && changes.settings) load().catch(report);
-  else if (area === 'local' && changes.cooldown && state) { state.cooldown = changes.cooldown.newValue; if (state.cooldown) tick(); else load().catch(report); }
+  else if (area === 'local' && changes.cooldown && state) {
+    state.cooldown = changes.cooldown.newValue;
+    if (state.cooldown) tick(); else {dial.stop(); $('#cooling').hidden = true;}
+  }
 });
 load().catch(report);

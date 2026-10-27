@@ -28,8 +28,8 @@ globalThis.chrome = {
 };
 await import('../background.js');
 const sender = {id: 'test', url: 'chrome-extension://test/pause.html', tab: {id: 1}};
-function send(type, data = {}) {
-  return new Promise((resolve, reject) => listeners.message({type, ...data}, sender, response => response.error ? reject(new Error(response.error)) : resolve(response.data)));
+function send(type, data = {}, from = sender) {
+  return new Promise((resolve, reject) => listeners.message({type, ...data}, from, response => response.error ? reject(new Error(response.error)) : resolve(response.data)));
 }
 test('worker enforces protection across concurrent tabs, expiry, settings and resets', async () => {
   const settings = {...DEFAULTS, mode: 'cooldown', minutes: 1, customDomains: ['example.com']};
@@ -55,7 +55,12 @@ test('worker enforces protection across concurrent tabs, expiry, settings and re
   assert.deepEqual(local.events[0].actions, ['left']);
 
   local.cooldown.until = Date.now() - 1;
-  await send('continue', {site: 'example.com', episodeId: c.episodeId});
+  await assert.rejects(send('continue', {site: 'example.com', minutes: 999}), /Choose 5/);
+  await assert.rejects(send('continue', {site: 'example.com', minutes: 5, targetTabId: 2}), /no longer available/);
+  const beforeGrant = Date.now();
+  await send('continue', {site: 'example.com', episodeId: c.episodeId, minutes: 15});
+  assert.ok(session.grants['example.com'] >= beforeGrant + 15 * 60000);
+  assert.ok(session.grants['example.com'] <= Date.now() + 15 * 60000);
   assert.equal(sessionRules.length, 1);
   assert.deepEqual(sessionRules[0].condition.requestDomains, ['example.com']);
   assert.equal(tabs[0].url, 'https://example.com/');
@@ -67,6 +72,21 @@ test('worker enforces protection across concurrent tabs, expiry, settings and re
   await send('state'); // Wait behind the queued alarm handler.
   assert.equal(sessionRules.length, 0);
   assert.ok(tabs[0].url.includes('pause.html'));
+
+  // Toolbar messages have no sender.tab: use only the explicitly selected paused tab.
+  const popupSender = {id:'test', url:'chrome-extension://test/popup.html'};
+  for (const minutes of [5,10,30]) {
+    await send('visit', {site:'example.com'});
+    local.cooldown.until = Date.now()-1;
+    const start = Date.now();
+    await send('continue', {site:'example.com',targetTabId:1,minutes}, popupSender);
+    assert.ok(session.grants['example.com'] >= start + minutes*60000);
+    assert.ok(session.grants['example.com'] <= Date.now() + minutes*60000);
+    session.grants['example.com'] = Date.now()-1;
+    listeners.alarm({name:'access-expiry'});
+    await send('state');
+    assert.ok(tabs[0].url.includes('pause.html'));
+  }
 
   await send('save', {settings: {...settings, enabled: false}});
   assert.equal(dynamicRules.length, 0);

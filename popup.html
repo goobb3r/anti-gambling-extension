@@ -12,14 +12,16 @@
                 <span class="tag">On your side</span>
             </header>
             <h1 id="heading">A little breathing room.</h1>
-            <p id="protection" class="muted">Loading your plan…</p>
-            <section class="card soft reminder-card">
-                <span class="section-number">Your reminder</span>
-                <p id="reminder">Make room for what matters.</p>
-            </section>
             <section class="popup-cooling" aria-labelledby="cooldown-heading">
                 <div id="popup-timer" hidden></div>
-                <div><h2 id="cooldown-heading">Your cooling-off period</h2><p id="cooldown-message" class="muted">Checking your timer…</p></div>
+                <div id="popup-actions" class="actions coping-actions" hidden><button id="popup-leave" type="button">Leave this site</button><button id="popup-activity-button" class="secondary" type="button">Try my next step</button></div>
+                <div id="popup-activity" class="plan" hidden tabindex="-1"><p id="popup-activity-text"></p></div>
+                <div class="cooldown-copy"><h2 id="cooldown-heading">Your cooling-off period</h2><p id="cooldown-message" class="muted">Checking your timer…</p></div>
+            </section>
+            <p id="protection" class="muted">Loading your plan…</p>
+            <section class="card soft reminder-card">
+                <span class="section-number">What matters to you</span>
+                <p id="reminder">Make room for what matters.</p>
             </section>
             <div class="stats">
                 <div class="stat">

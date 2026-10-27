@@ -1,4 +1,4 @@
-import {DEFAULTS, ACCESS_MS, domainsFor, blockRules, matchingDomain, validateSettings, beginEpisode} from './core.js';
+import {DEFAULTS, domainsFor, blockRules, matchingDomain, validateSettings, beginEpisode} from './core.js';
 
 // Serialize all mutations: simultaneous tabs must share one deadline and episode.
 let queue = Promise.resolve();
@@ -70,16 +70,29 @@ async function handle(message, sender) {
       return {ok: true};
     }
     case 'continue': {
-      if (!sender.tab || settings.mode !== 'cooldown' || !settings.enabled || !domainsFor(settings).includes(message.site) ||
+      if (settings.mode !== 'cooldown' || !settings.enabled || !domainsFor(settings).includes(message.site) ||
           !state.cooldown || Date.now() < state.cooldown.until) throw new Error('The cooling-off period is not complete.');
+      const minutes = message.minutes ?? 10;
+      if (![5, 10, 15, 30].includes(minutes)) throw new Error('Choose 5, 10, 15, or 30 minutes.');
+      const tabId = message.targetTabId ?? sender.tab?.id;
+      const target = (await chrome.tabs.query({})).find(tab => tab.id === tabId);
+      if (!target?.url?.startsWith(chrome.runtime.getURL('pause.html?')) || new URL(target.url).searchParams.get('site') !== message.site) {
+        throw new Error('That paused tab is no longer available. Open the site again to continue.');
+      }
       const active = await grants();
-      active[message.site] = Date.now() + ACCESS_MS;
+      active[message.site] = Date.now() + minutes * 60000;
       await chrome.storage.session.set({grants: active});
       await syncGrants(settings);
-      const episode = state.events.find(e => e.id === message.episodeId);
+      try { await chrome.tabs.update(tabId, {url: `https://${message.site}/`, active: true}); }
+      catch (error) {
+        delete active[message.site];
+        await chrome.storage.session.set({grants: active});
+        await syncGrants(settings);
+        throw error;
+      }
+      const episode = state.events.find(e => e.id === message.episodeId || (!message.episodeId && e.site === message.site));
       if (episode && !episode.actions.includes('continued')) episode.actions.push('continued');
       await chrome.storage.local.set({events: state.events, cooldown: null});
-      await chrome.tabs.update(sender.tab.id, {url: `https://${message.site}/`});
       return {ok: true};
     }
     case 'clear':
