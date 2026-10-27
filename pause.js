@@ -1,15 +1,14 @@
 import {$, request, report, contactLink, SUPPORT} from './ui.js';
+import {createCountdown} from './countdown.js';
 const site = new URLSearchParams(location.search).get('site');
 let state;
-let timer;
+const dial = createCountdown($('#timer'), remaining => { $('#continue').disabled = remaining > 0; });
 async function action(name) {
   if (state?.episodeId) await request('action', {episodeId: state.episodeId, action: name});
 }
 function tick() {
-  const remaining = Math.max(0, (state?.cooldown?.until || 0) - Date.now());
-  const seconds = Math.ceil(remaining / 1000);
-  $('#timer').textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
-  $('#continue').disabled = remaining > 0;
+  if (state?.cooldown) dial.update(state.cooldown.until, state.settings.minutes * 60000);
+  else dial.stop();
 }
 async function load() {
   state = await request('visit', {site});
@@ -25,8 +24,7 @@ async function load() {
   $('#cooling').hidden = !cooldown; $('#continue-section').hidden = !cooldown;
   $('#explanation').textContent = state.inactive ? 'This site is not currently protected. You can leave this page or review your plan.' :
     settings.mode === 'block' ? 'You chose to block this website. Take this moment to return to something that matters to you.' : 'You chose to pause before visiting this website. Your next step is up to you.';
-  clearInterval(timer);
-  if (cooldown) { tick(); timer = setInterval(tick, 1000); }
+  if (cooldown) tick(); else dial.stop();
 }
 $('#leave').addEventListener('click', async () => {
   try { await action('left'); } catch (error) { console.error(error); }

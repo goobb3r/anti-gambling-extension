@@ -16,6 +16,8 @@ A dependency-free Chrome Manifest V3 extension for interrupting visits to listed
 
 **Settings** is a separate page accessible from the sidebar and dashboard edit links. It contains protection controls, reminders, support contact, domain management, and privacy/data deletion. Existing saved settings and activity are preserved. The toolbar opens setup for an unconfigured installation and the dashboard after setup.
 
+The interruption screen and toolbar popup share an animated countdown dial. Its ring shows the fraction of the cooling-off period remaining, with exact time in the center. Reopening the popup does not reset the deadline. Reduced-motion preferences disable the smooth ring animation while keeping the time current. The popup shows an idle explanation when no cooling-off period is active and includes a larger reminder card.
+
 After editing source files, click **Reload** on the extension card and refresh any open extension pages.
 
 ## Safe smoke test

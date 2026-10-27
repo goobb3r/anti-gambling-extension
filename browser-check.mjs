@@ -109,6 +109,38 @@ try {
   await cdp('Page.navigate', {url:'https://example.com/'});
   await until(`document.querySelector('#cooling')?.hidden === false`);
   assert.equal(await evaluate(`document.querySelector('#continue').disabled`), true);
+  // Render a half-finished clock in both surfaces from one authoritative deadline.
+  await cdp('Emulation.setEmulatedMedia', {features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
+  await evaluate(`chrome.storage.local.set({cooldown:{until:Date.now()+30000}})`);
+  await until(`document.querySelector('#timer .dial-progress')?.getAnimations().length === 1`);
+  const deadline = await evaluate(`chrome.storage.local.get('cooldown').then(s=>s.cooldown.until)`);
+  const dialShot = await cdp('Page.captureScreenshot', {format:'png',captureBeyondViewport:true});
+  await writeFile(path.join(profile, 'dial-preview.png'), Buffer.from(dialShot.data, 'base64'));
+  await cdp('Page.navigate', {url: `${extensionRoot}popup.html`});
+  await cdp('Emulation.setDeviceMetricsOverride', {width:400,height:760,deviceScaleFactor:1,mobile:false});
+  await until(`document.querySelector('#popup-timer')?.hidden === false`);
+  assert.equal(await evaluate(`chrome.storage.local.get('cooldown').then(s=>s.cooldown.until)`), deadline);
+  assert.equal(await evaluate(`document.querySelector('#popup-timer .dial-progress').getAnimations().length`), 1);
+  assert.equal(await evaluate(`document.documentElement.scrollWidth <= innerWidth`), true);
+  const popupShot = await cdp('Page.captureScreenshot', {format:'png',captureBeyondViewport:true});
+  await writeFile(path.join(profile, 'popup-timer-preview.png'), Buffer.from(popupShot.data, 'base64'));
+  await cdp('Page.reload');
+  await until(`document.querySelector('#popup-timer')?.hidden === false`);
+  assert.equal(await evaluate(`chrome.storage.local.get('cooldown').then(s=>s.cooldown.until)`), deadline);
+  await cdp('Emulation.setEmulatedMedia', {features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+  await cdp('Page.reload');
+  await until(`document.querySelector('#popup-timer')?.hidden === false`);
+  await until(`document.querySelector('#popup-timer .dial-progress')?.getAnimations().length === 0`);
+  await evaluate(`chrome.storage.local.set({cooldown:{until:Date.now()-1000}})`);
+  await until(`document.querySelector('#cooldown-heading')?.textContent === 'Cooling-off complete'`);
+  assert.equal(await evaluate(`document.querySelector('#popup-timer .dial-time').textContent`), '00:00');
+  await evaluate(`chrome.storage.local.set({cooldown:null})`);
+  await until(`document.querySelector('#popup-timer')?.hidden === true`);
+  assert.equal(await evaluate(`document.querySelector('#cooldown-heading').textContent`), 'No active cooling-off period');
+  await cdp('Emulation.setEmulatedMedia', {features:[]});
+  await cdp('Emulation.setDeviceMetricsOverride', {width:1280,height:1000,deviceScaleFactor:1,mobile:false});
+  await cdp('Page.navigate', {url:'https://example.com/'});
+  await until(`document.querySelector('#cooling')?.hidden === false`);
   // Advance the stored deadline to exercise the post-deadline path without a minute-long wait.
   await evaluate(`chrome.storage.local.set({cooldown:{until:Date.now()-1000}})`);
   await until(`document.querySelector('#continue')?.disabled === false`);
@@ -117,6 +149,7 @@ try {
   assert.deepEqual(errors, []);
   console.log('PASS: dashboard navigation, empty state, saved reminder, live data, 7/30-day filters, mobile overflow, redirect, block mode, coping action, leave tracking, cooldown gate, and temporary access.');
   console.log(`Dashboard screenshot: ${path.join(profile, 'dashboard-preview.png')}`);
+  console.log(`Dial and popup checks passed. Popup screenshot: ${path.join(profile, 'popup-timer-preview.png')}`);
   console.log(`Screenshot: ${screenshotPath}`);
   console.log(`Temporary browser profile: ${profile}`);
 } finally {
