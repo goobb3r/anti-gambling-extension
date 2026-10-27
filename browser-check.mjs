@@ -117,8 +117,12 @@ try {
   const dialShot = await cdp('Page.captureScreenshot', {format:'png',captureBeyondViewport:true});
   await writeFile(path.join(profile, 'dial-preview.png'), Buffer.from(dialShot.data, 'base64'));
   await cdp('Page.navigate', {url: `${extensionRoot}popup.html`});
-  await cdp('Emulation.setDeviceMetricsOverride', {width:400,height:760,deviceScaleFactor:1,mobile:false});
+  // Start narrow to catch the toolbar's intrinsic-size regression, then emulate its expanded viewport.
+  await cdp('Emulation.setDeviceMetricsOverride', {width:240,height:600,deviceScaleFactor:1,mobile:false});
   await until(`document.querySelector('#popup-timer')?.hidden === false`);
+  assert.equal(await evaluate(`document.body.getBoundingClientRect().width`), 520);
+  assert.equal(await evaluate(`document.documentElement.getBoundingClientRect().width`), 520);
+  await cdp('Emulation.setDeviceMetricsOverride', {width:520,height:600,deviceScaleFactor:1,mobile:false});
   assert.equal(await evaluate(`chrome.storage.local.get('cooldown').then(s=>s.cooldown.until)`), deadline);
   assert.equal(await evaluate(`document.querySelector('#popup-timer .dial-progress').getAnimations().length`), 1);
   assert.equal(await evaluate(`document.documentElement.scrollWidth <= innerWidth`), true);
