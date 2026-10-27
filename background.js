@@ -1,0 +1,122 @@
+import {DEFAULTS, ACCESS_MS, domainsFor, blockRules, matchingDomain, validateSettings, beginEpisode} from './core.js';
+
+// Serialize all mutations: simultaneous tabs must share one deadline and episode.
+let queue = Promise.resolve();
+function serial(work) {
+  const result = queue.then(work);
+  queue = result.catch(console.error);
+  return result;
+}
+async function readState() {
+  const stored = await chrome.storage.local.get(['settings', 'events', 'cooldown']);
+  return {settings: {...DEFAULTS, ...stored.settings}, events: stored.events || [], cooldown: stored.cooldown || null};
+}
+async function grants() {
+  return (await chrome.storage.session.get('grants')).grants || {};
+}
+async function syncGrants(settings) {
+  const active = await grants();
+  for (const [site, until] of Object.entries(active)) {
+    if (until <= Date.now() || settings.mode !== 'cooldown' || !settings.enabled || !domainsFor(settings).includes(site)) delete active[site];
+  }
+  const old = await chrome.declarativeNetRequest.getSessionRules();
+  await chrome.declarativeNetRequest.updateSessionRules({removeRuleIds: old.map(r => r.id), addRules:
+    Object.keys(active).map((site, i) => ({id: 10001 + i, priority: 2, action: {type: 'allow'},
+      condition: {requestDomains: [site], resourceTypes: ['main_frame']}}))});
+  await chrome.storage.session.set({grants: active});
+  await chrome.alarms.clear('access-expiry');
+  if (Object.keys(active).length) await chrome.alarms.create('access-expiry', {when: Math.min(...Object.values(active))});
+  return active;
+}
+async function enforceOpenTabs(settings, active) {
+  if (!settings.enabled) return;
+  for (const tab of await chrome.tabs.query({})) {
+    const site = matchingDomain(tab.url, domainsFor(settings));
+    if (site && !active[site]) {
+      await chrome.tabs.update(tab.id, {url: chrome.runtime.getURL(`pause.html?site=${encodeURIComponent(site)}`)}).catch(() => {});
+    }
+  }
+}
+async function syncRules(settings) {
+  const old = await chrome.declarativeNetRequest.getDynamicRules();
+  await chrome.declarativeNetRequest.updateDynamicRules({removeRuleIds: old.map(r => r.id), addRules: blockRules(settings, chrome.runtime.getURL(''))});
+  const active = await syncGrants(settings);
+  await enforceOpenTabs(settings, active);
+}
+async function handle(message, sender) {
+  const state = await readState();
+  const {settings} = state;
+  switch (message.type) {
+    case 'state': return {...state, domains: domainsFor(settings), grants: await grants()};
+    case 'save': {
+      const next = validateSettings(message.settings);
+      await chrome.storage.session.set({grants: {}});
+      await syncRules(next);
+      await chrome.storage.local.set({settings: next, cooldown: null});
+      return {ok: true};
+    }
+    case 'visit': {
+      if (!settings.enabled || !domainsFor(settings).includes(message.site)) return {...state, inactive: true};
+      const episode = beginEpisode(state.events, message.site, Date.now());
+      if (settings.mode === 'cooldown' && !state.cooldown) state.cooldown = {until: Date.now() + settings.minutes * 60000};
+      await chrome.storage.local.set({events: state.events, cooldown: state.cooldown});
+      return {...state, episodeId: episode.id};
+    }
+    case 'action': {
+      if (!['left', 'activity', 'contact', 'support'].includes(message.action)) throw new Error('Unknown action.');
+      const episode = state.events.find(e => e.id === message.episodeId);
+      if (episode && !episode.actions.includes(message.action)) episode.actions.push(message.action);
+      await chrome.storage.local.set({events: state.events});
+      return {ok: true};
+    }
+    case 'continue': {
+      if (!sender.tab || settings.mode !== 'cooldown' || !settings.enabled || !domainsFor(settings).includes(message.site) ||
+          !state.cooldown || Date.now() < state.cooldown.until) throw new Error('The cooling-off period is not complete.');
+      const active = await grants();
+      active[message.site] = Date.now() + ACCESS_MS;
+      await chrome.storage.session.set({grants: active});
+      await syncGrants(settings);
+      const episode = state.events.find(e => e.id === message.episodeId);
+      if (episode && !episode.actions.includes('continued')) episode.actions.push('continued');
+      await chrome.storage.local.set({events: state.events, cooldown: null});
+      await chrome.tabs.update(sender.tab.id, {url: `https://${message.site}/`});
+      return {ok: true};
+    }
+    case 'clear':
+      await chrome.storage.local.set({events: []});
+      return {ok: true};
+    case 'reset':
+      await chrome.storage.session.clear();
+      await syncRules(DEFAULTS);
+      await chrome.storage.local.clear();
+      return {ok: true};
+    default: throw new Error('Unknown request.');
+  }
+}
+chrome.runtime.onMessage.addListener((message, sender, respond) => {
+  if (sender.id !== chrome.runtime.id || !sender.url?.startsWith(chrome.runtime.getURL(''))) return false;
+  serial(() => handle(message, sender)).then(data => respond({data}), error => respond({error: error.message}));
+  return true;
+});
+chrome.runtime.onInstalled.addListener(({reason}) => serial(async () => {
+  await chrome.storage.local.setAccessLevel({accessLevel: 'TRUSTED_CONTEXTS'});
+  await syncRules((await readState()).settings);
+  if (reason === 'install') await chrome.runtime.openOptionsPage();
+}));
+chrome.runtime.onStartup.addListener(() => serial(async () => {
+  await chrome.storage.session.set({grants: {}});
+  await syncRules((await readState()).settings);
+}));
+chrome.alarms.onAlarm.addListener(alarm => {
+  if (alarm.name === 'access-expiry') serial(async () => {
+    const {settings} = await readState();
+    const active = await syncGrants(settings);
+    await enforceOpenTabs(settings, active);
+  });
+});
+// Reconcile temporary access whenever the worker wakes, including after suspension.
+serial(async () => {
+  const {settings} = await readState();
+  const active = await syncGrants(settings);
+  await enforceOpenTabs(settings, active);
+});

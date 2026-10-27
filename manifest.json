@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Pause — a moment for yourself",
+  "version": "0.1.0",
+  "description": "Interrupt gambling-site visits with a personal plan, blocking, or a cooling-off period. Your data stays on this device.",
+  "minimum_chrome_version": "120",
+  "permissions": ["storage", "declarativeNetRequest", "alarms"],
+  "host_permissions": ["http://*/*", "https://*/*"],
+  "background": {"service_worker": "background.js", "type": "module"},
+  "action": {"default_title": "Pause", "default_popup": "popup.html"},
+  "options_page": "options.html",
+  "web_accessible_resources": [{"resources": ["pause.html"], "matches": ["http://*/*", "https://*/*"]}]
+}

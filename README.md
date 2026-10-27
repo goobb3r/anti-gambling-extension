@@ -1,0 +1,58 @@
+# Pause — browser extension MVP
+
+A dependency-free Chrome Manifest V3 extension for interrupting visits to listed gambling websites. All personal data stays in `chrome.storage.local`. No telemetry, remote code, or backend.
+
+## Install locally
+
+1. Open `chrome://extensions` in Chrome 120 or newer.
+2. Enable **Developer mode**.
+3. Click **Load unpacked** and select this folder.
+4. The personal-plan page opens. Blocking is enabled by default; choose a mode, reminder, coping action, optional email contact, and resource region. Save the plan.
+5. Pin Pause from Chrome's Extensions menu for quick access.
+
+After editing source files, click **Reload** on the extension card and refresh any open extension pages.
+
+## Safe smoke test
+
+Use `example.com` as a custom blocked domain so testing does not require opening a gambling website.
+
+- Save full blocking with `example.com` added. Opening it should redirect to Pause before the site loads.
+- Select cooling-off and the one-minute prototype test setting. Refresh and open a second tab: the deadline must remain the same. Restart Chrome during the pause: its deadline persists.
+- Try the coping action, support link, and optional email draft. Messages are never sent automatically.
+- Continue must be unavailable before the deadline; afterward it opens the site's homepage for ten minutes. Other listed domains remain blocked. At access expiry, open tabs on that site return to Pause. Browser restart revokes temporary access.
+- Repeated attempts on the same domain within 30 minutes count once. Activity records button choices, not verified prevention.
+- Save block mode during temporary access: site tabs should return to Pause.
+- Exclude the test domain and save: it should load normally. Restore it and save to block again.
+- Clear activity: counts disappear but the plan and current deadline remain. Reset: personal data is deleted and default blocking restored.
+- Check the extension card and service-worker console for errors.
+
+## Automated checks
+
+Run `node --test` (Node 20+; no installation needed), or `npm test` if npm is installed. Tests cover domain boundaries, validation, rules, episode grouping, retention, and service-worker flows with a mocked Chrome API. Browser smoke testing is still needed: mocks do not validate Chrome's actual redirect engine.
+
+Run `node browser-check.mjs` for an optional headless Edge smoke test on Windows (Node 22+). It uses a separate temporary browser profile and `example.com`, and checks real redirection, blocking, coping actions, leaving, activity counts, and the cooling-off gate. It advances the stored deadline to test access without waiting a minute. It prints a screenshot path and the temporary profile location, which are retained for inspection. Set `PAUSE_BROWSER` to override the browser executable; the browser must support loading unpacked extensions from the command line. This does not install Pause into your normal browser profile.
+
+Initial validation: eight automated tests passed and the headless Edge smoke test passed. Chrome-specific installation and the longer manual scenarios above should still be checked before broader distribution.
+
+## Behavior and limitations
+
+- Starter domains live in `core.js`. They are illustrative, not a comprehensive or automatically updated classification service. Some domains include non-gambling pages; local exclusions can correct broad matches. Custom subdomain exclusions do not override a blocked parent domain.
+- Only top-level HTTP(S) navigation is redirected. This does not inspect balances, bets, page content, or banking data. It does not cover embedded gambling, unlisted sites, other browsers/apps/devices, or browser profiles without the extension.
+- Broad HTTP(S) host access allows user-added sites and redirection. There is no history permission or content script. The worker checks open tab URLs to enforce protection on settings changes and temporary-access expiry; unrelated URLs are not stored.
+- Cooldown is shared across blocked sites and persists across browser restarts. Continuing resets the shared cooldown; access is granted only for the chosen domain (and subdomains). Grants are session-only. Saving settings cancels grants and the previous cooldown.
+- Chrome alarms are best-effort and can be delayed while a device sleeps or the browser is busy; this is not a tamper-proof or exact-deadline enforcement system. An already loaded page can remain usable until the expiry handler runs.
+- Settings remain editable. Users can disable or remove the extension. Private browsing requires explicit permission in Chrome.
+- Up to 500 episodes are retained. No money-saved estimates, spending tracking, automatic contact alerts, or claims of clinical effectiveness.
+- Support links open external services; the contact button opens a mail client draft. External services have their own privacy policies.
+
+## Research basis
+
+The design uses access restrictions, personal planning, and optional support. A countdown alone is not established treatment, and no duration is claimed to be optimal. Evaluate user experience, possible craving/frustration, later return, and displacement to other platforms before making harm-reduction claims.
+
+- [NICE gambling-related harms guideline](https://www.nice.org.uk/guidance/ng248/chapter/recommendations)
+- [Mandatory breaks experiment](https://pubmed.ncbi.nlm.nih.gov/34637034/)
+- [Popup intervention meta-analysis](https://pmc.ncbi.nlm.nih.gov/articles/PMC7868407/)
+
+## Files
+
+`background.js`: rule enforcement, deadlines, actions, storage. `core.js`: domain list and pure logic. `options.*`: setup and activity. `pause.*`: interruption. `popup.*`: toolbar status. `ui.js` / `styles.css`: shared interface.

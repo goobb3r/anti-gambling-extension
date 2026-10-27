@@ -1,0 +1,92 @@
+// Optional real-browser smoke test, using Edge and Node's built-in WebSocket.
+// Uses a separate temporary profile; never touches your normal browser profile.
+import {spawn} from 'node:child_process';
+import {mkdtemp, readFile, writeFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+const root = import.meta.dirname;
+const profile = await mkdtemp(path.join(tmpdir(), 'pause-browser-check-'));
+const browser = spawn(process.env.PAUSE_BROWSER || 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe', [
+  '--headless=new', '--no-first-run', '--no-default-browser-check', '--remote-debugging-port=0',
+  `--user-data-dir=${profile}`, `--disable-extensions-except=${root}`, `--load-extension=${root}`, 'about:blank'
+], {stdio: 'ignore', windowsHide: true});
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+let socket;
+try {
+  let port;
+  for (let i = 0; i < 50; i++) {
+    try { port = Number((await readFile(path.join(profile, 'DevToolsActivePort'), 'utf8')).split('\n')[0]); break; } catch { await wait(200); }
+  }
+  if (!port) throw new Error('Browser did not expose a debugging port.');
+  const endpoint = `http://127.0.0.1:${port}`;
+  let targets;
+  let worker;
+  for (let i = 0; i < 50; i++) {
+    targets = await (await fetch(`${endpoint}/json/list`)).json();
+    worker = targets.find(t => t.type === 'service_worker' && t.url.endsWith('/background.js'));
+    if (worker) break;
+    await wait(200);
+  }
+  if (!worker) throw new Error('The browser did not load the unpacked extension. Use README manual checks.');
+  const extensionRoot = worker.url.replace(/background\.js$/, '');
+  const target = targets.find(t => t.type === 'page') || await (await fetch(`${endpoint}/json/new?about:blank`, {method:'PUT'})).json();
+  socket = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((resolve, reject) => { socket.addEventListener('open', resolve, {once:true}); socket.addEventListener('error', reject, {once:true}); });
+  let nextId = 0;
+  const pending = new Map();
+  socket.addEventListener('message', event => {
+    const message = JSON.parse(event.data);
+    if (pending.has(message.id)) { const {resolve, reject, timeout} = pending.get(message.id); clearTimeout(timeout); pending.delete(message.id); message.error ? reject(new Error(message.error.message)) : resolve(message.result); }
+  });
+  function cdp(method, params = {}) {
+    return new Promise((resolve, reject) => {
+      const id = ++nextId;
+      const timeout = setTimeout(() => { pending.delete(id); reject(new Error(`CDP timeout: ${method}`)); }, 10000);
+      pending.set(id, {resolve, reject, timeout}); socket.send(JSON.stringify({id, method, params}));
+    });
+  }
+  async function evaluate(expression) {
+    const result = await cdp('Runtime.evaluate', {expression, awaitPromise: true, returnByValue: true});
+    if (result.exceptionDetails) throw new Error(JSON.stringify(result.exceptionDetails));
+    return result.result.value;
+  }
+  async function until(expression) {
+    for (let i = 0; i < 50; i++) { try { if (await evaluate(expression)) return; } catch {} await wait(100); }
+    throw new Error(`Browser condition failed: ${expression}`);
+  }
+  await cdp('Page.navigate', {url: `${extensionRoot}options.html`});
+  await until(`document.querySelector('#activity')?.value.length > 0`);
+  await evaluate(`document.querySelector('#custom').value = 'example.com'; document.querySelector('#settings').requestSubmit()`);
+  await until(`document.querySelector('#status')?.textContent === 'Your plan is saved.'`);
+  await cdp('Page.navigate', {url:'https://example.com/'});
+  await until(`location.href.includes('/pause.html?site=example.com') && document.querySelector('#explanation')?.textContent.includes('block')`);
+  assert.equal(await evaluate(`document.querySelector('#continue-section').hidden`), true);
+  await evaluate(`document.querySelector('#activity-button').click()`);
+  assert.equal(await evaluate(`document.querySelector('#activity').hidden`), false);
+  await cdp('Emulation.setDeviceMetricsOverride', {width:1280,height:1000,deviceScaleFactor:1,mobile:false});
+  const screenshot = await cdp('Page.captureScreenshot', {format:'png',captureBeyondViewport:true});
+  const screenshotPath = path.join(profile, 'pause-preview.png');
+  await writeFile(screenshotPath, Buffer.from(screenshot.data, 'base64'));
+  await evaluate(`document.querySelector('#leave').click()`);
+  await until(`location.href.endsWith('/left.html')`);
+  await cdp('Page.navigate', {url: `${extensionRoot}options.html`});
+  await until(`document.querySelector('#activity')?.value.length > 0`);
+  assert.equal(await evaluate(`document.querySelector('#left').textContent`), '1');
+  await evaluate(`document.querySelector('#mode').value='cooldown'; document.querySelector('#minutes').value='1'; document.querySelector('#settings').requestSubmit()`);
+  await until(`document.querySelector('#status')?.textContent === 'Your plan is saved.'`);
+  await cdp('Page.navigate', {url:'https://example.com/'});
+  await until(`document.querySelector('#cooling')?.hidden === false`);
+  assert.equal(await evaluate(`document.querySelector('#continue').disabled`), true);
+  // Advance the stored deadline to exercise the post-deadline path without a minute-long wait.
+  await evaluate(`chrome.storage.local.set({cooldown:{until:Date.now()-1000}})`);
+  await until(`document.querySelector('#continue')?.disabled === false`);
+  await evaluate(`document.querySelector('#continue').click()`);
+  await until(`location.hostname === 'example.com'`);
+  console.log('PASS: real-browser redirect, block mode, coping action, leave tracking, cooldown gate, and temporary access.');
+  console.log(`Screenshot: ${screenshotPath}`);
+  console.log(`Temporary browser profile: ${profile}`);
+} finally {
+  socket?.close();
+  browser.kill();
+}

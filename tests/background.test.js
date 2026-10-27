@@ -1,0 +1,81 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {DEFAULTS} from '../core.js';
+
+// In-memory Chrome adapter. Tests exercise the real worker, not a duplicate of its logic.
+const listeners = {};
+const local = {}, session = {}, alarms = new Map();
+let dynamicRules = [], sessionRules = [], tabs = [], updates = [];
+const clone = value => structuredClone(value);
+function storage(data) {
+  return {
+    async get(keys) { return Object.fromEntries((Array.isArray(keys) ? keys : [keys]).filter(k => data[k] !== undefined).map(k => [k, clone(data[k])])); },
+    async set(values) { Object.assign(data, clone(values)); },
+    async clear() { for (const key of Object.keys(data)) delete data[key]; },
+    async setAccessLevel() {}
+  };
+}
+globalThis.chrome = {
+  storage: {local: storage(local), session: storage(session)},
+  runtime: {id: 'test', getURL: path => `chrome-extension://test/${path}`, async openOptionsPage() {},
+    onMessage: {addListener: f => listeners.message = f}, onInstalled: {addListener: f => listeners.installed = f}, onStartup: {addListener: f => listeners.startup = f}},
+  declarativeNetRequest: {
+    async getDynamicRules() { return clone(dynamicRules); }, async updateDynamicRules({addRules}) { dynamicRules = clone(addRules); },
+    async getSessionRules() { return clone(sessionRules); }, async updateSessionRules({addRules}) { sessionRules = clone(addRules); }
+  },
+  tabs: {async query() { return clone(tabs); }, async update(id, value) { updates.push({id, ...value}); const tab = tabs.find(t => t.id === id); if (tab) Object.assign(tab, value); }},
+  alarms: {async clear(name) { return alarms.delete(name); }, async create(name, value) { alarms.set(name, value); }, onAlarm: {addListener: f => listeners.alarm = f}}
+};
+await import('../background.js');
+const sender = {id: 'test', url: 'chrome-extension://test/pause.html', tab: {id: 1}};
+function send(type, data = {}) {
+  return new Promise((resolve, reject) => listeners.message({type, ...data}, sender, response => response.error ? reject(new Error(response.error)) : resolve(response.data)));
+}
+test('worker enforces protection across concurrent tabs, expiry, settings and resets', async () => {
+  const settings = {...DEFAULTS, mode: 'cooldown', minutes: 1, customDomains: ['example.com']};
+  tabs = [{id: 1, url: 'https://example.com/path'}, {id: 2, url: 'https://unrelated.test'}];
+  await send('save', {settings});
+  assert.ok(dynamicRules.some(r => r.condition.requestDomains.includes('example.com')));
+  assert.ok(updates.some(u => u.id === 1 && u.url.includes('pause.html')));
+  assert.ok(!updates.some(u => u.id === 2));
+
+  const [a, b] = await Promise.all([send('visit', {site: 'example.com'}), send('visit', {site: 'example.com'})]);
+  assert.equal(a.cooldown.until, b.cooldown.until);
+  assert.equal(a.episodeId, b.episodeId);
+  assert.equal(local.events.length, 1);
+  await assert.rejects(send('continue', {site: 'example.com', episodeId: a.episodeId}), /not complete/);
+  assert.equal(sessionRules.length, 0);
+
+  const deadline = local.cooldown.until;
+  await send('clear');
+  assert.equal(local.events.length, 0);
+  assert.equal(local.cooldown.until, deadline);
+  const c = await send('visit', {site: 'example.com'});
+  await Promise.all([send('action', {episodeId: c.episodeId, action: 'left'}), send('action', {episodeId: c.episodeId, action: 'left'})]);
+  assert.deepEqual(local.events[0].actions, ['left']);
+
+  local.cooldown.until = Date.now() - 1;
+  await send('continue', {site: 'example.com', episodeId: c.episodeId});
+  assert.equal(sessionRules.length, 1);
+  assert.deepEqual(sessionRules[0].condition.requestDomains, ['example.com']);
+  assert.equal(tabs[0].url, 'https://example.com/');
+  assert.equal(local.cooldown, null);
+  assert.ok(alarms.has('access-expiry'));
+
+  session.grants['example.com'] = Date.now() - 1;
+  listeners.alarm({name: 'access-expiry'});
+  await send('state'); // Wait behind the queued alarm handler.
+  assert.equal(sessionRules.length, 0);
+  assert.ok(tabs[0].url.includes('pause.html'));
+
+  await send('save', {settings: {...settings, enabled: false}});
+  assert.equal(dynamicRules.length, 0);
+  assert.equal(sessionRules.length, 0);
+  await send('reset');
+  assert.deepEqual(local, {});
+  assert.ok(dynamicRules.length > 0);
+  await assert.rejects(send('continue', {site: 'example.com'}), /not complete/);
+});
+test('messages from ordinary webpages are rejected', () => {
+  assert.equal(listeners.message({type: 'reset'}, {id: 'test', url: 'https://example.com/'}, () => assert.fail('must not respond')), false);
+});
