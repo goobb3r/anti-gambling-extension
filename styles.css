@@ -42,3 +42,5 @@ html.popup-document{width:520px;min-width:520px;max-width:520px;overflow-x:hidde
 .popup:has(.has-countdown) .stats{display:none}.popup:has(.has-countdown) #options{margin-top:4px}
 .completion-stage.menu-ready,.popup .completion-stage.menu-ready{min-height:0;width:100%;padding:16px 0}.completion-stage .access-menu{width:100%;margin:0}.access-destination{font-size:13px;color:var(--muted);overflow-wrap:anywhere}.coping-actions{justify-content:center;margin:16px 0}.popup .coping-actions{margin:8px 0 14px;gap:10px}.popup .coping-actions button{font-size:13px;padding:10px 14px}.popup #popup-activity{margin:0 0 12px;width:100%;font-size:14px}
 .access-menu .access-duration.pointer-focus:focus{outline:none;box-shadow:none}
+#activity-text,#popup-activity-text{font-size:clamp(22px,3vw,28px);font-weight:650;line-height:1.4;color:var(--green);overflow-wrap:anywhere;white-space:pre-line}
+.popup #popup-activity-text{font-size:22px;line-height:1.4}
