@@ -28,7 +28,7 @@ async function load() {
   $('#popup-support').textContent = supportLabel; $('#popup-support').href = supportURL;
   configured = settings.configured;
   $('#heading').textContent = settings.enabled ? 'A little breathing room.' : 'Protection is off.';
-  $('#protection').textContent = settings.enabled ? `${settings.mode === 'block' ? 'Stop gambling' : `${settings.minutes}-minute cooling-off`} · ${domains.length} listed domains` : 'Open your plan to turn protection back on.';
+  $('#protection').textContent = settings.enabled ? `${settings.mode === 'block' ? 'Stop gambling' : settings.minutes < 1 ? `${Math.round(settings.minutes * 60)}-second cooling-off` : `${settings.minutes}-minute cooling-off`} · ${domains.length} listed domains` : 'Open your plan to turn protection back on.';
   $('#reminder').textContent = settings.reason || 'Make room for what matters.';
   $('#count').textContent = events.length;
   $('#left').textContent = events.filter(e => e.actions.includes('left')).length;

@@ -25,7 +25,7 @@ After editing source files, click **Reload** on the extension card and refresh a
 Use `example.com` as a custom blocked domain so testing does not require opening a gambling website.
 
 - Save Stop gambling with `example.com` added. Opening it should redirect to Steady before the site loads.
-- Select Reduce gambling and the one-minute prototype test setting. Refresh and open a second tab: the deadline must remain the same. Restart Chrome during the pause: its deadline persists.
+- Select Reduce gambling and the 10-second prototype test setting. Refresh and open a second tab: the deadline must remain the same. Restart Chrome during the pause: its deadline persists.
 - Try the coping action, support link, and optional email draft. Messages are never sent automatically.
 - In Reduce gambling mode, Continue must be unavailable before the deadline; afterward the dial becomes a checkmark, then an automatically displayed menu for 5, 10, 15, or 30 minutes (default 10). Only the final confirmation opens the site's homepage. The popup applies to the currently active paused website only; there is no website selector or fallback to another tab. Other listed domains remain blocked. At access expiry, open tabs on that site return to Steady. Browser restart revokes temporary access.
 - Repeated attempts on the same domain within 30 minutes count once. Activity records button choices, not verified prevention.

@@ -104,10 +104,15 @@ try {
   await until(`document.querySelector('#activity')?.value.length > 0`);
   assert.equal(await evaluate(`document.documentElement.scrollWidth <= innerWidth`), true);
   await cdp('Emulation.setDeviceMetricsOverride', {width:1440,height:1100,deviceScaleFactor:1,mobile:false});
-  await evaluate(`document.querySelector('#mode').value='cooldown'; document.querySelector('#minutes').value='1'; document.querySelector('#settings').requestSubmit()`);
+  await evaluate(`document.querySelector('#mode').value='cooldown'; document.querySelector('#minutes').value='prototype'; document.querySelector('#settings').requestSubmit()`);
   await until(`document.querySelector('#status')?.textContent === 'Your plan is saved.'`);
   await cdp('Page.navigate', {url:'https://example.com/'});
   await until(`document.querySelector('#cooling')?.hidden === false`);
+  const savedDelay = await evaluate(`chrome.storage.local.get('settings').then(s=>s.settings.minutes*60000)`);
+  assert.equal(savedDelay, 10000);
+  await until(`document.querySelector('#timer .dial-time')?.textContent === '00:10' || document.querySelector('#timer .dial-time')?.textContent === '00:09'`);
+  await wait(10500);
+  await until(`document.querySelector('form.access-menu')?.checkVisibility() === true`);
   // Render a half-finished clock in both surfaces from one authoritative deadline.
   await cdp('Emulation.setEmulatedMedia', {features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
   await evaluate(`chrome.storage.local.set({cooldown:{until:Date.now()+30000}})`);

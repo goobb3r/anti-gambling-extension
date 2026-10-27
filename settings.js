@@ -26,7 +26,7 @@ function siteLists() {
 }
 async function load() {
   settings = (await request('state')).settings;
-  for (const key of ['mode', 'minutes', 'reason', 'activity', 'contact', 'region']) $(`#${key}`).value = settings[key];
+  for (const key of ['mode', 'minutes', 'reason', 'activity', 'contact', 'region']) $(`#${key}`).value = key === 'minutes' && [1, 1 / 6].includes(settings[key]) ? 'prototype' : settings[key];
   $('#enabled').checked = settings.enabled;
   $('#custom').value = settings.customDomains.join('\n');
   updateMode(); siteLists();
@@ -39,7 +39,11 @@ $('#settings').addEventListener('submit', async event => {
     const next = {...settings, enabled: $('#enabled').checked, customDomains: $('#custom').value.split('\n').map(s => s.trim()).filter(Boolean)};
     for (const key of ['mode', 'minutes', 'reason', 'activity', 'contact', 'region']) next[key] = $(`#${key}`).value;
     await request('save', {settings: next}); await load(); $('#status').textContent = 'Your plan is saved.';
-  } catch (error) { report(error); } finally { $('#save').disabled = false; }
+  } catch (error) {
+    if ($('#minutes').value === 'prototype' && error.message === 'Choose a supported delay.') {
+      report(new Error('Chrome is running an older version of Steady. Reload Steady at chrome://extensions, reopen Settings, and save the 10-second option again.'));
+    } else report(error);
+  } finally { $('#save').disabled = false; }
 });
 $('#clear').addEventListener('click', async () => {
   if (!confirm('Clear recorded activity? Your plan and active cooling-off period will stay in place.')) return;

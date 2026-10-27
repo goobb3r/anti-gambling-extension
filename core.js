@@ -44,13 +44,14 @@ export function blockRules(settings, extensionURL) {
 }
 export function validateSettings(input) {
   if (!['block', 'cooldown'].includes(input.mode)) throw new Error('Choose a protection mode.');
-  if (![1, 5, 10, 15, 30, 60].includes(Number(input.minutes))) throw new Error('Choose a supported delay.');
+  const minutes = input.minutes === 'prototype' ? 1 / 6 : Number(input.minutes);
+  if (![1 / 6, 1, 5, 10, 15, 30, 60].includes(minutes)) throw new Error('Choose a supported delay.');
   const contact = String(input.contact || '').trim();
   if (contact && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) throw new Error('Enter a valid support email address.');
   if (!['us', 'uk', 'international'].includes(input.region)) throw new Error('Choose a support region.');
   return {
     ...DEFAULTS, configured: true, enabled: Boolean(input.enabled), mode: input.mode,
-    minutes: Number(input.minutes), reason: String(input.reason || '').trim().slice(0, 240),
+    minutes, reason: String(input.reason || '').trim().slice(0, 240),
     activity: String(input.activity || DEFAULTS.activity).trim().slice(0, 240) || DEFAULTS.activity,
     contact: contact.slice(0, 254), region: input.region,
     customDomains: [...new Set(input.customDomains.map(normalizeDomain))].slice(0, 100),

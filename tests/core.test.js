@@ -23,6 +23,7 @@ test('settings validation refuses unsupported delays and contact URLs', () => {
   assert.throws(() => validateSettings({...DEFAULTS, minutes: 0}));
   assert.throws(() => validateSettings({...DEFAULTS, contact: 'javascript:alert(1)'}));
   assert.equal(validateSettings({...DEFAULTS, minutes: '15'}).minutes, 15);
+  assert.equal(validateSettings({...DEFAULTS, minutes: String(1 / 6)}).minutes * 60000, 10000);
 });
 test('refreshes and simultaneous visits deduplicate for 30 minutes, per site', () => {
   const events = [];
