@@ -58,7 +58,10 @@ async function handle(message, sender) {
     case 'visit': {
       if (!settings.enabled || !domainsFor(settings).includes(message.site)) return {...state, inactive: true};
       const episode = beginEpisode(state.events, message.site, Date.now());
-      if (settings.mode === 'cooldown' && !state.cooldown) state.cooldown = {until: Date.now() + settings.minutes * 60000};
+      if (!state.cooldown || (settings.mode === 'block' && state.cooldown.until <= Date.now() && !episode.pauseComplete)) {
+        state.cooldown = {until: Date.now() + settings.minutes * 60000};
+      }
+      if (settings.mode === 'block') episode.pauseComplete = true;
       await chrome.storage.local.set({events: state.events, cooldown: state.cooldown});
       return {...state, episodeId: episode.id};
     }

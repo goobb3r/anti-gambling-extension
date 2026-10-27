@@ -71,7 +71,7 @@ try {
   await writeFile(path.join(profile, 'settings-preview.png'), Buffer.from(settingsShot.data, 'base64'));
   await cdp('Page.navigate', {url:'https://example.com/'});
   await until(`location.href.includes('/pause.html?site=example.com') && document.querySelector('#explanation')?.textContent.includes('block')`);
-  assert.equal(await evaluate(`document.querySelector('#cooling').hidden`), true);
+  assert.equal(await evaluate(`document.querySelector('#cooling').hidden`), false);
   await evaluate(`document.querySelector('#activity-button').click()`);
   assert.equal(await evaluate(`document.querySelector('#activity').hidden`), false);
   await cdp('Emulation.setDeviceMetricsOverride', {width:1280,height:1000,deviceScaleFactor:1,mobile:false});
@@ -135,7 +135,7 @@ try {
   await until(`document.querySelector('#popup-timer')?.hidden === false`);
   await until(`document.querySelector('#popup-timer .dial-progress')?.getAnimations().length === 0`);
   await evaluate(`chrome.storage.local.set({cooldown:{until:Date.now()-1000}})`);
-  await until(`document.querySelector('#cooldown-heading')?.textContent === 'Cooling-off complete'`);
+  await until(`document.querySelector('#cooldown-heading')?.textContent === 'You took a moment'`);
   await until(`document.querySelector('.access-menu')?.hidden === false`);
   assert.equal(await evaluate(`document.querySelector('.access-duration').value`), '10');
   assert.deepEqual(await evaluate(`Array.from(document.querySelector('.access-duration').options,o=>o.value)`), ['5','10','15','30']);
@@ -169,6 +169,23 @@ try {
   await until(`chrome.tabs.query({}).then(tabs=>tabs.some(t=>t.id===${pausedTabId} && t.url==='https://example.com/'))`);
   const grantTime = await evaluate(`chrome.storage.session.get('grants').then(s=>s.grants['example.com']-Date.now())`);
   assert.ok(grantTime > 29*60000 && grantTime <= 30*60000);
+  // Stop mode keeps both surfaces blocked after completion, with an optional check-in.
+  await evaluate(`chrome.runtime.sendMessage({type:'state'}).then(r=>chrome.runtime.sendMessage({type:'save',settings:{...r.data.settings,mode:'block'}}))`);
+  await cdp('Page.navigate', {url: extensionRoot+'pause.html?site=example.com'});
+  await until(`document.querySelector('#timer')?.checkVisibility() === true`);
+  // Reset a shared timer while the stop page is already open. Its parent must recover too.
+  await evaluate(`chrome.storage.local.set({cooldown:null})`);
+  await until(`chrome.storage.local.get('cooldown').then(s=>!!s.cooldown)`);
+  await until(`document.querySelector('#timer')?.checkVisibility() === true`);
+  await evaluate(`chrome.storage.local.set({cooldown:{until:Date.now()-1000}})`);
+  await until(`document.querySelector('.urge-checkin')?.checkVisibility() === true`);
+  assert.equal(await evaluate(`document.querySelector('form.access-menu').hidden`), true);
+  await evaluate(`document.querySelector('.urge-checkin button').click()`);
+  assert.equal(await evaluate(`document.querySelector('.urge-checkin button').getAttribute('aria-pressed')`), 'true');
+  await cdp('Page.navigate', {url: extensionRoot+'popup.html'});
+  await until(`document.querySelector('.urge-checkin')?.hidden === false`);
+  assert.equal(await evaluate(`document.querySelector('form.access-menu').hidden`), true);
+  assert.equal(await evaluate(`chrome.storage.session.get('grants').then(s=>Object.keys(s.grants||{}).length)`), 0);
   assert.deepEqual(errors, []);
   console.log('PASS: dashboard navigation, empty state, saved reminder, live data, 7/30-day filters, mobile overflow, redirect, block mode, coping action, leave tracking, cooldown gate, and temporary access.');
   console.log(`Dashboard screenshot: ${path.join(profile, 'dashboard-preview.png')}`);

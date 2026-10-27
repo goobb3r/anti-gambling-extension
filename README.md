@@ -7,7 +7,7 @@ A dependency-free Chrome Manifest V3 extension for interrupting visits to listed
 1. Open `chrome://extensions` in Chrome 120 or newer.
 2. Enable **Developer mode**.
 3. Click **Load unpacked** and select this folder.
-4. Settings opens on first installation. Blocking is enabled by default; choose a mode, reminder, coping action, optional email contact, and resource region. Save the plan.
+4. Settings opens on first installation. Stop gambling is enabled by default; choose Stop gambling or Reduce gambling, reminder, coping action, optional email contact, and resource region. Save the plan.
 5. Pin Steady from Chrome's Extensions menu for quick access.
 
 ## Dashboard and settings
@@ -16,7 +16,7 @@ A dependency-free Chrome Manifest V3 extension for interrupting visits to listed
 
 **Settings** is a separate page accessible from the sidebar and dashboard edit links. It contains protection controls, reminders, support contact, domain management, and privacy/data deletion. Existing saved settings and activity are preserved. The toolbar opens setup for an unconfigured installation and the dashboard after setup.
 
-The interruption screen and toolbar popup share an animated countdown dial. Its ring shows the fraction of the cooling-off period remaining, with exact time in the center. Reopening the popup does not reset the deadline. Reduced-motion preferences disable the smooth ring animation while keeping the time current. The popup shows an idle explanation when no cooling-off period is active and includes a larger reminder card.
+The interruption screen and toolbar popup share an animated countdown dial. In Stop gambling mode, completion shows a checkmark and optional urge check-in; websites stay blocked and no access menu is offered. Check-in answers are only used for immediate on-screen feedback and are not saved. In Reduce gambling mode, completion offers optional timed access. Existing block/cooldown preferences map to these respective goals. Its ring shows the fraction of the cooling-off period remaining, with exact time in the center. Reopening the popup does not reset the deadline. Reduced-motion preferences disable the smooth ring animation while keeping the time current. The popup shows an idle explanation when no cooling-off period is active and includes a larger reminder card.
 
 After editing source files, click **Reload** on the extension card and refresh any open extension pages.
 
@@ -24,10 +24,10 @@ After editing source files, click **Reload** on the extension card and refresh a
 
 Use `example.com` as a custom blocked domain so testing does not require opening a gambling website.
 
-- Save full blocking with `example.com` added. Opening it should redirect to Steady before the site loads.
-- Select cooling-off and the one-minute prototype test setting. Refresh and open a second tab: the deadline must remain the same. Restart Chrome during the pause: its deadline persists.
+- Save Stop gambling with `example.com` added. Opening it should redirect to Steady before the site loads.
+- Select Reduce gambling and the one-minute prototype test setting. Refresh and open a second tab: the deadline must remain the same. Restart Chrome during the pause: its deadline persists.
 - Try the coping action, support link, and optional email draft. Messages are never sent automatically.
-- Continue must be unavailable before the deadline; afterward the dial becomes a checkmark, then an automatically displayed menu for 5, 10, 15, or 30 minutes (default 10). Only the final confirmation opens the site's homepage. The popup applies to the currently active paused website only; there is no website selector or fallback to another tab. Other listed domains remain blocked. At access expiry, open tabs on that site return to Steady. Browser restart revokes temporary access.
+- In Reduce gambling mode, Continue must be unavailable before the deadline; afterward the dial becomes a checkmark, then an automatically displayed menu for 5, 10, 15, or 30 minutes (default 10). Only the final confirmation opens the site's homepage. The popup applies to the currently active paused website only; there is no website selector or fallback to another tab. Other listed domains remain blocked. At access expiry, open tabs on that site return to Steady. Browser restart revokes temporary access.
 - Repeated attempts on the same domain within 30 minutes count once. Activity records button choices, not verified prevention.
 - Save block mode during temporary access: site tabs should return to Steady.
 - Exclude the test domain and save: it should load normally. Restore it and save to block again.

@@ -91,6 +91,15 @@ test('worker enforces protection across concurrent tabs, expiry, settings and re
   await send('save', {settings: {...settings, enabled: false}});
   assert.equal(dynamicRules.length, 0);
   assert.equal(sessionRules.length, 0);
+  await send('save', {settings: {...settings, mode: 'block'}});
+  const stopVisit = await send('visit', {site: 'example.com'});
+  assert.ok(stopVisit.cooldown.until > Date.now());
+  local.cooldown.until = Date.now() - 1;
+  const completedDeadline = local.cooldown.until;
+  const reopened = await send('visit', {site: 'example.com'});
+  assert.equal(reopened.cooldown.until, completedDeadline, 'reopening preserves the completed check-in');
+  await assert.rejects(send('continue', {site: 'example.com', minutes: 10}), /not complete/);
+  assert.equal(sessionRules.length, 0, 'stop mode cannot grant access even after its timer ends');
   await send('reset');
   assert.deepEqual(local, {});
   assert.ok(dynamicRules.length > 0);

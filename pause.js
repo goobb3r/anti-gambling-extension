@@ -3,6 +3,7 @@ import {createAccessFlow} from './access-flow.js';
 const site = new URLSearchParams(location.search).get('site');
 let state;
 const dial = createAccessFlow($('#cooling'), $('#timer'), {
+  getMode: () => state?.settings.mode,
   getTarget: async () => ({site, episodeId: state.episodeId}),
   continueAccess: target => request('continue', target)
 });
@@ -10,7 +11,9 @@ async function action(name) {
   if (state?.episodeId) await request('action', {episodeId: state.episodeId, action: name});
 }
 function tick() {
-  if (state?.cooldown) dial.update(state.cooldown.until, state.settings.minutes * 60000);
+  const active = !state?.inactive && Boolean(state?.cooldown);
+  $('#cooling').hidden = !active;
+  if (active) dial.update(state.cooldown.until, state.settings.minutes * 60000);
   else dial.stop();
 }
 async function load() {
@@ -23,10 +26,10 @@ async function load() {
   $('#contact').hidden = !settings.contact;
   if (settings.contact) $('#contact').href = contactLink(settings.contact);
   const [label, url] = SUPPORT[settings.region]; $('#support').textContent = label; $('#support').href = url;
-  const cooldown = !state.inactive && settings.mode === 'cooldown';
+  const cooldown = !state.inactive;
   $('#cooling').hidden = !cooldown;
   $('#explanation').textContent = state.inactive ? 'This site is not currently protected. You can leave this page or review your plan.' :
-    settings.mode === 'block' ? 'You chose to block this website. Take this moment to return to something that matters to you.' : 'You chose to pause before visiting this website. Your next step is up to you.';
+    settings.mode === 'block' ? 'You chose to stop gambling. This site stays blocked after the timer. You can leave or get support at any time.' : 'You chose to pause before visiting this website. Your next step is up to you.';
   if (cooldown) tick(); else dial.stop();
 }
 $('#leave').addEventListener('click', async () => {
@@ -42,7 +45,13 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'local' && changes.settings) load().catch(report);
   else if (area === 'local' && changes.cooldown && state) {
     state.cooldown = changes.cooldown.newValue;
-    if (state.cooldown) tick(); else {dial.stop(); $('#cooling').hidden = true;}
+    if (state.cooldown) tick();
+    else {
+      tick();
+      // Saving a plan or ending access in another tab clears the shared timer.
+      // An open protected page must establish the next pause, just like a visit.
+      if (state.settings.mode === 'block') load().catch(report);
+    }
   }
 });
 load().catch(report);

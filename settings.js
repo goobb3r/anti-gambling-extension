@@ -1,7 +1,13 @@
 import {$, request, report} from './ui.js';
 import {domainsFor, normalizeDomain} from './core.js';
 let settings;
-function updateMode() { $('#delay-field').hidden = $('#mode').value !== 'cooldown'; }
+function updateMode() {
+  const stop = $('#mode').value === 'block';
+  $('#delay-label').textContent = stop ? 'Time to take a moment' : 'Cooling-off period';
+  $('#delay-help').textContent = stop
+    ? 'The timer ends with an optional check-in. Listed sites stay blocked. You can leave or get support at any time.'
+    : 'After the pause, you may choose 5, 10, 15, or 30 minutes of access, or leave. Nothing opens automatically.';
+}
 function siteLists() {
   const preview = {...settings, customDomains: $('#custom').value.split('\n').map(s => s.trim()).filter(Boolean).flatMap(s => {try {return [normalizeDomain(s)];} catch {return [];}})};
   for (const [selector, domains, excluded] of [['#domains', domainsFor(preview), false], ['#excluded', settings.excludedDomains, true]]) {
