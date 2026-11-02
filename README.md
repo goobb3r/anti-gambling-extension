@@ -38,13 +38,13 @@ Use `example.com` as a custom blocked domain so testing does not require opening
 
 Run `node --test` (Node 20+; no installation needed), or `npm test` if npm is installed. Tests cover domain boundaries, validation, rules, episode grouping, retention, and service-worker flows with a mocked Chrome API. Browser smoke testing is still needed: mocks do not validate Chrome's actual redirect engine.
 
-Run `node browser-check.mjs` for an optional headless Edge smoke test on Windows (Node 22+). It uses a separate temporary browser profile and `example.com`, and checks real redirection, blocking, coping actions, leaving, activity counts, and the cooling-off gate. It advances the stored deadline to test access without waiting a minute. It prints a screenshot path and the temporary profile location, which are retained for inspection. Set `PAUSE_BROWSER` to override the browser executable; the browser must support loading unpacked extensions from the command line. This does not install Steady into your normal browser profile.
+Run `node tests/browser-check.mjs` for an optional headless Edge smoke test on Windows (Node 22+). It uses a separate temporary browser profile and `example.com`, and checks real redirection, blocking, coping actions, leaving, activity counts, and the cooling-off gate. It advances the stored deadline to test access without waiting a minute. It prints a screenshot path and the temporary profile location, which are retained for inspection. Set `PAUSE_BROWSER` to override the browser executable; the browser must support loading unpacked extensions from the command line. This does not install Steady into your normal browser profile.
 
 Initial validation: eight automated tests passed and the headless Edge smoke test passed. Chrome-specific installation and the longer manual scenarios above should still be checked before broader distribution.
 
 ## Behavior and limitations
 
-- Starter domains live in `core.js`. They are illustrative, not a comprehensive or automatically updated classification service. Some domains include non-gambling pages; local exclusions can correct broad matches. Custom subdomain exclusions do not override a blocked parent domain.
+- Starter domains live in `scripts/core.js`. They are illustrative, not a comprehensive or automatically updated classification service. Some domains include non-gambling pages; local exclusions can correct broad matches. Custom subdomain exclusions do not override a blocked parent domain.
 - Only top-level HTTP(S) navigation is redirected. This does not inspect balances, bets, page content, or banking data. It does not cover embedded gambling, unlisted sites, other browsers/apps/devices, or browser profiles without the extension.
 - Broad HTTP(S) host access allows user-added sites and redirection. There is no history permission or content script. The worker checks open tab URLs to enforce protection on settings changes and temporary-access expiry; unrelated URLs are not stored.
 - Cooldown is shared across blocked sites and persists across browser restarts. Continuing resets the shared cooldown; access is granted only for the chosen domain (and subdomains). Grants are session-only. Saving settings cancels grants and the previous cooldown.
@@ -63,4 +63,12 @@ The design uses access restrictions, personal planning, and optional support. A 
 
 ## Files
 
-`background.js`: rule enforcement, deadlines, actions, storage. `core.js`: domain list and pure logic. `options.*`: dashboard. `settings.*`: configuration and data controls. `dashboard.css`: dashboard/settings layout. `pause.*`: interruption. `popup.*`: toolbar status. `ui.js` / `styles.css`: shared utilities and interruption/popup styling.
+- `pages/`: HTML for the dashboard, settings, interruption, popup, and leave page.
+- `scripts/`: page behavior, background worker, and shared logic.
+- `styles/`: shared and dashboard stylesheets.
+- `assets/`: logos, icons, and the icon-generation script.
+- `tests/`: automated tests and the optional browser check.
+- `manifest.json`: Chrome extension entry points and permissions.
+- `package.json`: project metadata and test command.
+
+Load the project root (the folder containing `manifest.json`) in Chrome.

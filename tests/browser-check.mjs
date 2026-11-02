@@ -5,7 +5,7 @@ import {mkdtemp, readFile, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import assert from 'node:assert/strict';
-const root = import.meta.dirname;
+const root = path.resolve(import.meta.dirname, '..');
 const profile = await mkdtemp(path.join(tmpdir(), 'pause-browser-check-'));
 const browser = spawn(process.env.PAUSE_BROWSER || 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe', [
   '--headless=new', '--no-first-run', '--no-default-browser-check', '--remote-debugging-port=0',
@@ -29,7 +29,7 @@ try {
     await wait(200);
   }
   if (!worker) throw new Error('The browser did not load the unpacked extension. Use README manual checks.');
-  const extensionRoot = worker.url.replace(/background\.js$/, '');
+  const extensionRoot = worker.url.replace(/scripts\/background\.js$/, '');
   const target = targets.find(t => t.type === 'page') || await (await fetch(`${endpoint}/json/new?about:blank`, {method:'PUT'})).json();
   socket = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((resolve, reject) => { socket.addEventListener('open', resolve, {once:true}); socket.addEventListener('error', reject, {once:true}); });
@@ -59,7 +59,7 @@ try {
   socket.addEventListener('message', event => { const m = JSON.parse(event.data); if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.text); });
   await cdp('Runtime.enable');
   await cdp('Emulation.setDeviceMetricsOverride', {width:1440,height:1100,deviceScaleFactor:1,mobile:false});
-  await cdp('Page.navigate', {url: `${extensionRoot}options.html`});
+  await cdp('Page.navigate', {url: `${extensionRoot}pages/options.html`});
   await until(`document.querySelector('#protection-badge')?.textContent === 'On'`);
   assert.equal(await evaluate(`document.querySelector('#recent-empty').hidden`), false);
   assert.equal(await evaluate(`document.querySelector('#settings') === null`), true);
@@ -80,7 +80,7 @@ try {
   await writeFile(screenshotPath, Buffer.from(screenshot.data, 'base64'));
   await evaluate(`document.querySelector('#leave').click()`);
   await until(`location.href.endsWith('/left.html')`);
-  await cdp('Page.navigate', {url: `${extensionRoot}options.html`});
+  await cdp('Page.navigate', {url: `${extensionRoot}pages/options.html`});
   await until(`document.querySelector('#left')?.textContent === '1'`);
   assert.equal(await evaluate(`document.querySelector('#left').textContent`), '1');
   assert.equal(await evaluate(`document.querySelector('#reason').textContent`), 'More time for the people I care about.');
@@ -100,7 +100,7 @@ try {
   assert.equal(await evaluate(`document.documentElement.scrollWidth <= innerWidth`), true);
   const mobileShot = await cdp('Page.captureScreenshot', {format:'png',captureBeyondViewport:true});
   await writeFile(path.join(profile, 'dashboard-mobile.png'), Buffer.from(mobileShot.data, 'base64'));
-  await cdp('Page.navigate', {url: `${extensionRoot}settings.html`});
+  await cdp('Page.navigate', {url: `${extensionRoot}pages/settings.html`});
   await until(`document.querySelector('#activity')?.value.length > 0`);
   assert.equal(await evaluate(`document.documentElement.scrollWidth <= innerWidth`), true);
   await cdp('Emulation.setDeviceMetricsOverride', {width:1440,height:1100,deviceScaleFactor:1,mobile:false});
@@ -120,7 +120,7 @@ try {
   const deadline = await evaluate(`chrome.storage.local.get('cooldown').then(s=>s.cooldown.until)`);
   const dialShot = await cdp('Page.captureScreenshot', {format:'png',captureBeyondViewport:true});
   await writeFile(path.join(profile, 'dial-preview.png'), Buffer.from(dialShot.data, 'base64'));
-  await cdp('Page.navigate', {url: `${extensionRoot}popup.html`});
+  await cdp('Page.navigate', {url: `${extensionRoot}pages/popup.html`});
   // Start narrow to catch the toolbar's intrinsic-size regression, then emulate its expanded viewport.
   await cdp('Emulation.setDeviceMetricsOverride', {width:240,height:600,deviceScaleFactor:1,mobile:false});
   await until(`document.querySelector('#popup-timer')?.hidden === false`);
@@ -164,9 +164,9 @@ try {
   await evaluate(`document.querySelector('.confirm-access').click()`);
   await until(`location.hostname === 'example.com'`);
   // Verify the popup confirms access to a selected paused tab, rather than replacing an unrelated tab.
-  await cdp('Page.navigate', {url: `${extensionRoot}popup.html`});
+  await cdp('Page.navigate', {url: `${extensionRoot}pages/popup.html`});
   await until(`document.querySelector('#options')?.textContent === 'Open my plan & activity'`);
-  const pausedTabId = await evaluate(`chrome.tabs.create({url:chrome.runtime.getURL('pause.html?site=example.com'),active:true}).then(t=>t.id)`);
+  const pausedTabId = await evaluate(`chrome.tabs.create({url:chrome.runtime.getURL('pages/pause.html?site=example.com'),active:true}).then(t=>t.id)`);
   await until(`chrome.storage.local.get('cooldown').then(s=>!!s.cooldown)`);
   await evaluate(`chrome.storage.local.set({cooldown:{until:Date.now()-1000}})`);
   await until(`document.querySelector('.confirm-access')?.disabled === false`);
@@ -176,7 +176,7 @@ try {
   assert.ok(grantTime > 29*60000 && grantTime <= 30*60000);
   // Stop mode keeps both surfaces blocked after completion, with an optional check-in.
   await evaluate(`chrome.runtime.sendMessage({type:'state'}).then(r=>chrome.runtime.sendMessage({type:'save',settings:{...r.data.settings,mode:'block'}}))`);
-  await cdp('Page.navigate', {url: extensionRoot+'pause.html?site=example.com'});
+  await cdp('Page.navigate', {url: extensionRoot+'pages/pause.html?site=example.com'});
   await until(`document.querySelector('#timer')?.checkVisibility() === true`);
   // Reset a shared timer while the stop page is already open. Its parent must recover too.
   await evaluate(`chrome.storage.local.set({cooldown:null})`);
@@ -187,7 +187,7 @@ try {
   assert.equal(await evaluate(`document.querySelector('form.access-menu').hidden`), true);
   await evaluate(`document.querySelector('.urge-checkin button').click()`);
   assert.equal(await evaluate(`document.querySelector('.urge-checkin button').getAttribute('aria-pressed')`), 'true');
-  await cdp('Page.navigate', {url: extensionRoot+'popup.html'});
+  await cdp('Page.navigate', {url: extensionRoot+'pages/popup.html'});
   await until(`document.querySelector('.urge-checkin')?.hidden === false`);
   assert.equal(await evaluate(`document.querySelector('form.access-menu').hidden`), true);
   assert.equal(await evaluate(`chrome.storage.session.get('grants').then(s=>Object.keys(s.grants||{}).length)`), 0);

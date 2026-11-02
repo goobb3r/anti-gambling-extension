@@ -4,7 +4,7 @@ let configured = true;
 let latestState;
 async function currentTarget() {
   const [tab] = await chrome.tabs.query({active:true, currentWindow:true});
-  if (!tab?.url?.startsWith(chrome.runtime.getURL('pause.html?'))) return null;
+  if (!tab?.url?.startsWith(chrome.runtime.getURL('pages/pause.html?'))) return null;
   return {site:new URL(tab.url).searchParams.get('site'), targetTabId:tab.id};
 }
 const dial = createAccessFlow($('.popup-cooling'), $('#popup-timer'), {
@@ -16,7 +16,7 @@ const dial = createAccessFlow($('.popup-cooling'), $('#popup-timer'), {
   $('#cooldown-message').textContent = remaining > 0 ? 'Your pause continues even when you close this popup.' : latestState?.settings.mode === 'block' ? 'This site stays blocked. You can leave or reach out.' : 'You can still choose to leave. Nothing opens automatically.';
   }
 });
-$('#options').addEventListener('click', () => configured ? chrome.runtime.openOptionsPage() : chrome.tabs.create({url: chrome.runtime.getURL('settings.html')}));
+$('#options').addEventListener('click', () => configured ? chrome.runtime.openOptionsPage() : chrome.tabs.create({url: chrome.runtime.getURL('pages/settings.html')}));
 async function load() {
   latestState = await request('state');
   const {settings, events, domains, cooldown} = latestState;
@@ -55,7 +55,7 @@ $('#popup-leave').addEventListener('click', async () => {
     const target = await currentTarget();
     if (!target) return;
     await recordAction('left', target);
-    await chrome.tabs.update(target.targetTabId, {url:chrome.runtime.getURL('left.html')});
+    await chrome.tabs.update(target.targetTabId, {url:chrome.runtime.getURL('pages/left.html')});
     window.close();
   } catch (error) {report(error);}
 });

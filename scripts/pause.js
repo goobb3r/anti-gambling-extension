@@ -34,7 +34,7 @@ async function load() {
 }
 $('#leave').addEventListener('click', async () => {
   try { await action('left'); } catch (error) { console.error(error); }
-  location.replace(chrome.runtime.getURL('left.html'));
+  location.replace(chrome.runtime.getURL('pages/left.html'));
 });
 $('#activity-button').addEventListener('click', async () => {
   $('#activity').hidden = false; $('#activity').focus();

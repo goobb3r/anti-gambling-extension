@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {DEFAULTS} from '../core.js';
+import {DEFAULTS} from '../scripts/core.js';
 
 // In-memory Chrome adapter. Tests exercise the real worker, not a duplicate of its logic.
 const listeners = {};
@@ -26,8 +26,8 @@ globalThis.chrome = {
   tabs: {async create(value) { tabs.push({id: tabs.length + 1, ...value}); }, async query() { return clone(tabs); }, async update(id, value) { updates.push({id, ...value}); const tab = tabs.find(t => t.id === id); if (tab) Object.assign(tab, value); }},
   alarms: {async clear(name) { return alarms.delete(name); }, async create(name, value) { alarms.set(name, value); }, onAlarm: {addListener: f => listeners.alarm = f}}
 };
-await import('../background.js');
-const sender = {id: 'test', url: 'chrome-extension://test/pause.html', tab: {id: 1}};
+await import('../scripts/background.js');
+const sender = {id: 'test', url: 'chrome-extension://test/pages/pause.html', tab: {id: 1}};
 function send(type, data = {}, from = sender) {
   return new Promise((resolve, reject) => listeners.message({type, ...data}, from, response => response.error ? reject(new Error(response.error)) : resolve(response.data)));
 }
@@ -74,7 +74,7 @@ test('worker enforces protection across concurrent tabs, expiry, settings and re
   assert.ok(tabs[0].url.includes('pause.html'));
 
   // Toolbar messages have no sender.tab: use only the explicitly selected paused tab.
-  const popupSender = {id:'test', url:'chrome-extension://test/popup.html'};
+  const popupSender = {id:'test', url:'chrome-extension://test/pages/popup.html'};
   for (const minutes of [5,10,30]) {
     await send('visit', {site:'example.com'});
     local.cooldown.until = Date.now()-1;

@@ -33,7 +33,7 @@ async function enforceOpenTabs(settings, active) {
   for (const tab of await chrome.tabs.query({})) {
     const site = matchingDomain(tab.url, domainsFor(settings));
     if (site && !active[site]) {
-      await chrome.tabs.update(tab.id, {url: chrome.runtime.getURL(`pause.html?site=${encodeURIComponent(site)}`)}).catch(() => {});
+      await chrome.tabs.update(tab.id, {url: chrome.runtime.getURL(`pages/pause.html?site=${encodeURIComponent(site)}`)}).catch(() => {});
     }
   }
 }
@@ -79,7 +79,7 @@ async function handle(message, sender) {
       if (![5, 10, 15, 30].includes(minutes)) throw new Error('Choose 5, 10, 15, or 30 minutes.');
       const tabId = message.targetTabId ?? sender.tab?.id;
       const target = (await chrome.tabs.query({})).find(tab => tab.id === tabId);
-      if (!target?.url?.startsWith(chrome.runtime.getURL('pause.html?')) || new URL(target.url).searchParams.get('site') !== message.site) {
+      if (!target?.url?.startsWith(chrome.runtime.getURL('pages/pause.html?')) || new URL(target.url).searchParams.get('site') !== message.site) {
         throw new Error('That paused tab is no longer available. Open the site again to continue.');
       }
       const active = await grants();
@@ -117,7 +117,7 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
 chrome.runtime.onInstalled.addListener(({reason}) => serial(async () => {
   await chrome.storage.local.setAccessLevel({accessLevel: 'TRUSTED_CONTEXTS'});
   await syncRules((await readState()).settings);
-  if (reason === 'install') await chrome.tabs.create({url: chrome.runtime.getURL('settings.html')});
+  if (reason === 'install') await chrome.tabs.create({url: chrome.runtime.getURL('pages/settings.html')});
 }));
 chrome.runtime.onStartup.addListener(() => serial(async () => {
   await chrome.storage.session.set({grants: {}});

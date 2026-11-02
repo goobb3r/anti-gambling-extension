@@ -38,7 +38,7 @@ export function blockRules(settings, extensionURL) {
   if (!settings.enabled) return [];
   return domainsFor(settings).map((domain, index) => ({
     id: index + 1, priority: 1,
-    action: {type: 'redirect', redirect: {url: `${extensionURL}pause.html?site=${encodeURIComponent(domain)}`}},
+    action: {type: 'redirect', redirect: {url: `${extensionURL}pages/pause.html?site=${encodeURIComponent(domain)}`}},
     condition: {requestDomains: [domain], resourceTypes: ['main_frame']}
   }));
 }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {DEFAULTS, normalizeDomain, matchingDomain, domainsFor, blockRules, validateSettings, beginEpisode, EPISODE_MS} from '../core.js';
+import {DEFAULTS, normalizeDomain, matchingDomain, domainsFor, blockRules, validateSettings, beginEpisode, EPISODE_MS} from '../scripts/core.js';
 test('domain validation rejects schemes, paths, credentials and malformed hostnames', () => {
   assert.equal(normalizeDomain('https://WWW.Example.com/'), 'example.com');
   for (const input of ['javascript:alert(1)', 'https://user@example.com', 'example.com/path', 'example.com?q=1', '*.com', '-bad.com', 'localhost', 'example.com:8080']) assert.throws(() => normalizeDomain(input));
@@ -16,7 +16,7 @@ test('custom sites and exclusions build navigation-only rules', () => {
   const rules = blockRules(settings, 'chrome-extension://test/');
   assert.equal(new Set(rules.map(r => r.id)).size, rules.length);
   assert.deepEqual(rules[0].condition.resourceTypes, ['main_frame']);
-  assert.ok(rules.every(r => r.action.redirect.url.startsWith('chrome-extension://test/pause.html?site=')));
+  assert.ok(rules.every(r => r.action.redirect.url.startsWith('chrome-extension://test/pages/pause.html?site=')));
   assert.deepEqual(blockRules({...settings, enabled: false}, ''), []);
 });
 test('settings validation refuses unsupported delays and contact URLs', () => {
