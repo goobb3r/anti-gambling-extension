@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="en" class="popup-document">
     <head>
-        <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
         <title>Steady</title>
         <link rel="stylesheet" href="styles.css">
     </head>
@@ -14,11 +15,22 @@
             <h1 id="heading">A little breathing room.</h1>
             <section class="popup-cooling" aria-labelledby="cooldown-heading">
                 <div id="popup-timer" hidden></div>
-                <div id="popup-actions" class="actions coping-actions" hidden><button id="popup-leave" type="button">Leave this site</button><button id="popup-activity-button" class="secondary" type="button">Try my next step</button></div>
-                <div id="popup-activity" class="plan" hidden tabindex="-1"><p id="popup-activity-text"></p></div>
-                <div class="cooldown-copy"><h2 id="cooldown-heading">Your cooling-off period</h2><p id="cooldown-message" class="muted">Checking your timer…</p></div>
+                <div id="popup-actions" class="actions coping-actions" hidden>
+                    <button id="popup-leave" type="button">Leave this site</button>
+                    <button id="popup-activity-button" class="secondary" type="button">Try my next step</button>
+                </div>
+                <div id="popup-activity" class="plan" hidden tabindex="-1">
+                    <p id="popup-activity-text"></p>
+                </div>
+                <div class="cooldown-copy">
+                    <h2 id="cooldown-heading">Your cooling-off period</h2>
+                    <p id="cooldown-message" class="muted">Checking your timer…</p>
+                </div>
             </section>
-            <div class="actions coping-actions"><a id="popup-contact" class="button secondary" hidden>Contact my support person</a><a id="popup-support" class="button secondary" target="_blank" rel="noopener noreferrer">Find support</a></div>
+            <div class="actions coping-actions">
+                <a id="popup-contact" class="button secondary" hidden>Contact my support person</a>
+                <a id="popup-support" class="button secondary" target="_blank" rel="noopener noreferrer">Find support</a>
+            </div>
             <p id="protection" class="muted">Loading your plan…</p>
             <section class="card soft reminder-card">
                 <span class="section-number">What matters to you</span>
@@ -28,14 +40,17 @@
                 <div class="stat">
                     <strong id="count">0</strong>
                     <span>Interruptions</span>
-                </div><div class="stat">
+                </div>
+                <div class="stat">
                     <strong id="left">0</strong>
                     <span>Chose to leave</span>
                 </div>
             </div>
             <button id="options" class="button">Open my plan & activity</button>
             <p id="status" class="status" role="status"></p>
-            <footer>Private. Local. No account needed.</footer>
+            <footer>
+                Private. Local. No account needed.
+            </footer>
         </main>
         <script type="module" src="popup.js"></script>
     </body>
