@@ -1,4 +1,4 @@
-import {$, request, report, contactLink, SUPPORT} from './ui.js';
+import {$, request, report, contactLink, SUPPORT, setButtonLabel} from './ui.js';
 let state;
 const dateKey = date => `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
 function renderActivity() {
@@ -57,7 +57,7 @@ async function load() {
   $('#domain-count').textContent = domains.length;
   $('#contact').hidden = !settings.contact; $('#add-contact').hidden = Boolean(settings.contact);
   if (settings.contact) $('#contact').href = contactLink(settings.contact);
-  const [label, url] = SUPPORT[settings.region]; $('#support').textContent = label; $('#support').href = url;
+  const [label, url] = SUPPORT[settings.region]; setButtonLabel($('#support'), label); $('#support').href = url;
   renderActivity();
 }
 $('#period').addEventListener('change', () => {if(state) renderActivity();});

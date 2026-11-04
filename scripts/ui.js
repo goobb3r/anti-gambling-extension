@@ -1,4 +1,7 @@
 export const $ = selector => document.querySelector(selector);
+export function setButtonLabel(element, text) {
+  (element.querySelector('.button-label') || element).textContent = text;
+}
 export async function request(type, payload = {}) {
   const response = await chrome.runtime.sendMessage({type, ...payload});
   if (!response || response.error) throw new Error(response?.error || 'The extension did not respond. Please reload this page.');

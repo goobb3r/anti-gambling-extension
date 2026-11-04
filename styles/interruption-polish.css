@@ -1,0 +1,317 @@
+/* Popup, interruption and leave screens share the dashboard's surface language. */
+.card,
+.access-menu {
+    border: 1px solid transparent;
+    box-shadow: var(--shadow-surface);
+}
+
+.pause-card {
+    border-radius: 24px;
+}
+
+.plan,
+.access-menu,
+.centered-pause #personal,
+.popup .reminder-card {
+    border-radius: var(--radius-surface);
+}
+
+.plan,
+.centered-pause #personal {
+    padding: 24px;
+}
+
+.plan {
+    transition: opacity 300ms ease-out;
+}
+
+@starting-style {
+    .plan:not([hidden]) { opacity: 0; }
+}
+
+.access-menu {
+    padding: 24px;
+}
+
+.access-destination {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 16px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--line);
+}
+
+.access-destination:empty { display: none; }
+
+.access-menu label {
+    margin-bottom: 16px;
+}
+
+.access-menu label .select-field {
+    margin-top: 8px;
+    margin-bottom: 0;
+}
+
+.access-menu .confirm-access {
+    min-height: 48px;
+    margin-top: 20px;
+    padding-inline: 16px 14px;
+}
+
+.access-menu .access-error:not(:empty) {
+    padding: 12px 14px;
+    border-radius: var(--radius-control);
+    border: 1px solid #d9b89a;
+    background: #fff8ef;
+    margin-top: 16px;
+}
+
+.urge-checkin h2 {
+    margin-bottom: 12px;
+}
+
+.urge-checkin .actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-block: 16px;
+}
+
+.urge-checkin button {
+    justify-content: space-between;
+    text-align: start;
+    min-height: 44px;
+    border: 1px solid transparent;
+}
+
+.urge-checkin button .choice-check {
+    opacity: 0;
+}
+
+.urge-checkin button[aria-pressed="true"] {
+    color: var(--green);
+    border-color: var(--green);
+    background: var(--white);
+    box-shadow: none;
+}
+
+.urge-checkin button[aria-pressed="true"] .choice-check {
+    opacity: 1;
+}
+
+.checkin-response {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--muted);
+    margin: 0;
+}
+
+.completion-stage {
+    display: grid;
+    place-items: center;
+}
+
+.completion-stage > * {
+    grid-area: 1 / 1;
+    min-width: 0;
+}
+
+.completion-check {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    width: 264px;
+    height: 264px;
+    padding: 24px;
+}
+
+.completion-check::before {
+    content: "";
+    position: absolute;
+    inset: 9%;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--soft) 35%, transparent);
+}
+
+.completion-emblem {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    flex: 0 0 auto;
+    border: 1px solid transparent;
+    border-radius: 50%;
+    background: var(--white);
+    box-shadow: var(--shadow-surface);
+}
+
+.completion-emblem .completion-icon,
+.popup .completion-emblem .completion-icon {
+    display: block;
+    width: 32px;
+    height: 32px;
+    margin: 0;
+}
+
+.completion-check span {
+    position: relative;
+    margin: 0;
+    max-width: 180px;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.completion-check .completion-icon path {
+    stroke: currentColor;
+    stroke-width: 2.5;
+}
+
+.popup .completion-check {
+    width: 188px;
+    height: 188px;
+    gap: 12px;
+    padding: 20px;
+}
+
+.popup .completion-emblem {
+    width: 56px;
+    height: 56px;
+}
+
+.popup .completion-emblem .completion-icon {
+    width: 28px;
+    height: 28px;
+}
+
+.popup .completion-check span {
+    max-width: 140px;
+    font-size: 13px;
+}
+
+.popup {
+    overscroll-behavior-y: contain;
+}
+
+.popup main {
+    padding: 20px 24px;
+}
+
+.popup header {
+    padding-bottom: 16px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--line);
+}
+
+.popup .tag {
+    letter-spacing: 1px;
+    font-size: 10px;
+    background: var(--soft);
+    border-radius: 999px;
+    padding: 6px 10px;
+}
+
+.popup h1 {
+    margin-bottom: 16px;
+}
+
+.popup .completion-stage {
+    margin-bottom: 12px;
+}
+
+.popup .coping-actions {
+    gap: 12px;
+    margin-block: 12px 16px;
+}
+
+.popup .coping-actions button {
+    min-height: 44px;
+}
+
+.popup .cooldown-copy {
+    margin: 0 0 12px;
+}
+
+.popup .access-menu {
+    padding: 20px;
+}
+
+.popup .access-menu p {
+    line-height: 1.6;
+}
+
+.popup .urge-checkin h2 {
+    font-size: 18px;
+    margin-bottom: 12px;
+}
+
+.popup .urge-checkin .muted {
+    margin-bottom: 16px;
+}
+
+.popup .reminder-card {
+    padding: 24px;
+    margin-bottom: 20px;
+}
+
+.popup .stats {
+    gap: 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    padding-block: 16px;
+    margin-block: 16px;
+}
+
+.popup .stat {
+    justify-content: center;
+}
+
+.popup .stat + .stat {
+    border-inline-start: 1px solid var(--line);
+}
+
+.popup footer {
+    text-align: center;
+    margin-top: 16px;
+}
+
+.leave-success {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    margin-bottom: 24px;
+    border-radius: 50%;
+    color: var(--green);
+    background: var(--soft);
+}
+
+.leave-success .ui-icon {
+    width: 28px;
+    height: 28px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .plan {
+        transition: opacity 300ms ease-out, transform 300ms ease-out, filter 300ms ease-out;
+    }
+    @starting-style {
+        .plan:not([hidden]) {
+            transform: translateY(12px);
+            filter: blur(4px);
+        }
+    }
+}
+
+@media (max-width: 720px) {
+    .pause-card { padding: 24px; }
+    .plan,
+    .access-menu,
+    .centered-pause #personal { padding: 20px; }
+}

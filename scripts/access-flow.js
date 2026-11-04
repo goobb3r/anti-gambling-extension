@@ -1,16 +1,22 @@
 import {createCountdown} from './countdown.js';
+import {setButtonLabel} from './ui.js';
 
 export function createAccessFlow(container, timerElement, {getTarget, continueAccess, getMode = () => 'cooldown', onTick = () => {}}) {
-  const stage = document.createElement('div'); stage.className = 'completion-stage';
+  const stage = document.createElement('div'); stage.className = 'completion-stage'; stage.dataset.phase = 'timer';
   timerElement.before(stage); stage.append(timerElement);
   const check = document.createElement('div'); check.className = 'completion-check'; check.hidden = true;
-  check.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45"/><path d="M28 51 43 66 73 35"/></svg><span>Cooling-off complete</span>';
+  check.innerHTML = '<div class="completion-emblem" aria-hidden="true"><svg class="completion-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path vector-effect="non-scaling-stroke" d="m4 10 4 4 8-8"/></svg></div><span class="completion-label">Your pause is complete.</span>';
   const menu = document.createElement('form'); menu.className = 'access-menu'; menu.hidden = true;
-  menu.innerHTML = '<p class="access-destination"></p><label>How long would you like access?<select class="access-duration"><option value="5">5 minutes</option><option value="10" selected>10 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option></select></label><p class="muted">The site will be blocked again when your time ends.</p><button class="confirm-access" type="submit" disabled>Continue for 10 minutes</button><p class="access-error" role="alert"></p>';
+  menu.innerHTML = '<p class="access-destination"></p><label>How long would you like access?<span class="select-field"><select class="access-duration"><option value="5">5 minutes</option><option value="10" selected>10 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option></select><svg class="ui-icon select-chevron" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#chevron"></use></svg></span></label><p class="muted">The site will be blocked again when your time ends.</p><button class="confirm-access" type="submit" disabled><span class="button-label">Continue for 10 minutes</span><svg class="ui-icon icon-directional" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#arrow"></use></svg></button><p class="access-error" role="alert"></p>';
   const announcement = document.createElement('p'); announcement.className = 'sr-only'; announcement.setAttribute('role', 'status');
   const checkin = document.createElement('section'); checkin.className = 'access-menu urge-checkin'; checkin.hidden = true;
   checkin.innerHTML = '<h2>How is the urge now?</h2><p class="muted">This check-in is optional. Your site stays blocked.</p><div class="actions"><button type="button" class="secondary">Less intense</button><button type="button" class="secondary">About the same</button><button type="button" class="secondary">More intense</button></div><p class="checkin-response" role="status">You can leave, try your next step, or contact your support person below.</p>';
   for (const button of checkin.querySelectorAll('button')) {
+    const selectedIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    selectedIcon.setAttribute('class', 'ui-icon choice-check');
+    selectedIcon.setAttribute('aria-hidden', 'true');
+    selectedIcon.innerHTML = '<use href="../assets/ui-icons.svg#check"></use>';
+    button.append(selectedIcon);
     button.setAttribute('aria-pressed', 'false');
     button.addEventListener('click', () => {
       for (const choice of checkin.querySelectorAll('button')) choice.setAttribute('aria-pressed', String(choice === button));
@@ -29,15 +35,49 @@ export function createAccessFlow(container, timerElement, {getTarget, continueAc
   const confirm = menu.querySelector('.confirm-access');
   const error = menu.querySelector('.access-error');
   let completed = false, timeout, target = null, generation = 0;
-  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const reduced = () => motion.matches;
+  const animations = new Map();
+  const tokens = getComputedStyle(container);
+  const easing = tokens.getPropertyValue('--ease-out').trim() || 'cubic-bezier(0.23, 1, 0.32, 1)';
+  const enterMs = parseFloat(tokens.getPropertyValue('--motion-duration-enter')) || 250;
+  const exitMs = parseFloat(tokens.getPropertyValue('--motion-duration-exit')) || 150;
+  const contentMs = parseFloat(tokens.getPropertyValue('--motion-duration-content')) || 200;
+  const iconMs = parseFloat(tokens.getPropertyValue('--motion-duration-success-icon')) || 300;
+  const iconEasing = tokens.getPropertyValue('--ease-icon').trim() || 'cubic-bezier(0.2, 0, 0, 1)';
+  function animate(element, frames, duration, curve = easing) {
+    return new Promise(resolve => {
+      const animation = element.animate(frames, {duration, easing:curve, fill:'both'});
+      // A wall-clock fallback keeps hidden/background tabs from waiting on paint.
+      const settle = () => {
+        clearTimeout(end);
+        animation.cancel();
+        animations.delete(animation);
+        resolve();
+      };
+      const end = setTimeout(settle, duration);
+      animations.set(animation, settle);
+    });
+  }
+  function reveal(element) {
+    animate(element, [{opacity:0}, {opacity:1}], contentMs);
+  }
+  motion.addEventListener('change', () => {
+    if (reduced()) for (const settle of [...animations.values()]) settle();
+  });
   async function showMenu(version) {
     if (version !== generation) return;
+    await animate(check, [{opacity:1}, {opacity:0}], exitMs);
+    if (version !== generation) return;
+    stage.dataset.phase = 'content';
     if (getMode() === 'block') {
       check.hidden = true; checkin.hidden = false; stage.classList.add('menu-ready');
+      reveal(checkin);
       return;
     }
     check.hidden = true; menu.hidden = false; stage.classList.add('menu-ready');
-    duration.value = '10'; confirm.textContent = 'Continue for 10 minutes'; confirm.disabled = true;
+    reveal(menu);
+    duration.value = '10'; setButtonLabel(confirm, 'Continue for 10 minutes'); confirm.disabled = true;
     error.textContent = ''; menu.querySelector('.access-destination').textContent = '';
     try {
       const current = await getTarget();
@@ -47,20 +87,36 @@ export function createAccessFlow(container, timerElement, {getTarget, continueAc
       menu.querySelector('.access-destination').textContent = target ? `Access to ${target.site}` : '';
       error.textContent = target ? '' : 'Switch to the paused website and reopen Steady to continue.';
     } catch (err) {if (version === generation) error.textContent = err.message;}
-    if (!reduced()) menu.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}], {duration:250});
   }
-  function finish() {
+  async function finish() {
     if (completed) return;
-    completed = true; timerElement.hidden = true; check.hidden = false;
-    const stop = getMode() === 'block';
-    check.querySelector('span').textContent = stop ? 'You took a moment.' : 'Your pause is complete. What would you like to do next?';
-    announcement.textContent = stop ? 'You took a moment. An optional check-in is available. This site stays blocked.' : 'Your pause is complete. Choose an access time or leave this site.';
-    if (!reduced()) check.animate([{opacity:0,transform:'scale(.92)'},{opacity:1,transform:'scale(1)'}], {duration:800, easing:'cubic-bezier(.22, 1, .36, 1)'});
+    completed = true;
     const version = generation;
-    timeout = setTimeout(() => showMenu(version), reduced() ? 0 : 2500);
+    dial.stop();
+    stage.dataset.phase = 'transition';
+    check.hidden = false;
+    const stop = getMode() === 'block';
+    check.querySelector('span').textContent = stop ? 'You took a moment.' : 'Your pause is complete.';
+    announcement.textContent = stop ? 'You took a moment. An optional check-in is available. This site stays blocked.' : 'Your pause is complete. Choose an access time or leave this site.';
+    const outFrames = reduced() ? [{opacity:1}, {opacity:0}]
+      : [{opacity:1, transform:'scale(1)'}, {opacity:0, transform:'scale(.95)'}];
+    const inFrames = reduced() ? [{opacity:0}, {opacity:1}]
+      : [{opacity:0, transform:'scale(.95)'}, {opacity:1, transform:'scale(1)'}];
+    const iconFrames = reduced() ? [{opacity:0}, {opacity:1}]
+      : [{opacity:0, transform:'scale(.25)', filter:'blur(4px)'}, {opacity:1, transform:'scale(1)', filter:'blur(0px)'}];
+    await Promise.all([
+      animate(timerElement, outFrames, enterMs),
+      animate(check, inFrames, enterMs),
+      animate(check.querySelector('.completion-icon'), iconFrames, iconMs, iconEasing)
+    ]);
+    if (version !== generation) return;
+    timerElement.hidden = true;
+    stage.dataset.phase = 'check';
+    // The full two-second hold starts only after the check is completely visible.
+    timeout = setTimeout(() => showMenu(version), 2000);
   }
   const dial = createCountdown(timerElement, ms => {onTick(ms); if (ms === 0) finish();});
-  duration.addEventListener('change', () => {confirm.textContent = `Continue for ${duration.value} minutes`;});
+  duration.addEventListener('change', () => {setButtonLabel(confirm, `Continue for ${duration.value} minutes`);});
   menu.addEventListener('submit', async event => {
     event.preventDefault(); if (!completed || !target || getMode() !== 'cooldown') return;
     confirm.disabled = true; error.textContent = '';
@@ -73,11 +129,17 @@ export function createAccessFlow(container, timerElement, {getTarget, continueAc
   });
   function reset() {
     generation++; clearTimeout(timeout); completed = false; target = null; dial.stop();
+    for (const settle of [...animations.values()]) settle();
     check.hidden = true; menu.hidden = true; checkin.hidden = true; timerElement.hidden = false;
-    stage.classList.remove('menu-ready'); announcement.textContent = '';
+    stage.classList.remove('menu-ready'); stage.dataset.phase = 'timer'; announcement.textContent = '';
   }
   return {
-    update(until, durationMs) {if(until > Date.now() && completed) reset(); timerElement.hidden = completed; dial.update(until,durationMs);},
+    update(until, durationMs) {
+      if (until > Date.now() && completed) reset();
+      if (completed) return;
+      timerElement.hidden = false;
+      dial.update(until, durationMs);
+    },
     stop() {reset(); timerElement.hidden = true;}
   };
 }
