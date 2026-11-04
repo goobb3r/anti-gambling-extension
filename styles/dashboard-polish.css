@@ -1,0 +1,222 @@
+/* Shared dashboard polish. Structural dividers and form boundaries stay explicit. */
+.nav-item {
+    border-radius: var(--radius-control);
+    transition: background-color 150ms ease-out;
+}
+
+.nav-item.selected {
+    box-shadow: 0 2px 4px oklch(0 0 0 / 0.08);
+}
+
+.privacy-icon {
+    width: 24px;
+    height: 24px;
+    color: var(--forest);
+}
+
+.button,
+button {
+    gap: 8px;
+    border-radius: var(--radius-control);
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 150ms ease-out, box-shadow 150ms ease-out, opacity 150ms ease-out;
+}
+
+.button.secondary,
+button.secondary {
+    border: 1px solid transparent;
+    box-shadow: var(--shadow-surface);
+}
+
+.button-with-icon {
+    padding-inline: 16px 14px;
+}
+
+.button-with-icon .ui-icon {
+    width: 16px;
+    height: 16px;
+}
+
+.panel,
+.metric,
+.settings-layout .card {
+    border: 1px solid transparent;
+    border-radius: var(--radius-surface);
+    box-shadow: var(--shadow-surface);
+}
+
+.panel {
+    padding: var(--space-panel);
+}
+
+.dashboard-grid,
+.activity-column,
+.plan-column {
+    gap: 24px;
+}
+
+.page-heading {
+    margin-bottom: 28px;
+}
+
+.reminder-panel {
+    border-radius: 20px;
+}
+
+.overview-heading {
+    margin-block: 32px 16px;
+}
+
+.metric {
+    padding: 20px 24px;
+}
+
+.panel-heading {
+    margin-bottom: 12px;
+}
+
+.heading-with-icon {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.heading-with-icon .ui-icon {
+    width: 18px;
+    height: 18px;
+    color: var(--forest);
+}
+
+.step-symbol {
+    width: 36px;
+    height: 36px;
+    margin-bottom: 16px;
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border-radius: 6px;
+}
+
+.badge::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    background: currentColor;
+    border-radius: 50%;
+}
+
+.period-label select,
+.settings-layout input:not([type="checkbox"]),
+.settings-layout textarea,
+.settings-layout select {
+    border-radius: var(--radius-control);
+}
+
+.choice {
+    border-radius: 6px;
+}
+
+.table-wrap,
+.site-list {
+    overscroll-behavior: contain;
+}
+
+.dashboard .page-heading,
+.dashboard .reminder-panel,
+.dashboard .overview-heading,
+.dashboard .metrics,
+.dashboard .dashboard-grid {
+    animation: dashboard-fade 300ms ease-out both;
+}
+
+.dashboard .reminder-panel { animation-delay: 100ms; }
+.dashboard .overview-heading,
+.dashboard .metrics { animation-delay: 200ms; }
+.dashboard .dashboard-grid { animation-delay: 300ms; }
+
+@keyframes dashboard-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .dashboard .page-heading,
+    .dashboard .reminder-panel,
+    .dashboard .overview-heading,
+    .dashboard .metrics,
+    .dashboard .dashboard-grid {
+        animation-name: dashboard-enter;
+    }
+
+    .button,
+    button {
+        transition: scale 150ms ease-out, background-color 150ms ease-out,
+            box-shadow 150ms ease-out, opacity 150ms ease-out;
+    }
+
+    .button:not(.static):not(:disabled):not([aria-disabled="true"]):active,
+    button:not(.static):not(:disabled):active {
+        scale: 0.96;
+    }
+
+    @keyframes dashboard-enter {
+        from {
+            opacity: 0;
+            filter: blur(4px);
+            transform: translateY(12px);
+        }
+        to {
+            opacity: 1;
+            filter: blur(0);
+            transform: translateY(0);
+        }
+    }
+}
+
+@media (hover: hover) {
+    .button:not(:disabled):not([aria-disabled="true"]):hover,
+    button:not(:disabled):hover {
+        filter: none;
+        background-color: #243c2f;
+    }
+
+    .button.secondary:not(:disabled):not([aria-disabled="true"]):hover,
+    button.secondary:not(:disabled):hover {
+        background-color: #f7f9f4;
+        box-shadow: var(--shadow-control-hover);
+    }
+}
+
+[dir="rtl"] .icon-directional {
+    scale: -1 1;
+}
+
+@media (max-width: 1150px) {
+    .dashboard-grid,
+    .activity-column,
+    .plan-column { gap: 20px; }
+    .panel { padding: 20px; }
+    .metric { padding: 18px; }
+}
+
+@media (max-width: 650px) {
+    .nav-item .ui-icon { display: none; }
+    .page-heading { gap: 12px; margin-bottom: 24px; }
+    .page-heading .button-with-icon { padding-inline: 12px 10px; }
+    .metrics {
+        border: 1px solid transparent;
+        border-radius: var(--radius-surface);
+        box-shadow: var(--shadow-surface);
+    }
+    .metric {
+        padding: 16px 0;
+        border: 0;
+        border-bottom: 1px solid var(--line);
+        border-radius: 0;
+        box-shadow: none;
+    }
+    .metric:last-child { border-bottom: 0; }
+}
