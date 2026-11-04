@@ -5,6 +5,9 @@
         <meta name="viewport" content="width=device-width,initial-scale=1">
         <title>Steady</title>
         <link rel="stylesheet" href="../styles/styles.css">
+        <link rel="stylesheet" href="../styles/ui-tokens.css">
+        <link rel="stylesheet" href="../styles/ui-polish.css">
+        <link rel="stylesheet" href="../styles/interruption-polish.css">
     </head>
     <body class="popup">
         <main>
@@ -16,8 +19,8 @@
             <section class="popup-cooling" aria-labelledby="cooldown-heading">
                 <div id="popup-timer" hidden></div>
                 <div id="popup-actions" class="actions coping-actions" hidden>
-                    <button id="popup-leave" type="button">Leave this site</button>
-                    <button id="popup-activity-button" class="secondary" type="button">Try my next step</button>
+                    <button id="popup-leave" type="button"><svg class="ui-icon icon-directional" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#arrow"></use></svg><span class="button-label">Leave this site</span></button>
+                    <button id="popup-activity-button" class="secondary" type="button"><svg class="ui-icon icon-directional" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#arrow"></use></svg><span class="button-label">Try my next step</span></button>
                 </div>
                 <div id="popup-activity" class="plan" hidden tabindex="-1">
                     <p id="popup-activity-text"></p>
@@ -28,8 +31,8 @@
                 </div>
             </section>
             <div class="actions coping-actions">
-                <a id="popup-contact" class="button secondary" hidden>Contact my support person</a>
-                <a id="popup-support" class="button secondary" target="_blank" rel="noopener noreferrer">Find support</a>
+                <a id="popup-contact" class="button secondary" hidden><svg class="ui-icon" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#mail"></use></svg><span class="button-label">Contact my support person</span></a>
+                <a id="popup-support" class="button secondary" target="_blank" rel="noopener noreferrer"><svg class="ui-icon" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#support"></use></svg><span class="button-label">Find support</span></a>
             </div>
             <p id="protection" class="muted">Loading your plan…</p>
             <section class="card soft reminder-card">
@@ -46,7 +49,7 @@
                     <span>Chose to leave</span>
                 </div>
             </div>
-            <button id="options" class="button">Open my plan & activity</button>
+            <button id="options" class="button"><svg class="ui-icon" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#dashboard"></use></svg><span class="button-label">Open my plan & activity</span></button>
             <p id="status" class="status" role="status"></p>
             <footer>
                 Private. Local. No account needed.

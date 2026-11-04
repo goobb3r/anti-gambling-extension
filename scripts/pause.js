@@ -1,4 +1,4 @@
-import {$, request, report, contactLink, SUPPORT} from './ui.js';
+import {$, request, report, contactLink, SUPPORT, setButtonLabel} from './ui.js';
 import {createAccessFlow} from './access-flow.js';
 const site = new URLSearchParams(location.search).get('site');
 let state;
@@ -25,7 +25,7 @@ async function load() {
   $('#activity-text').textContent = settings.activity;
   $('#contact').hidden = !settings.contact;
   if (settings.contact) $('#contact').href = contactLink(settings.contact);
-  const [label, url] = SUPPORT[settings.region]; $('#support').textContent = label; $('#support').href = url;
+  const [label, url] = SUPPORT[settings.region]; setButtonLabel($('#support'), label); $('#support').href = url;
   const cooldown = !state.inactive;
   $('#cooling').hidden = !cooldown;
   $('#explanation').textContent = state.inactive ? 'This site is not currently protected. You can leave this page or review your plan.' :

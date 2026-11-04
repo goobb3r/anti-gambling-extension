@@ -1,0 +1,29 @@
+/* Shared surface and control tokens for every Steady screen. */
+:root {
+    --radius-control: 10px;
+    --radius-surface: 16px;
+    --space-panel: 24px;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --motion-duration-enter: 250ms;
+    --motion-duration-exit: 150ms;
+    --motion-duration-content: 200ms;
+    --motion-duration-success-icon: 300ms;
+    --ease-icon: cubic-bezier(0.2, 0, 0, 1);
+    --shadow-surface:
+        0 0 0 1px oklch(0 0 0 / 0.06),
+        0 1px 2px -1px oklch(0 0 0 / 0.06),
+        0 2px 4px 0 oklch(0 0 0 / 0.04);
+    --shadow-control-hover:
+        0 0 0 1px oklch(0 0 0 / 0.08),
+        0 1px 2px -1px oklch(0 0 0 / 0.08),
+        0 2px 4px 0 oklch(0 0 0 / 0.06);
+}
+
+.ui-icon {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    flex: 0 0 auto;
+    vertical-align: middle;
+    color: inherit;
+}

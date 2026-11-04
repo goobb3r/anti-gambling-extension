@@ -1,4 +1,4 @@
-import {$, request, report, contactLink, SUPPORT} from './ui.js';
+import {$, request, report, contactLink, SUPPORT, setButtonLabel} from './ui.js';
 import {createAccessFlow} from './access-flow.js';
 let configured = true;
 let latestState;
@@ -25,14 +25,14 @@ async function load() {
   $('#popup-contact').hidden = !settings.contact;
   if (settings.contact) $('#popup-contact').href = contactLink(settings.contact);
   const [supportLabel, supportURL] = SUPPORT[settings.region];
-  $('#popup-support').textContent = supportLabel; $('#popup-support').href = supportURL;
+  setButtonLabel($('#popup-support'), supportLabel); $('#popup-support').href = supportURL;
   configured = settings.configured;
   $('#heading').textContent = settings.enabled ? 'A little breathing room.' : 'Protection is off.';
   $('#protection').textContent = settings.enabled ? `${settings.mode === 'block' ? 'Stop gambling' : settings.minutes < 1 ? `${Math.round(settings.minutes * 60)}-second cooling-off` : `${settings.minutes}-minute cooling-off`} · ${domains.length} listed domains` : 'Open your plan to turn protection back on.';
   $('#reminder').textContent = settings.reason || 'Make room for what matters.';
   $('#count').textContent = events.length;
   $('#left').textContent = events.filter(e => e.actions.includes('left')).length;
-  $('#options').textContent = settings.configured ? 'Open my plan & activity' : 'Set up my personal plan';
+  setButtonLabel($('#options'), settings.configured ? 'Open my plan & activity' : 'Set up my personal plan');
   const active = settings.enabled && cooldown;
   $('.popup-cooling').classList.toggle('has-countdown', Boolean(active));
   if (active) dial.update(cooldown.until, settings.minutes * 60000);

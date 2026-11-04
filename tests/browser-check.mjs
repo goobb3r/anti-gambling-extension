@@ -55,6 +55,13 @@ try {
     for (let i = 0; i < 50; i++) { try { if (await evaluate(expression)) return; } catch {} await wait(100); }
     throw new Error(`Browser condition failed: ${expression}`);
   }
+  async function snapshot(name) {
+    console.log('Capturing '+name);
+    await cdp('Page.bringToFront');
+    await evaluate(`document.getAnimations().filter(a => !a.effect?.target?.classList?.contains('dial-progress')).forEach(a => a.finish())`);
+    const shot = await cdp('Page.captureScreenshot', {format:'png', captureBeyondViewport:false});
+    await writeFile(path.join(profile, name+'.png'), Buffer.from(shot.data,'base64'));
+  }
   const errors = [];
   socket.addEventListener('message', event => { const m = JSON.parse(event.data); if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.text); });
   await cdp('Runtime.enable');
@@ -80,6 +87,7 @@ try {
   await writeFile(screenshotPath, Buffer.from(screenshot.data, 'base64'));
   await evaluate(`document.querySelector('#leave').click()`);
   await until(`location.href.endsWith('/left.html')`);
+  await snapshot('left-preview');
   await cdp('Page.navigate', {url: `${extensionRoot}pages/options.html`});
   await until(`document.querySelector('#left')?.textContent === '1'`);
   assert.equal(await evaluate(`document.querySelector('#left').textContent`), '1');
@@ -94,6 +102,8 @@ try {
   await evaluate(`document.querySelector('#period').value='7';document.querySelector('#period').dispatchEvent(new Event('change'))`);
   await until(`document.querySelector('#left')?.textContent === '1'`);
   await cdp('Emulation.setDeviceMetricsOverride', {width:1440,height:1100,deviceScaleFactor:1,mobile:false});
+  // Settle first-load animations for deterministic visual snapshots in headless mode.
+  await evaluate(`document.getAnimations().forEach(animation => animation.finish())`);
   const dashboardShot = await cdp('Page.captureScreenshot', {format:'png',captureBeyondViewport:true});
   await writeFile(path.join(profile, 'dashboard-preview.png'), Buffer.from(dashboardShot.data, 'base64'));
   await cdp('Emulation.setDeviceMetricsOverride', {width:390,height:844,deviceScaleFactor:1,mobile:true});
@@ -141,7 +151,12 @@ try {
   await until(`document.querySelector('#popup-timer .dial-progress')?.getAnimations().length === 0`);
   await evaluate(`chrome.storage.local.set({cooldown:{until:Date.now()-1000}})`);
   await until(`document.querySelector('#cooldown-heading')?.textContent === 'You took a moment'`);
+  await until(`document.querySelector('.completion-stage')?.dataset.phase === 'check'`);
+  assert.equal(await evaluate(`document.querySelector('.completion-check').getBoundingClientRect().width`), 188);
+  await wait(1600);
+  assert.equal(await evaluate(`document.querySelector('form.access-menu').hidden`), true, 'reduced motion preserves the two-second hold');
   await until(`document.querySelector('.access-menu')?.hidden === false`);
+  await snapshot('popup-access-preview');
   assert.equal(await evaluate(`document.querySelector('.access-duration').value`), '10');
   assert.deepEqual(await evaluate(`Array.from(document.querySelector('.access-duration').options,o=>o.value)`), ['5','10','15','30']);
   assert.equal(await evaluate(`document.querySelector('.access-site')`), null);
@@ -149,15 +164,21 @@ try {
   assert.equal(await evaluate(`chrome.storage.session.get('grants').then(s=>Object.keys(s.grants || {}).length)`), 0);
   await evaluate(`chrome.storage.local.set({cooldown:null})`);
   await until(`document.querySelector('#popup-timer')?.hidden === true`);
-  assert.equal(await evaluate(`document.querySelector('#cooldown-heading').textContent`), 'No active cooling-off period');
+  await until(`document.querySelector('#cooldown-heading')?.textContent === 'No active cooling-off period'`);
   await cdp('Emulation.setEmulatedMedia', {features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
   await cdp('Emulation.setDeviceMetricsOverride', {width:1280,height:1000,deviceScaleFactor:1,mobile:false});
   await cdp('Page.navigate', {url:'https://example.com/'});
   await until(`document.querySelector('#cooling')?.hidden === false`);
   // Advance the stored deadline to exercise the post-deadline path without a minute-long wait.
   await evaluate(`chrome.storage.local.set({cooldown:{until:Date.now()-1000}})`);
-  await until(`document.querySelector('.completion-check')?.hidden === false`);
+  await until(`document.querySelector('.completion-stage')?.dataset.phase === 'check'`);
+  assert.equal(await evaluate(`document.querySelector('#timer').hidden`), true);
+  assert.equal(await evaluate(`document.querySelector('.completion-check').getBoundingClientRect().width`), 264);
+  await wait(1600);
+  assert.equal(await evaluate(`document.querySelector('form.access-menu').hidden`), true, 'completed check remains visible during the two-second hold');
+  await snapshot('completion-check-preview');
   await until(`document.querySelector('.access-menu')?.hidden === false`);
+  await snapshot('access-preview');
   await evaluate(`document.querySelector('.access-duration').value='5';document.querySelector('.access-duration').dispatchEvent(new Event('change'))`);
   assert.equal(await evaluate(`document.querySelector('.access-destination').textContent`), 'Access to example.com');
   assert.equal(await evaluate(`document.querySelector('.confirm-access').textContent`), 'Continue for 5 minutes');
@@ -183,14 +204,25 @@ try {
   await until(`chrome.storage.local.get('cooldown').then(s=>!!s.cooldown)`);
   await until(`document.querySelector('#timer')?.checkVisibility() === true`);
   await evaluate(`chrome.storage.local.set({cooldown:{until:Date.now()-1000}})`);
+  await until(`document.querySelector('.completion-stage')?.dataset.phase === 'check'`);
+  // A new deadline during the check hold must cancel the obsolete transition.
+  await evaluate(`chrome.storage.local.set({cooldown:{until:Date.now()+30000}})`);
+  await until(`document.querySelector('#timer')?.checkVisibility() === true`);
+  await wait(2400);
+  assert.equal(await evaluate(`document.querySelector('.urge-checkin').hidden`), true);
+  assert.equal(await evaluate(`document.querySelector('.completion-check').hidden`), true);
+  await evaluate(`chrome.storage.local.set({cooldown:{until:Date.now()-1000}})`);
   await until(`document.querySelector('.urge-checkin')?.checkVisibility() === true`);
   assert.equal(await evaluate(`document.querySelector('form.access-menu').hidden`), true);
   await evaluate(`document.querySelector('.urge-checkin button').click()`);
   assert.equal(await evaluate(`document.querySelector('.urge-checkin button').getAttribute('aria-pressed')`), 'true');
+  assert.equal(await evaluate(`getComputedStyle(document.querySelector('.urge-checkin .choice-check')).opacity`), '1');
+  await snapshot('checkin-preview');
   await cdp('Page.navigate', {url: extensionRoot+'pages/popup.html'});
   await until(`document.querySelector('.urge-checkin')?.hidden === false`);
   assert.equal(await evaluate(`document.querySelector('form.access-menu').hidden`), true);
   assert.equal(await evaluate(`chrome.storage.session.get('grants').then(s=>Object.keys(s.grants||{}).length)`), 0);
+  await snapshot('popup-checkin-preview');
   assert.deepEqual(errors, []);
   console.log('PASS: dashboard navigation, empty state, saved reminder, live data, 7/30-day filters, mobile overflow, redirect, block mode, coping action, leave tracking, cooldown gate, and temporary access.');
   console.log(`Dashboard screenshot: ${path.join(profile, 'dashboard-preview.png')}`);
@@ -198,6 +230,7 @@ try {
   console.log(`Screenshot: ${screenshotPath}`);
   console.log(`Temporary browser profile: ${profile}`);
 } finally {
+  console.log('Visual check profile: '+profile);
   socket?.close();
   browser.kill();
 }

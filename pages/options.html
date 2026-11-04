@@ -5,17 +5,20 @@
         <meta name="viewport" content="width=device-width,initial-scale=1">
         <title>Your plan · Steady</title>
         <link rel="stylesheet" href="../styles/dashboard.css">
+        <link rel="stylesheet" href="../styles/ui-tokens.css">
+        <link rel="stylesheet" href="../styles/ui-polish.css">
+        <link rel="stylesheet" href="../styles/dashboard-polish.css">
     </head>
-    <body>
+    <body class="dashboard">
         <div class="app-shell">
             <aside class="sidebar">
                 <a class="logo" href="options.html"><img class="steady-logo" src="../assets/steady.svg" alt="" width="36" height="36">steady</a>
                 <nav aria-label="Main navigation">
-                    <a class="nav-item selected" href="options.html" aria-current="page"><span aria-hidden="true">▦</span>Your plan</a>
-                    <a class="nav-item" href="settings.html"><span aria-hidden="true">⚙</span>Settings</a>
+                    <a class="nav-item selected" href="options.html" aria-current="page"><svg class="ui-icon" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#dashboard"></use></svg>Your plan</a>
+                    <a class="nav-item" href="settings.html"><svg class="ui-icon" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#settings"></use></svg>Settings</a>
                 </nav>
                 <div class="sidebar-bottom">
-                    <span class="privacy-symbol" aria-hidden="true">◈</span>
+                    <svg class="ui-icon privacy-icon" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#lock"></use></svg>
                     <strong>A space just for you</strong>
                     <p>Your plan and activity stay in this browser.</p>
                     <span class="version">Steady / version 0.1</span>
@@ -32,7 +35,7 @@
                             <h1>Your plan</h1>
                             <p>A little perspective. A next step that’s yours.</p>
                         </div>
-                        <a class="button secondary" href="settings.html">Edit my plan <span aria-hidden="true">↗</span></a>
+                        <a class="button secondary button-with-icon" href="settings.html">Edit my plan <svg class="ui-icon" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#edit"></use></svg></a>
                     </div>
                     <div id="setup-notice" class="setup-notice" hidden>
                         <p><strong>Make this space your own.</strong> Add your reason, choose a next step, and set your boundaries.</p>
@@ -50,10 +53,13 @@
                         <h2>Your activity</h2>
                         <label class="period-label" for="period">
                             Show
-                            <select id="period">
-                                <option value="7">Last 7 days</option>
-                                <option value="30">Last 30 days</option>
-                            </select>
+                            <span class="select-field">
+                                <select id="period">
+                                    <option value="7">Last 7 days</option>
+                                    <option value="30">Last 30 days</option>
+                                </select>
+                                <svg class="ui-icon select-chevron" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#chevron"></use></svg>
+                            </span>
                         </label>
                     </div>
                     <section class="metrics" aria-label="Activity summary">
@@ -118,7 +124,7 @@
                         <aside class="plan-column">
                             <section class="panel protection-panel">
                                 <div class="panel-heading">
-                                    <h2>Your protection</h2>
+                                    <h2 class="heading-with-icon"><svg class="ui-icon" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#shield"></use></svg>Your protection</h2>
                                     <span id="protection-badge" class="badge">Loading</span>
                                 </div>
                                 <strong class="mode-name" id="mode-name">Checking your plan…</strong>
@@ -130,7 +136,7 @@
                                 <a href="settings.html#boundaries">Manage protection</a>
                             </section>
                             <section class="panel next-step-panel">
-                                <span class="step-symbol" aria-hidden="true">↗</span>
+                                <span class="step-symbol"><svg class="ui-icon icon-directional" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#arrow"></use></svg></span>
                                 <h2>Your next step</h2>
                                 <p id="next-step">Loading your plan…</p>
                                 <a href="settings.html#personal">Change my next step</a>
@@ -138,8 +144,8 @@
                             <section class="panel support-panel">
                                 <h2>You can reach out</h2>
                                 <p class="caption">You don’t have to work through a difficult moment alone.</p>
-                                <a id="contact" class="button secondary" hidden>Draft a message</a>
-                                <a id="support" class="resource-link" target="_blank" rel="noopener noreferrer">Find support</a>
+                                <a id="contact" class="button secondary" hidden><svg class="ui-icon" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#mail"></use></svg><span class="button-label">Draft a message</span></a>
+                                <a id="support" class="resource-link" target="_blank" rel="noopener noreferrer"><svg class="ui-icon" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#support"></use></svg><span class="button-label">Find support</span></a>
                                 <a id="add-contact" class="resource-link" href="settings.html#support-settings">Add a support contact</a>
                             </section>
                         </aside>

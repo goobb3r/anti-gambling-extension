@@ -5,17 +5,20 @@
         <meta name="viewport" content="width=device-width,initial-scale=1">
         <title>Settings · Steady</title>
         <link rel="stylesheet" href="../styles/dashboard.css">
+        <link rel="stylesheet" href="../styles/ui-tokens.css">
+        <link rel="stylesheet" href="../styles/ui-polish.css">
+        <link rel="stylesheet" href="../styles/dashboard-polish.css">
     </head>
     <body>
         <div class="app-shell">
             <aside class="sidebar">
                 <a class="logo" href="options.html"><img class="steady-logo" src="../assets/steady.svg" alt="" width="36" height="36">steady</a>
                 <nav aria-label="Main navigation">
-                    <a class="nav-item" href="options.html"><span aria-hidden="true">▦</span>Your plan</a>
-                    <a class="nav-item selected" href="settings.html" aria-current="page"><span aria-hidden="true">⚙</span>Settings</a>
+                    <a class="nav-item" href="options.html"><svg class="ui-icon" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#dashboard"></use></svg>Your plan</a>
+                    <a class="nav-item selected" href="settings.html" aria-current="page"><svg class="ui-icon" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#settings"></use></svg>Settings</a>
                 </nav>
                 <div class="sidebar-bottom">
-                    <span class="privacy-symbol" aria-hidden="true">◈</span>
+                    <svg class="ui-icon privacy-icon" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#lock"></use></svg>
                     <strong>A space just for you</strong>
                     <p>Your plan and activity stay in this browser.</p>
                     <span class="version">Steady / version 0.1</span>
@@ -40,20 +43,26 @@
                                 <h2>Your protection</h2>
                                 <label class="check"><input id="enabled" type="checkbox">Protection enabled</label>
                                 <label for="mode">My gambling goal</label>
-                                <select id="mode">
-                                    <option value="block">Stop gambling — keep sites blocked</option>
-                                    <option value="cooldown">Reduce gambling — pause before optional access</option>
-                                </select>
+                                <span class="select-field">
+                                    <select id="mode">
+                                        <option value="block">Stop gambling — keep sites blocked</option>
+                                        <option value="cooldown">Reduce gambling — pause before optional access</option>
+                                    </select>
+                                    <svg class="ui-icon select-chevron" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#chevron"></use></svg>
+                                </span>
                                 <div id="delay-field">
                                     <label id="delay-label" for="minutes">Cooling-off period</label>
-                                    <select id="minutes">
-                                        <option value="prototype">10 seconds — quick prototype test</option>
-                                        <option value="5">5 minutes</option>
-                                        <option value="10">10 minutes</option>
-                                        <option value="15">15 minutes</option>
-                                        <option value="30">30 minutes</option>
-                                        <option value="60">60 minutes</option>
-                                    </select>
+                                    <span class="select-field">
+                                        <select id="minutes">
+                                            <option value="prototype">10 seconds — quick prototype test</option>
+                                            <option value="5">5 minutes</option>
+                                            <option value="10">10 minutes</option>
+                                            <option value="15">15 minutes</option>
+                                            <option value="30">30 minutes</option>
+                                            <option value="60">60 minutes</option>
+                                        </select>
+                                        <svg class="ui-icon select-chevron" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#chevron"></use></svg>
+                                    </span>
                                     <p id="delay-help" class="help">After the pause, choose 5, 10, 15, or 30 minutes of access. Continuing is always optional. No delay has been established as optimal.</p>
                                 </div>
                                 <p class="muted">Saving your plan ends any temporary access and starts a fresh pause on the next visit.</p>
@@ -72,11 +81,14 @@
                                 <input id="contact" type="email" maxlength="254" placeholder="someone@example.com">
                                 <p class="help">Opens an email draft only when you choose. Steady never sends messages automatically. Ask the person if they are comfortable being your support contact.</p>
                                 <label for="region">Support resources</label>
-                                <select id="region">
-                                    <option value="international">International</option>
-                                    <option value="us">United States</option>
-                                    <option value="uk">United Kingdom</option>
-                                </select>
+                                <span class="select-field">
+                                    <select id="region">
+                                        <option value="international">International</option>
+                                        <option value="us">United States</option>
+                                        <option value="uk">United Kingdom</option>
+                                    </select>
+                                    <svg class="ui-icon select-chevron" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#chevron"></use></svg>
+                                </span>
                             </section>
                             <section class="card" id="websites">
                                 <h2>Website list</h2>
