@@ -1,0 +1,328 @@
+/* Settings resilience: long text, field errors, load failure, and sticky save feedback. */
+body.settings {
+    --muted: #5d6b5e;
+}
+
+body.settings footer,
+body.settings .version,
+body.settings .local-label {
+    font-size: 12px;
+}
+
+body.settings ::selection {
+    background: #d5e0cc;
+    color: var(--ink);
+}
+
+body.settings :is(input, textarea) {
+    caret-color: var(--forest);
+}
+
+body.settings .topbar {
+    height: auto;
+    min-height: 76px;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    padding-block: 12px;
+}
+
+body.settings .topbar > span,
+body.settings .page-heading h1,
+body.settings .page-heading p,
+body.settings .settings-layout .card p,
+body.settings .settings-layout .help,
+body.settings .settings-layout summary,
+body.settings .settings-layout h2,
+body.settings footer span,
+body.settings footer a {
+    min-width: 0;
+    overflow-wrap: break-word;
+}
+
+body.settings .page-heading {
+    flex-wrap: wrap;
+    align-items: flex-start;
+}
+
+body.settings .page-heading > div {
+    flex: 1 1 12rem;
+    min-width: 0;
+}
+
+body.settings .page-heading p {
+    max-width: 62ch;
+}
+
+body.settings .page-heading .button {
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+}
+
+body.settings footer {
+    flex-wrap: wrap;
+    gap: 8px 16px;
+}
+
+body.settings .settings-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 16px;
+    margin: 0 0 18px;
+    padding: 14px 16px;
+    border: 1px solid #c9d3c2;
+    border-radius: var(--radius-control);
+    background: #f3f6ee;
+    color: var(--ink);
+}
+
+body.settings .settings-banner p {
+    margin: 0;
+    flex: 1 1 16rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+body.settings .settings-banner.is-error {
+    background: #f8f1ea;
+    border-color: #e4cfc3;
+    color: #5c2e16;
+}
+
+body.settings .settings-layout aside,
+body.settings .settings-layout .card,
+body.settings .settings-fields {
+    min-width: 0;
+}
+
+body.settings .label-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 12px;
+    margin-bottom: 7px;
+}
+
+body.settings .label-row label {
+    margin-bottom: 0;
+    min-width: 0;
+    flex: 1 1 12rem;
+}
+
+body.settings .char-count {
+    flex: none;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    color: #5d6b5e;
+}
+
+body.settings .char-count.is-near-limit {
+    color: #8a431f;
+    font-weight: 650;
+}
+
+body.settings .settings-layout input::placeholder,
+body.settings .settings-layout textarea::placeholder {
+    color: #5d6b5e;
+    opacity: 1;
+}
+
+body.settings .settings-layout .check {
+    align-items: flex-start;
+    gap: 9px;
+    min-width: 0;
+}
+
+body.settings .settings-layout input[type="checkbox"] {
+    margin: 2px 0 0;
+    flex: none;
+}
+
+body.settings .settings-layout :is(input, textarea, select)[aria-invalid="true"],
+body.settings .settings-layout :is(input, textarea, select)[aria-invalid="true"]:focus {
+    border-color: #8a431f;
+}
+
+body.settings .field-error {
+    margin: -4px 0 16px;
+    color: #8a431f;
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+body.settings .help + .field-error,
+body.settings details .field-error {
+    margin-top: 8px;
+}
+
+body.settings .settings-layout :is(input, textarea, select, .select-field) {
+    scroll-margin-top: 16px;
+    scroll-margin-bottom: 88px;
+}
+
+body.settings .site-list {
+    scrollbar-color: #b7c3ae transparent;
+}
+
+body.settings .site-list li {
+    min-width: 0;
+    align-items: flex-start;
+}
+
+body.settings .site-name {
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow-wrap: anywhere;
+    line-height: 1.45;
+    padding-top: 4px;
+}
+
+body.settings .site-list button {
+    flex: none;
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+}
+
+body.settings .site-list li.site-empty {
+    display: block;
+    color: #5d6b5e;
+    border-bottom: 0;
+    padding-block: 10px 4px;
+}
+
+body.settings .settings-layout .card :is(button, .button) {
+    max-width: 100%;
+    height: auto;
+    white-space: normal;
+    text-align: center;
+}
+
+body.settings .workspace,
+body.settings .settings-frame {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+body.settings .workspace {
+    height: 100vh;
+    position: sticky;
+    top: 0;
+}
+
+body.settings .settings-frame {
+    flex: 1 1 auto;
+}
+
+body.settings main {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+}
+
+body.settings .save-bar {
+    flex: none;
+    background: var(--canvas);
+    border-top: 1px solid var(--line);
+}
+
+body.settings .save-bar .save-row {
+    position: static;
+    width: min(1440px, 100%);
+    margin: 0 auto;
+    padding: 14px 42px;
+    background: transparent;
+    border: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 8px;
+}
+
+body.settings .save-row button {
+    flex: none;
+}
+
+body.settings .save-row .status {
+    flex: 1 1 14rem;
+    min-width: 0;
+    margin: 0;
+}
+
+body.settings .status.is-success {
+    color: var(--forest);
+}
+
+body.settings .status.is-pending {
+    color: var(--ink);
+}
+
+body.settings .status.is-error {
+    color: #8a431f;
+}
+
+@media (max-width: 1150px) {
+    body.settings .save-bar .save-row { padding-inline: 24px; }
+}
+
+@media (max-width: 650px) {
+    body.settings .app-shell {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        min-height: 100vh;
+    }
+
+    body.settings .sidebar {
+        position: static;
+        height: auto;
+        flex: none;
+    }
+
+    body.settings .workspace {
+        height: auto;
+        flex: 1 1 auto;
+        position: static;
+    }
+
+    body.settings .topbar {
+        min-height: 48px;
+        font-size: 12px;
+    }
+
+    body.settings .save-bar .save-row { padding-inline: 18px; }
+
+    body.settings .page-heading .button {
+        white-space: normal;
+    }
+
+    body.settings .page-heading p {
+        max-width: none;
+    }
+}
+
+@media (forced-colors: active) {
+    body.settings .settings-banner,
+    body.settings .field-error,
+    body.settings .status.is-error,
+    body.settings .status.is-success,
+    body.settings .status.is-pending,
+    body.settings .char-count,
+    body.settings .site-empty {
+        color: CanvasText;
+        background: Canvas;
+        border-color: CanvasText;
+    }
+
+    body.settings .settings-layout :is(input, textarea, select)[aria-invalid="true"] {
+        outline: 2px solid Highlight;
+        outline-offset: 1px;
+    }
+}

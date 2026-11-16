@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {DEFAULTS, normalizeDomain, matchingDomain, domainsFor, blockRules, validateSettings, beginEpisode, EPISODE_MS} from '../scripts/core.js';
+import {DEFAULTS, MAX_DOMAINS, normalizeDomain, matchingDomain, domainsFor, blockRules, validateSettings, beginEpisode, EPISODE_MS} from '../scripts/core.js';
 test('domain validation rejects schemes, paths, credentials and malformed hostnames', () => {
   assert.equal(normalizeDomain('https://WWW.Example.com/'), 'example.com');
   for (const input of ['javascript:alert(1)', 'https://user@example.com', 'example.com/path', 'example.com?q=1', '*.com', '-bad.com', 'localhost', 'example.com:8080']) assert.throws(() => normalizeDomain(input));
@@ -32,6 +32,14 @@ test('refreshes and simultaneous visits deduplicate for 30 minutes, per site', (
   beginEpisode(events, 'other.com', 2000);
   beginEpisode(events, 'example.com', 1000 + EPISODE_MS);
   assert.equal(events.length, 3);
+});
+test('domain lists keep the first 100 unique entries', () => {
+  const customDomains = Array.from({length: MAX_DOMAINS + 1}, (_, index) => `site${index}.example`);
+  const saved = validateSettings({...DEFAULTS, customDomains, excludedDomains: customDomains});
+  assert.equal(saved.customDomains.length, MAX_DOMAINS);
+  assert.equal(saved.excludedDomains.length, MAX_DOMAINS);
+  assert.equal(saved.customDomains[0], 'site0.example');
+  assert.equal(saved.customDomains.at(-1), `site${MAX_DOMAINS - 1}.example`);
 });
 test('activity retention is bounded', () => {
   const events = [];
