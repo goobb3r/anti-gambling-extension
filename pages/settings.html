@@ -11,6 +11,7 @@
         <link rel="stylesheet" href="../styles/settings.css">
     </head>
     <body class="settings">
+        <a class="skip-link" href="#main">Skip to settings</a>
         <div class="app-shell">
             <aside class="sidebar">
                 <a class="logo" href="options.html"><img class="steady-logo" src="../assets/steady.svg" alt="" width="36" height="36">steady</a>
@@ -31,7 +32,7 @@
                     <span class="local-label"><i aria-hidden="true"></i>Stored on this device</span>
                 </header>
                 <form id="settings" class="settings-frame" novalidate aria-busy="true">
-                <main>
+                <main id="main" tabindex="-1">
                     <div class="page-heading">
                         <div>
                             <h1>Settings</h1>
@@ -84,13 +85,13 @@
                                     <label for="reason">What are you making space for? (optional)</label>
                                     <span id="reason-count" class="char-count">0 / 240</span>
                                 </div>
-                                <textarea id="reason" maxlength="240" dir="auto" autocomplete="off" aria-describedby="reason-error" placeholder="I want to feel more present with the people I care about."></textarea>
+                                <textarea id="reason" maxlength="240" dir="auto" autocomplete="off" aria-describedby="reason-count reason-error" placeholder="I want to feel more present with the people I care about."></textarea>
                                 <p id="reason-error" class="field-error" hidden></p>
                                 <div class="label-row">
                                     <label for="activity">When I feel an urge, my next step is…</label>
                                     <span id="activity-count" class="char-count">0 / 240</span>
                                 </div>
-                                <textarea id="activity" maxlength="240" dir="auto" autocomplete="off" required aria-required="true" aria-describedby="activity-help activity-error"></textarea>
+                                <textarea id="activity" maxlength="240" dir="auto" autocomplete="off" required aria-required="true" aria-describedby="activity-help activity-count activity-error"></textarea>
                                 <p id="activity-help" class="help">Choose a small action you can take away from the gambling site.</p>
                                 <p id="activity-error" class="field-error" hidden></p>
                             </section>
@@ -169,6 +170,7 @@
                 </form>
             </div>
         </div>
+        <span id="limit-live" aria-live="polite"></span>
         <script src="../scripts/settings.js" type="module"></script>
     </body>
 </html>

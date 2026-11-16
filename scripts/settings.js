@@ -37,6 +37,10 @@ function withTimeout(promise, ms, message) {
 function ask(type, payload) {
   return withTimeout(request(type, payload), ASKS_MS, 'Steady took too long to respond. Reload this page and try again.');
 }
+const numberFormat = new Intl.NumberFormat();
+function formatCount(value) {
+  return numberFormat.format(value);
+}
 function readable(error) {
   const message = error?.message || 'Something went wrong. Try again.';
   const disconnected = [
@@ -46,6 +50,7 @@ function readable(error) {
   if (disconnected.some(part => message.includes(part))) {
     return 'Steady is not responding. Reload this page. If it still fails, reload Steady at chrome://extensions.';
   }
+  if (/quota/i.test(message)) return 'This browser cannot store more Steady data. Remove some extra domains or clear activity, then try again.';
   return message;
 }
 function setStatus(message, kind) {
@@ -84,13 +89,23 @@ function clip(value, max) {
   const chars = Array.from(value);
   return chars.length <= max ? value : `${chars.slice(0, max - 1).join('')}…`;
 }
-function updateCounters() {
+function updateCounters(announce = false) {
+  const announcements = [];
   for (const id of ['reason', 'activity']) {
     const length = document.getElementById(id).value.length;
     const counter = document.getElementById(`${id}-count`);
-    counter.textContent = `${length} / ${TEXT_LIMIT}`;
+    const atLimit = length >= TEXT_LIMIT;
+    counter.textContent = `${formatCount(length)} / ${formatCount(TEXT_LIMIT)}`;
     counter.classList.toggle('is-near-limit', length >= TEXT_LIMIT - 20);
+    if (announce && atLimit && counter.dataset.announced !== 'limit') {
+      counter.dataset.announced = 'limit';
+      const label = document.querySelector(`label[for="${id}"]`)?.textContent || 'This field';
+      announcements.push(`${label} is at ${formatCount(TEXT_LIMIT)} characters.`);
+    } else if (!atLimit) delete counter.dataset.announced;
+    else if (atLimit) counter.dataset.announced = 'limit';
   }
+  const live = $('#limit-live');
+  if (live && announcements.length) live.textContent = announcements.join(' ');
 }
 function minutesValue(minutes) {
   if (minutes === 'prototype' || minutes === 1 || Math.abs(Number(minutes) - 1 / 6) < 1e-6) return 'prototype';
@@ -169,13 +184,12 @@ function customError(value) {
     const lead = `Line ${first.index} (${clip(first.line, 42)}): ${first.message}`;
     const rest = invalid.slice(1).map(item => item.index);
     if (!rest.length) return lead;
-    const listed = rest.slice(0, 8).join(', ');
-    const tail = rest.length > 8 ? `, and ${rest.length - 8} more` : '';
-    return `${lead} Also fix ${rest.length > 1 ? 'lines' : 'line'} ${listed}${tail}.`;
+    const listed = rest.slice(0, 8).map(formatCount).join(', ');
+    const tail = rest.length > 8 ? ` … ${formatCount(invalid.length)} total` : '';
+    return `${lead} Line numbers to fix: ${listed}${tail}.`;
   }
   if (valid.length > MAX_DOMAINS) {
-    const extra = valid.length - MAX_DOMAINS;
-    return `Steady keeps ${MAX_DOMAINS} additional domains. Remove ${extra === 1 ? 'the extra domain' : `${extra} extra domains`} before saving.`;
+    return `Steady keeps ${formatCount(MAX_DOMAINS)} additional domains. This list has ${formatCount(valid.length)}. Remove extras before saving.`;
   }
   return '';
 }
@@ -191,8 +205,7 @@ function exclusionError() {
   }
   if (invalid.length) return `${clip(String(invalid[0].domain), 42)}: ${invalid[0].message} Restore or remove it before saving.`;
   if (seen.size > MAX_DOMAINS) {
-    const extra = seen.size - MAX_DOMAINS;
-    return `Steady can exclude ${MAX_DOMAINS} domains. Restore ${extra === 1 ? 'one domain' : `${extra} domains`}, then save.`;
+    return `Steady can exclude ${formatCount(MAX_DOMAINS)} domains. This list has ${formatCount(seen.size)}. Restore extras, then save.`;
   }
   return '';
 }
@@ -248,18 +261,32 @@ function validateForm() {
   }
   return problems;
 }
+function reveal(target) {
+  const scroller = document.querySelector('main');
+  if (!scroller || !target) return;
+  const margin = 16;
+  const place = () => {
+    const rect = target.getBoundingClientRect();
+    const view = scroller.getBoundingClientRect();
+    if (rect.bottom > view.bottom - margin) scroller.scrollTop += rect.bottom - (view.bottom - margin);
+    const next = target.getBoundingClientRect();
+    const box = scroller.getBoundingClientRect();
+    if (next.top < box.top + margin) scroller.scrollTop -= (box.top + margin) - next.top;
+  };
+  place();
+}
 function focusProblem(id) {
   if (id === 'excluded') {
     const summary = $('#excluded-summary');
     summary.closest('details').open = true;
     summary.focus({preventScroll: true});
-    summary.scrollIntoView({block: 'nearest'});
+    reveal(summary);
     return;
   }
   const field = document.getElementById(id);
   const error = document.getElementById(`${id}-error`);
   field.focus({preventScroll: true});
-  (error && !error.hidden ? error : field).scrollIntoView({block: 'nearest'});
+  reveal(error && !error.hidden ? error : field);
 }
 function placeServerError(error) {
   const message = readable(error);
@@ -311,8 +338,8 @@ function siteLists(options = {}) {
       list.append(item);
     }
   }
-  $('#domains-summary').textContent = `Review active domains (${groups[0][1].length}) / report an incorrect match`;
-  $('#excluded-summary').textContent = `Excluded domains (${groups[1][1].length})`;
+  $('#domains-summary').textContent = `Review active domains (${formatCount(groups[0][1].length)}) / report an incorrect match`;
+  $('#excluded-summary').textContent = `Excluded domains (${formatCount(groups[1][1].length)})`;
   for (const [id, top] of scrolls) document.getElementById(id).scrollTop = top;
   if (options.focusDomain) {
     [...document.querySelectorAll('.site-list button')].find(button => button.dataset.domain === options.focusDomain)?.focus();
@@ -389,7 +416,7 @@ $('#enabled').addEventListener('change', () => { dirty = true; });
 for (const id of ['reason', 'activity']) {
   document.getElementById(id).addEventListener('input', () => {
     dirty = true;
-    updateCounters();
+    updateCounters(true);
     if (document.getElementById(id).getAttribute('aria-invalid') === 'true') validateForm();
   });
 }
@@ -398,12 +425,22 @@ $('#contact').addEventListener('input', () => {
   if ($('#contact').getAttribute('aria-invalid') === 'true') setFieldError('contact', contactError($('#contact').value));
 });
 $('#contact').addEventListener('blur', () => setFieldError('contact', contactError($('#contact').value)));
+let listTimer;
+function scheduleSiteLists() {
+  clearTimeout(listTimer);
+  listTimer = setTimeout(() => { listTimer = 0; siteLists(); }, 200);
+}
 $('#custom').addEventListener('input', () => {
   dirty = true;
-  siteLists();
+  scheduleSiteLists();
   if ($('#custom').getAttribute('aria-invalid') === 'true') setFieldError('custom', customError($('#custom').value));
 });
-$('#custom').addEventListener('blur', () => setFieldError('custom', customError($('#custom').value)));
+$('#custom').addEventListener('blur', () => {
+  clearTimeout(listTimer);
+  listTimer = 0;
+  siteLists();
+  setFieldError('custom', customError($('#custom').value));
+});
 $('#retry').addEventListener('click', () => { showLoadBanner('Loading your plan…', false); load().catch(error => showLoadBanner(readable(error), true)); });
 $('#settings').addEventListener('submit', async event => {
   event.preventDefault();
@@ -412,6 +449,9 @@ $('#settings').addEventListener('submit', async event => {
     setStatus('Your plan is still loading. Try saving again in a moment.', 'error');
     return;
   }
+  clearTimeout(listTimer);
+  listTimer = 0;
+  siteLists();
   const problems = validateForm();
   if (problems.length) {
     setStatus('Some fields need a correction before your plan can be saved.', 'error');
