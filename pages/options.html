@@ -64,19 +64,19 @@
                     </div>
                     <section class="metrics" aria-label="Activity summary">
                         <div class="metric">
-                            <span>Interrupted visits</span>
+                            <span>Times Steady stepped in</span>
                             <strong id="interruptions">0</strong>
-                            <p>Moments the extension stepped in</p>
+                            <p>Listed sites you tried to open</p>
                         </div>
                         <div class="metric">
-                            <span>Chose to leave</span>
+                            <span>Times you left</span>
                             <strong id="left">0</strong>
-                            <p>Episodes with a leave action</p>
+                            <p>You chose Leave this site</p>
                         </div>
                         <div class="metric">
-                            <span>Continued after a pause</span>
+                            <span>Times you continued</span>
                             <strong id="continued">0</strong>
-                            <p>Episodes with temporary access</p>
+                            <p>You chose 5–30 minutes on that site</p>
                         </div>
                     </section>
                     <div class="dashboard-grid">
@@ -84,11 +84,11 @@
                             <section class="panel chart-panel">
                                 <div class="panel-heading">
                                     <h2>Room to pause</h2>
-                                    <span class="chart-key"><i></i>Interrupted visits</span>
+                                    <span class="chart-key"><i></i>Times Steady stepped in</span>
                                 </div>
                                 <p class="caption" id="chart-description">Daily interruptions in this browser.</p>
                                 <div id="chart" class="chart" role="img" aria-label="Loading activity chart"></div>
-                                <p class="chart-empty" id="chart-empty">No interruptions recorded in this period. Activity will appear when Steady steps in on a listed site.</p>
+                                <p class="chart-empty" id="chart-empty">Nothing in this period yet. A count appears when Steady steps in on a listed site.</p>
                             </section>
                             <section class="panel recent-panel">
                                 <div class="panel-heading">
@@ -98,7 +98,7 @@
                                 <div id="recent-empty" class="empty-state">
                                     <img class="empty-logo" src="../assets/steady.svg" alt="" width="42" height="42">
                                     <h3>Nothing to review yet</h3>
-                                    <p>Your interrupted visits will appear here. You don’t need to visit a site to get started.</p>
+                                    <p>Visits where Steady steps in will appear here. You don’t need to visit a site to get started.</p>
                                     <a href="settings.html">Review your protection settings</a>
                                 </div>
                                 <div class="table-wrap" id="recent-table" hidden>
@@ -112,7 +112,7 @@
                                                     When
                                                 </th>
                                                 <th scope="col">
-                                                    Recorded choices
+                                                    What you chose
                                                 </th>
                                             </tr>
                                         </thead>
@@ -143,14 +143,14 @@
                             </section>
                             <section class="panel support-panel">
                                 <h2>You can reach out</h2>
-                                <p class="caption">You don’t have to work through a difficult moment alone.</p>
-                                <a id="contact" class="button secondary" hidden><svg class="ui-icon" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#mail"></use></svg><span class="button-label">Draft a message</span></a>
+                                <p class="caption" id="contact-caption">An address is used only to open an email draft. Steady never sends it.</p>
+                                <a id="contact" class="button secondary" hidden><svg class="ui-icon" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#mail"></use></svg><span class="button-label">Draft an email to my support person</span></a>
                                 <a id="support" class="resource-link" target="_blank" rel="noopener noreferrer"><svg class="ui-icon" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#support"></use></svg><span class="button-label">Find support</span></a>
-                                <a id="add-contact" class="resource-link" href="settings.html#support-settings">Add a support contact</a>
+                                <a id="add-contact" class="resource-link" href="settings.html#support-settings">Add a support person's email</a>
                             </section>
                         </aside>
                     </div>
-                    <p class="data-note">Repeated visits to the same site within 30 minutes count as one episode. An episode can include more than one choice. Counts describe recorded actions, not proof of prevented gambling. Up to 500 episodes are stored.</p>
+                    <p class="data-note">The same site within 30 minutes counts once. One visit can include more than one choice, so the numbers can overlap. They are what Steady recorded in this browser, not proof that gambling was prevented. Steady keeps up to 500 visits.</p>
                     <p id="status" class="status" role="status"></p>
                     <footer>
                         <span>Your pace. Your choices.</span>

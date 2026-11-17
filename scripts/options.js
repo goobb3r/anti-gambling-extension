@@ -23,24 +23,26 @@ function renderActivity() {
     const column = document.createElement('div'); column.className = 'chart-column';
     const plot = document.createElement('div'); plot.className = 'bar-track';
     const bar = document.createElement('div'); bar.className = `bar${count ? '' : ' zero'}`; bar.style.height = count ? `${count / maximum * 100}%` : '2px';
-    column.title = `${label}: ${count} interrupted visits`;
+    const steppedIn = count === 1 ? '1 time Steady stepped in' : `${count} times Steady stepped in`;
+    column.title = `${label}: ${steppedIn}`;
     const value = document.createElement('span'); value.className = 'bar-value'; value.textContent = count || ''; bar.append(value); plot.append(bar);
     const day = document.createElement('span'); day.className = 'day-label'; day.textContent = days === 7 ? date.toLocaleDateString(undefined, {weekday:'short'}) : (index % 5 === 0 || index === days-1 ? date.getDate() : '');
     column.append(plot, day); $('#chart').append(column);
   }
-  $('#chart').setAttribute('aria-label', `Interrupted visits by day. ${description.join('; ')}`);
-  $('#chart-description').textContent = `${dates[0].toLocaleDateString(undefined, {month:'short', day:'numeric'})} – ${today.toLocaleDateString(undefined, {month:'short', day:'numeric'})}. Daily interruptions in this browser.`;
+  $('#chart').setAttribute('aria-label', `Times Steady stepped in by day. ${description.join('; ')}`);
+  $('#chart-description').textContent = `${dates[0].toLocaleDateString(undefined, {month:'short', day:'numeric'})} – ${today.toLocaleDateString(undefined, {month:'short', day:'numeric'})}. How often Steady stepped in each day.`;
   $('#chart-empty').hidden = events.length > 0;
   $('#recent-empty').hidden = events.length > 0; $('#recent-table').hidden = !events.length;
-  $('#recent-count').textContent = events.length ? `Latest ${Math.min(5, events.length)}` : '';
+  const shown = Math.min(5, events.length);
+  $('#recent-count').textContent = !events.length ? '' : events.length > shown ? `Latest ${shown} of ${events.length}` : `Latest ${shown}`;
   $('#recent').replaceChildren();
-  const actions = {left:'Chose to leave', activity:'Opened next step', contact:'Opened email draft', support:'Opened support', continued:'Continued'};
+  const actions = {left:'Left the site', activity:'Tried your next step', contact:'Opened an email draft', support:'Opened a support page', continued:'Continued onto the site'};
   for (const event of events.slice(0,5)) {
     const row = document.createElement('tr');
     const site = document.createElement('td'); site.className = 'site-cell'; site.textContent = event.site;
     const when = document.createElement('td'); when.textContent = new Date(event.startedAt).toLocaleString(undefined, {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'});
     const choices = document.createElement('td');
-    for (const name of event.actions.length ? event.actions : ['paused']) {const chip = document.createElement('span'); chip.className = 'choice'; chip.textContent = actions[name] || 'Interrupted'; choices.append(chip);}
+    for (const name of event.actions.length ? event.actions : ['paused']) {const chip = document.createElement('span'); chip.className = 'choice'; chip.textContent = actions[name] || (name === 'paused' ? 'No choice recorded' : 'Recorded choice'); choices.append(chip);}
     row.append(site, when, choices); $('#recent').append(row);
   }
 }
@@ -56,6 +58,7 @@ async function load() {
   $('#protection-detail').textContent = !settings.enabled ? 'Turn protection on in Settings to interrupt listed sites.' : settings.mode === 'block' ? 'Listed websites are blocked while protection is enabled.' : 'Access requires a pause and an explicit choice to continue.';
   $('#domain-count').textContent = domains.length;
   $('#contact').hidden = !settings.contact; $('#add-contact').hidden = Boolean(settings.contact);
+  $('#contact-caption').textContent = settings.contact ? 'This opens a draft in your email app. Steady never sends it.' : 'An address is used only to open an email draft. Steady never sends it.';
   if (settings.contact) $('#contact').href = contactLink(settings.contact);
   const [label, url] = SUPPORT[settings.region]; setButtonLabel($('#support'), label); $('#support').href = url;
   renderActivity();
