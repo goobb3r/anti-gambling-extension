@@ -11,6 +11,7 @@ export const DEFAULTS = {
 };
 export const EPISODE_MS = 30 * 60 * 1000;
 export const ACCESS_MS = 10 * 60 * 1000;
+export const MAX_DOMAINS = 100;
 
 export function normalizeDomain(value) {
   const input = String(value).trim().toLowerCase();
@@ -54,8 +55,8 @@ export function validateSettings(input) {
     minutes, reason: String(input.reason || '').trim().slice(0, 240),
     activity: String(input.activity || DEFAULTS.activity).trim().slice(0, 240) || DEFAULTS.activity,
     contact: contact.slice(0, 254), region: input.region,
-    customDomains: [...new Set(input.customDomains.map(normalizeDomain))].slice(0, 100),
-    excludedDomains: [...new Set(input.excludedDomains.map(normalizeDomain))].slice(0, 100)
+    customDomains: [...new Set(input.customDomains.map(normalizeDomain))].slice(0, MAX_DOMAINS),
+    excludedDomains: [...new Set(input.excludedDomains.map(normalizeDomain))].slice(0, MAX_DOMAINS)
   };
 }
 export function beginEpisode(events, site, now) {

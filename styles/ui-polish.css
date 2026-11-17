@@ -64,7 +64,8 @@ button:disabled,
     margin: 0;
     border: 1px solid #758571;
     border-radius: var(--radius-control);
-    padding: 12px 44px 12px 14px;
+    padding-block: 12px;
+    padding-inline: 14px 44px;
     background: var(--white, var(--surface));
     color: var(--ink);
     text-overflow: ellipsis;
