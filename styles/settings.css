@@ -6,7 +6,8 @@ body.settings {
 body.settings footer,
 body.settings .version,
 body.settings .local-label {
-    font-size: 12px;
+    font-size: 0.875rem;
+    line-height: 1.45;
 }
 
 body.settings ::selection {
@@ -19,7 +20,8 @@ body.settings :is(input, textarea) {
 }
 
 body.settings .settings-layout :is(input:not([type="checkbox"]), textarea, select) {
-    font-size: 16px;
+    font-size: 1rem;
+    line-height: 1.45;
 }
 
 body.settings .skip-link {
@@ -127,7 +129,7 @@ body.settings .settings-banner p {
     flex: 1 1 16rem;
     min-width: 0;
     overflow-wrap: anywhere;
-    font-size: 13px;
+    font-size: 0.875rem;
     line-height: 1.5;
 }
 
@@ -160,14 +162,15 @@ body.settings .label-row label {
 
 body.settings .char-count {
     flex: none;
-    font-size: 12px;
+    font-size: 0.75rem;
+    line-height: 1.4;
     font-variant-numeric: tabular-nums;
     color: #5d6b5e;
 }
 
 body.settings .char-count.is-near-limit {
     color: #8a431f;
-    font-weight: 650;
+    font-weight: 600;
 }
 
 body.settings .settings-layout input::placeholder,
@@ -195,7 +198,7 @@ body.settings .settings-layout :is(input, textarea, select)[aria-invalid="true"]
 body.settings .field-error {
     margin: -4px 0 16px;
     color: #8a431f;
-    font-size: 12px;
+    font-size: 0.875rem;
     line-height: 1.5;
     overflow-wrap: anywhere;
 }
@@ -338,7 +341,7 @@ body.settings .status.is-error {
 
     body.settings .topbar {
         min-height: 48px;
-        font-size: 12px;
+        font-size: 0.8125rem;
     }
 
     body.settings .save-bar .save-row { padding-inline: 18px; }
