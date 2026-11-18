@@ -55,7 +55,7 @@ async function load() {
   $('#protection-badge').textContent = settings.enabled ? 'On' : 'Off';
   $('#protection-badge').classList.toggle('off', !settings.enabled);
   $('#mode-name').textContent = !settings.enabled ? 'Protection is off' : settings.mode === 'block' ? 'Stop gambling' : `Reduce gambling · ${settings.minutes < 1 ? Math.round(settings.minutes * 60) + "-second" : settings.minutes + "-minute"} pause`;
-  $('#protection-detail').textContent = !settings.enabled ? 'Turn protection on in Settings to interrupt listed sites.' : settings.mode === 'block' ? 'Listed websites are blocked while protection is enabled.' : 'Access requires a pause and an explicit choice to continue.';
+  $('#protection-detail').textContent = !settings.enabled ? 'Turn protection on in Settings to interrupt listed sites.' : settings.mode === 'block' ? 'Listed websites stay blocked.' : 'Access requires a pause and an explicit choice to continue.';
   $('#domain-count').textContent = domains.length;
   $('#contact').hidden = !settings.contact; $('#add-contact').hidden = Boolean(settings.contact);
   $('#contact-caption').textContent = settings.contact ? 'This opens a draft in your email app. Steady never sends it.' : 'An address is used only to open an email draft. Steady never sends it.';

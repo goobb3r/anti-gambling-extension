@@ -1,6 +1,6 @@
 /* Approved Option A composition, using the existing slate/lavender theme. */
 .dashboard { background: var(--sheet); color: var(--ink); }
-.dashboard .app-shell { grid-template-columns: 216px minmax(0, 1fr); }
+.dashboard .app-shell { grid-template-columns: 248px minmax(0, 1fr); }
 .dashboard .sidebar { background: var(--sheet); color: var(--ink); border-right: 1px solid var(--line); padding: 30px 20px 24px; }
 .dashboard .logo { color: var(--ink); gap: 10px; }
 .dashboard .sidebar nav { margin-top: 40px; }
@@ -10,8 +10,8 @@
 .dashboard .sidebar-bottom { padding: 20px 0 0; margin-top: auto; }
 .dashboard .sidebar-bottom .local-label { padding: 16px; font-size: 0.75rem; color: var(--muted); }
 .dashboard .workspace { background: var(--sheet); }
-.dashboard main { max-width: 1560px; padding: 28px 32px 32px; }
-.dashboard .page-heading { margin-bottom: 24px; gap: 20px; }
+.dashboard main { max-width: 1560px; padding: 16px 24px 24px; }
+.dashboard .page-heading { margin-bottom: 16px; gap: 20px; }
 .dashboard .page-heading h1 { margin-bottom: 4px; font-size: 2rem; letter-spacing: -0.03em; }
 .dashboard .page-heading p { font-size: 1rem; color: var(--muted); }
 .dashboard .button { border-radius: var(--radius-control); font-weight: 600; min-height: 44px; padding: 11px 18px; box-shadow: none; }
@@ -49,18 +49,24 @@
 .dashboard .activity-panel { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-surface); padding: 24px; }
 .dashboard .overview-heading { margin: 0 0 16px; gap: 16px; flex-wrap: wrap; }
 .dashboard .period-label { margin: 0; font-size: 0.875rem; }
+.dashboard .period-label .select-field { margin-bottom: 0; }
+.dashboard .reminder-content > a,
+.dashboard .next-step-panel > a { display: none; }
+.dashboard .plan-details .panel-heading { margin-bottom: 6px; }
+.dashboard .plan-details .mode-name { margin-top: 6px; }
+.dashboard .plan-details .domain-total { margin-block: 4px 12px; }
 .dashboard .period-label select { min-height: 40px; padding: 8px 34px 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font-size: 0.875rem; }
 .dashboard .metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 0; background: transparent; border: 0; box-shadow: none; }
 .dashboard .metric { display: flex; flex-direction: column; padding: 14px 16px; border: 0; background: var(--sheet); border-radius: 12px; box-shadow: none; }
 .dashboard .metric strong { order: -1; color: var(--ink); font-size: 1.875rem; font-weight: 600; line-height: 1.1; margin: 0 0 6px; letter-spacing: -0.03em; }
 .dashboard .metric > span { color: var(--muted); font-size: 0.875rem; font-weight: 500; line-height: 1.4; }
-.dashboard .metric p { color: var(--muted); font-size: 0.75rem; margin: 4px 0 0; max-width: none; }
+.dashboard .metric p { display: none; }
 .dashboard .activity-panel .chart-panel { background: transparent; padding: 0; border: 0; border-radius: 0; margin: 24px 0 0; }
 .dashboard .chart-panel .panel-heading { margin-bottom: 4px; }
 .dashboard .chart-panel h2 { font-size: 1rem; }
 .dashboard .chart-key { display: none; }
-.dashboard .chart { background: none; margin-top: 28px; padding: 0 4px; border-bottom: 1px solid var(--line); gap: 14px; }
-.dashboard .bar-track { height: 125px; }
+.dashboard .chart { background: none; margin-top: 16px; padding: 0 4px; border-bottom: 1px solid var(--line); gap: 14px; height: 140px; }
+.dashboard .bar-track { height: 105px; max-width: 80px; width: 78%; }
 .dashboard .bar { background: var(--bar); border-radius: 6px 6px 0 0; }
 .dashboard .bar.zero { background: #c2cbdf; }
 .dashboard .bar-value { color: var(--muted); font-size: 0.75rem; }
