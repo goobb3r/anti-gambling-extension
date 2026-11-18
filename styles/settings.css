@@ -1,6 +1,6 @@
 /* Settings resilience: long text, field errors, load failure, and sticky save feedback. */
 body.settings {
-    --muted: #5d6b5e;
+    --muted: #3c4660;
 }
 
 body.settings footer,
@@ -11,7 +11,7 @@ body.settings .local-label {
 }
 
 body.settings ::selection {
-    background: #d5e0cc;
+    background: #d5def5;
     color: var(--ink);
 }
 
@@ -118,9 +118,9 @@ body.settings .settings-banner {
     gap: 12px 16px;
     margin: 0 0 18px;
     padding: 14px 16px;
-    border: 1px solid #c9d3c2;
+    border: 1px solid var(--line);
     border-radius: var(--radius-control);
-    background: #f3f6ee;
+    background: var(--soft);
     color: var(--ink);
 }
 
@@ -165,7 +165,7 @@ body.settings .char-count {
     font-size: 0.75rem;
     line-height: 1.4;
     font-variant-numeric: tabular-nums;
-    color: #5d6b5e;
+    color: var(--muted);
 }
 
 body.settings .char-count.is-near-limit {
@@ -175,7 +175,7 @@ body.settings .char-count.is-near-limit {
 
 body.settings .settings-layout input::placeholder,
 body.settings .settings-layout textarea::placeholder {
-    color: #5d6b5e;
+    color: var(--muted);
     opacity: 1;
 }
 
@@ -214,7 +214,7 @@ body.settings .settings-layout :is(input, textarea, select, .select-field) {
 }
 
 body.settings .site-list {
-    scrollbar-color: #b7c3ae transparent;
+    scrollbar-color: #9aa6c4 transparent;
 }
 
 body.settings .site-list li {
@@ -239,7 +239,7 @@ body.settings .site-list button {
 
 body.settings .site-list li.site-empty {
     display: block;
-    color: #5d6b5e;
+    color: var(--muted);
     border-bottom: 0;
     padding-block: 10px 4px;
 }
@@ -259,13 +259,18 @@ body.settings .settings-frame {
 }
 
 body.settings .workspace {
-    height: 100vh;
+    align-self: start;
+    height: calc(100vh - 32px);
+    max-height: calc(100vh - 32px);
+    min-height: 0;
+    overflow: hidden;
     position: sticky;
-    top: 0;
+    top: 16px;
 }
 
 body.settings .settings-frame {
     flex: 1 1 auto;
+    overflow: hidden;
 }
 
 body.settings main {
@@ -278,7 +283,7 @@ body.settings main {
     overflow: auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
-    scrollbar-color: #9aa995 var(--canvas);
+    scrollbar-color: #9aa6c4 var(--sheet);
 }
 
 body.settings .settings-content {
@@ -292,9 +297,10 @@ body.settings .settings-content {
 }
 
 body.settings .save-bar {
-    flex: none;
-    background: var(--canvas);
+    flex: 0 0 auto;
+    background: var(--sheet);
     border-top: 1px solid var(--line);
+    z-index: 1;
 }
 
 body.settings .save-bar .save-row {

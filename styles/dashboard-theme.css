@@ -1,0 +1,295 @@
+/* Dashboard shell from the slate-and-ice reference. Jobs and copy stay put. */
+body.dashboard,
+body.settings {
+    background: var(--field);
+    font-weight: 400;
+}
+
+body.dashboard .app-shell,
+body.settings .app-shell {
+    background: transparent;
+    padding: 16px 16px 16px 0;
+    box-sizing: border-box;
+}
+
+body.dashboard .sidebar,
+body.settings .sidebar {
+    background: transparent;
+    border-right: 0;
+    color: #f7f9fc;
+}
+
+@media (min-width: 651px) {
+    body.dashboard .sidebar,
+    body.settings .sidebar {
+        height: calc(100vh - 32px);
+        top: 16px;
+    }
+}
+
+body.dashboard .workspace,
+body.settings .workspace {
+    background: var(--sheet);
+    border-radius: var(--radius-sheet);
+    box-shadow: 0 22px 44px -28px rgb(16 20 36 / 0.55);
+    overflow: hidden;
+}
+
+body.dashboard .workspace {
+    min-height: calc(100vh - 32px);
+}
+
+.logo {
+    color: #f7f9fc;
+}
+
+.nav-item {
+    color: #f4f7fc;
+}
+
+.nav-item.selected {
+    color: var(--ink);
+    background: #f4f7fc;
+    box-shadow: none;
+}
+
+@media (hover: hover) {
+    .nav-item:not(.selected):hover {
+        background: rgb(255 255 255 / 0.14);
+    }
+}
+
+.sidebar-bottom,
+.sidebar-bottom strong,
+.privacy-icon,
+.version {
+    color: #f4f7fc;
+}
+
+.sidebar-bottom strong {
+    color: #fff;
+}
+
+.topbar {
+    color: var(--muted);
+    border-bottom-color: var(--line);
+}
+
+.local-label i {
+    background: var(--bar);
+}
+
+.sidebar :focus-visible {
+    outline: 3px solid #f7f9fc;
+    outline-offset: 3px;
+}
+
+.reminder-panel {
+    background: var(--lilac);
+    color: var(--ink);
+    border-radius: var(--radius-surface);
+}
+
+.reminder-content h2 {
+    color: #4c3d58;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.35;
+}
+
+.reminder-content p,
+.next-step-panel p {
+    font-family: inherit;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+}
+
+.reminder-content a {
+    color: var(--link);
+}
+
+.steady-art {
+    opacity: 0.2;
+}
+
+.dashboard .metric-interrupt { background: var(--periwinkle); }
+.dashboard .metric-left { background: var(--mist); }
+.dashboard .metric-continued { background: var(--blush); }
+
+.dashboard .metric {
+    box-shadow: none;
+}
+
+.dashboard .metric > span,
+.dashboard .metric p {
+    color: #3c4660;
+}
+
+.dashboard .metric-continued > span,
+.dashboard .metric-continued p {
+    color: #5a3e56;
+}
+
+.dashboard .metric strong {
+    font-weight: 700;
+    letter-spacing: -0.03em;
+}
+
+.setup-notice {
+    background: var(--soft);
+    border-color: var(--line);
+}
+
+.chart {
+    background: none;
+    border-bottom: 1px solid var(--line);
+}
+
+.chart-key i,
+.bar {
+    background: var(--bar);
+}
+
+.bar {
+    border-radius: 8px 8px 3px 3px;
+}
+
+.bar.zero {
+    background: #d5deee;
+}
+
+.bar-value {
+    color: var(--muted);
+}
+
+.badge {
+    background: var(--periwinkle);
+    border-color: #c9d4ee;
+    color: #2a3148;
+}
+
+.choice {
+    background: var(--periwinkle);
+    color: #2a3148;
+}
+
+.next-step-panel {
+    background: var(--sage);
+    border-color: transparent;
+}
+
+.step-symbol {
+    background: #f4f7fc;
+}
+
+.empty-state > span,
+.empty-logo {
+    background: transparent;
+}
+
+.panel,
+.settings-layout .card {
+    background: var(--surface);
+}
+
+a:not(.button):not(.nav-item):not(.logo):not(.brand) {
+    color: var(--link);
+}
+
+.dashboard .support-panel #support {
+    color: var(--link);
+    border-color: var(--line);
+}
+
+.dashboard .support-panel #support:hover {
+    background: var(--soft);
+}
+
+.dashboard .activity-help,
+.dashboard .activity-help summary {
+    color: var(--link);
+}
+
+.dashboard .activity-help summary:focus-visible {
+    outline-color: var(--ink);
+}
+
+.dashboard .activity-help-content {
+    border-color: var(--line);
+    background: var(--soft);
+    color: var(--ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .dashboard .bar {
+        transform-origin: center bottom;
+        animation: bar-rise 640ms var(--ease-out) both;
+    }
+}
+
+@keyframes bar-rise {
+    from { transform: scaleY(0.2); }
+    to { transform: scaleY(1); }
+}
+
+@media (max-width: 650px) {
+    body.dashboard .app-shell,
+    body.settings .app-shell {
+        padding: 0;
+    }
+
+    body.dashboard .sidebar,
+    body.settings .sidebar {
+        height: auto;
+        top: auto;
+        background: var(--field);
+        border-bottom: 0;
+    }
+
+    body.dashboard .workspace,
+    body.settings .workspace {
+        border-radius: 22px 22px 0 0;
+        min-height: 0;
+        box-shadow: none;
+    }
+
+    .dashboard .metrics {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px;
+        background: transparent;
+        border: 0;
+        box-shadow: none;
+        padding: 0;
+    }
+
+    .dashboard .metric {
+        display: block;
+        border: 0;
+        border-radius: var(--radius-surface);
+        padding: 16px 18px;
+        box-shadow: none;
+    }
+
+    .dashboard .metric strong {
+        grid-column: auto;
+        grid-row: auto;
+        margin: 7px 0 3px;
+        font-size: 2rem;
+    }
+
+    .dashboard .metric p {
+        grid-column: auto;
+    }
+
+    .dashboard .table-wrap table {
+        min-width: 560px;
+    }
+
+    .dashboard .site-cell,
+    .dashboard td:nth-child(2) {
+        white-space: nowrap;
+    }
+}

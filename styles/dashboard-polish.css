@@ -23,7 +23,7 @@
 }
 
 .dashboard .support-panel #support:hover {
-    background-color: #f7f9f4;
+    background-color: var(--soft);
 }
 
 .dashboard .activity-help {
@@ -31,7 +31,7 @@
     font-family: inherit;
     font-size: 0.875rem;
     line-height: 1.65;
-    color: #455547;
+    color: var(--muted);
 }
 
 .dashboard .activity-help summary {
@@ -59,9 +59,9 @@
     max-width: calc(74ch + 32px);
     margin-block-start: 4px;
     padding: 16px;
-    border: 1px solid #d4dbd1;
+    border: 1px solid var(--line);
     border-radius: var(--radius-control);
-    background-color: #f4f6f1;
+    background-color: var(--soft);
 }
 
 .dashboard .activity-help p {
@@ -201,36 +201,7 @@ button.secondary {
     overscroll-behavior: contain;
 }
 
-.dashboard .page-heading,
-.dashboard .reminder-panel,
-.dashboard .overview-heading,
-.dashboard .metrics,
-.dashboard .activity-help,
-.dashboard .dashboard-grid {
-    animation: dashboard-fade 300ms ease-out both;
-}
-
-.dashboard .reminder-panel { animation-delay: 100ms; }
-.dashboard .overview-heading,
-.dashboard .metrics,
-.dashboard .activity-help { animation-delay: 200ms; }
-.dashboard .dashboard-grid { animation-delay: 300ms; }
-
-@keyframes dashboard-fade {
-    from { opacity: 0; }
-    to { opacity: 1; }
-}
-
 @media (prefers-reduced-motion: no-preference) {
-    .dashboard .page-heading,
-    .dashboard .reminder-panel,
-    .dashboard .overview-heading,
-    .dashboard .metrics,
-    .dashboard .activity-help,
-    .dashboard .dashboard-grid {
-        animation-name: dashboard-enter;
-    }
-
     .button,
     button {
         transition: scale 150ms ease-out, background-color 150ms ease-out,
@@ -241,31 +212,18 @@ button.secondary {
     button:not(.static):not(:disabled):active {
         scale: 0.96;
     }
-
-    @keyframes dashboard-enter {
-        from {
-            opacity: 0;
-            filter: blur(4px);
-            transform: translateY(12px);
-        }
-        to {
-            opacity: 1;
-            filter: blur(0);
-            transform: translateY(0);
-        }
-    }
 }
 
 @media (hover: hover) {
     .button:not(:disabled):not([aria-disabled="true"]):hover,
     button:not(:disabled):hover {
         filter: none;
-        background-color: #243c2f;
+        background-color: #12162a;
     }
 
     .button.secondary:not(:disabled):not([aria-disabled="true"]):hover,
     button.secondary:not(:disabled):hover {
-        background-color: #f7f9f4;
+        background-color: var(--soft);
         box-shadow: var(--shadow-control-hover);
     }
 }
