@@ -1,18 +1,19 @@
 # Steady design
 
-## Your plan dashboard — Mint Slate
+## Your plan dashboard — approved Option A
 
-The user supplied the Mint Slate reference and requested a dashboard composition that avoids the familiar hero, three metric cards, chart and sidebar template. This direction replaces PR #4's slate-and-ice dashboard styling. Other screens retain their existing styles until separately requested.
+The user approved the Balanced Overview mockup in .impeccable/mocks/overview-a.png, explicitly overriding its mint colors with the existing Settings and blocking-page colors. This supersedes the rejected Mint Slate dashboard.
 
-- Near-black canvas `#0d0d10`; surface `#111114`; borders `#303036`.
-- Mint `#85adad` identifies links, selection, focus and chart data. Plum `#25212d` groups the saved coping step and recorded choices. Primary text `#dedee5`; secondary text `#a5a5b5`.
-- Self-hosted IBM Plex Mono, weights 400, 500 and 600. The font license is bundled in `assets/fonts/IBM-Plex-Mono-OFL.txt`. No external font requests.
-- Square controls and surfaces, with no decorative gradients or shadows. Color is restrained and functional. Protection off has a distinct red-tinted status with text.
-- Horizontal navigation over a split workspace: personal reminder, next step and protection on the left; activity totals as rows, counting explanation, daily chart and recent records on the right. Support spans a separate area below. No individual metric cards.
-- Below 850px the personal plan precedes activity in one column; support reflows, navigation wraps, and long user content wraps without truncation.
-- Existing IDs and event handlers remain the behavior contract. Keep the native period select, native disclosure, local activity updates, regional support link and optional email draft.
-- A single subtle workspace entrance is allowed when reduced motion is not requested. Reduced-motion users get immediate content. Visible focus and a skip link are required.
+- Keep shared tokens from styles/ui-tokens.css: slate-blue ground #eef2f8, near-white surfaces #fbfcff, dark navy text and primary actions #1a1f33, muted text #3c4660, lavender #e4e9f6, borders #d7deea, chart bars #3a4268.
+- Preserve the existing self-hosted Figtree type family and Steady logo. Rounded panels use16px radii; controls12px. No remote fonts.
+- Persistent labeled sidebar with Your plan and Settings; Support and Privacy links below. On narrow screens navigation wraps into the header.
+- The first row pairs a lavender personal reminder with a white panel internally divided between protection status and the saved next step. Protection is a status with a Settings link, never an instant toggle.
+- The middle row pairs a wide activity panel (period selector, three shallow summary cells, daily bar chart) with a support panel. Support opens an email draft only, and absent contacts get a setup link.
+- Recent activity occupies a full-width panel, followed by the counting explanation. Native disclosure and period controls remain keyboard accessible.
+- Mobile stacks these groups in the same reading order, wraps user-authored text, and adapts the recent table without truncating content.
+- Real data only: render current browser records, meaningful empty states and errors. Never ship mockup sample records. All recorded-choice chips remain neutral.
+- Respect reduced motion; provide visible keyboard focus and a skip link.
 
-## Scope boundary
+## Implementation scope
 
-`styles/dashboard-mint.css` belongs only to `pages/options.html`. Shared tokens, Settings, interruption, popup and leave screens are not restyled by this dashboard pass. The Steady name and logo remain established assets.
+styles/dashboard-overview.css is scoped to the dashboard. Its composition replaces the earlier dashboard-only Mint Slate stylesheet, without introducing a new theme to Settings or interruption screens. Existing shared theme merge resolutions preserve the slate color system and existing behavior.

@@ -17,8 +17,8 @@
         "files": [
           "pages/options.html"
         ],
-        "createdAt": "2026-11-18T03:48:38.110Z",
-        "reason": "Agent verified desktop and mobile renders: activity rows and journal sections use horizontal separators, not enclosing side borders. Flush inline alignment is intentional; plum coping panel and bordered actions have 16-24px inset."
+        "createdAt": "2026-11-18T04:06:59.349Z",
+        "reason": "Agent inspected Option A desktop and mobile renders: only inner unframed protection/chart sections and borderless domain count are flagged from inherited rules. Actual rounded containers have 20-24px padding; no visible side boundary is flush against text."
       }
     ]
   }
