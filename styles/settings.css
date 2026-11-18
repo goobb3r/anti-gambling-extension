@@ -270,9 +270,25 @@ body.settings .settings-frame {
 
 body.settings main {
     flex: 1 1 auto;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
     min-height: 0;
     overflow: auto;
     overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #9aa995 var(--canvas);
+}
+
+body.settings .settings-content {
+    width: min(1440px, 100%);
+    margin-inline: auto;
+    padding: 34px 42px 20px;
+}
+
+@media (min-width: 1600px) {
+    body.settings .settings-content { padding-block-start: 44px; }
 }
 
 body.settings .save-bar {
@@ -316,10 +332,12 @@ body.settings .status.is-error {
 }
 
 @media (max-width: 1150px) {
+    body.settings .settings-content { padding: 28px 24px 20px; }
     body.settings .save-bar .save-row { padding-inline: 24px; }
 }
 
 @media (max-width: 650px) {
+    body.settings .settings-content { padding: 24px 18px 18px; }
     body.settings .app-shell {
         display: flex;
         flex-direction: column;

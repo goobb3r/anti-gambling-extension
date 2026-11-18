@@ -33,133 +33,135 @@
                 </header>
                 <form id="settings" class="settings-frame" novalidate aria-busy="true">
                 <main id="main" tabindex="-1">
-                    <div class="page-heading">
-                        <div>
-                            <h1>Settings</h1>
-                            <p>Choose how Steady supports you.</p>
+                    <div class="settings-content">
+                        <div class="page-heading">
+                            <div>
+                                <h1>Settings</h1>
+                                <p>Choose how Steady supports you.</p>
+                            </div>
+                            <a class="button secondary" href="options.html">Back to my plan</a>
                         </div>
-                        <a class="button secondary" href="options.html">Back to my plan</a>
-                    </div>
-                    <div id="load-banner" class="settings-banner is-loading" role="status" hidden>
-                        <p id="load-message"></p>
-                        <button id="retry" class="secondary small" type="button" hidden>Try again</button>
-                    </div>
-                    <noscript>
-                        <p class="settings-banner">Turn on JavaScript for this extension, then reload the page. Steady cannot load or save your plan without it.</p>
-                    </noscript>
-                    <div class="settings-layout">
-                        <div class="settings-fields">
-                            <section class="card" id="boundaries">
-                                <h2>Your protection</h2>
-                                <label class="check"><input id="enabled" type="checkbox">Protection enabled</label>
-                                <label for="mode" id="mode-label">My gambling goal</label>
-                                <span class="select-field">
-                                    <select id="mode" aria-describedby="mode-error">
-                                        <option value="block">Stop gambling — keep sites blocked</option>
-                                        <option value="cooldown">Reduce gambling — pause before optional access</option>
-                                    </select>
-                                    <svg class="ui-icon select-chevron" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#chevron"></use></svg>
-                                </span>
-                                <p id="mode-error" class="field-error" hidden></p>
-                                <div id="delay-field">
-                                    <label id="delay-label" for="minutes">Time to take a moment</label>
+                        <div id="load-banner" class="settings-banner is-loading" role="status" hidden>
+                            <p id="load-message"></p>
+                            <button id="retry" class="secondary small" type="button" hidden>Try again</button>
+                        </div>
+                        <noscript>
+                            <p class="settings-banner">Turn on JavaScript for this extension, then reload the page. Steady cannot load or save your plan without it.</p>
+                        </noscript>
+                        <div class="settings-layout">
+                            <div class="settings-fields">
+                                <section class="card" id="boundaries">
+                                    <h2>Your protection</h2>
+                                    <label class="check"><input id="enabled" type="checkbox">Protection enabled</label>
+                                    <label for="mode" id="mode-label">My gambling goal</label>
                                     <span class="select-field">
-                                        <select id="minutes" aria-describedby="delay-help minutes-error">
-                                            <option value="prototype">10 seconds — quick prototype test</option>
-                                            <option value="5">5 minutes</option>
-                                            <option value="10" selected>10 minutes</option>
-                                            <option value="15">15 minutes</option>
-                                            <option value="30">30 minutes</option>
-                                            <option value="60">60 minutes</option>
+                                        <select id="mode" aria-describedby="mode-error">
+                                            <option value="block">Stop gambling — keep sites blocked</option>
+                                            <option value="cooldown">Reduce gambling — pause before optional access</option>
                                         </select>
                                         <svg class="ui-icon select-chevron" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#chevron"></use></svg>
                                     </span>
-                                    <p id="delay-help" class="help">The timer ends with an optional check-in. Listed sites stay blocked. You can leave or get support at any time.</p>
-                                    <p id="minutes-error" class="field-error" hidden></p>
-                                </div>
-                                <p class="muted">Saving your plan ends any temporary access and starts a fresh pause on the next visit.</p>
-                            </section>
-                            <section class="card" id="personal">
-                                <h2>Your reminder & next step</h2>
-                                <div class="label-row">
-                                    <label for="reason">What are you making space for? (optional)</label>
-                                    <span id="reason-count" class="char-count">0 / 240</span>
-                                </div>
-                                <textarea id="reason" maxlength="240" dir="auto" autocomplete="off" aria-describedby="reason-count reason-error" placeholder="I want to feel more present with the people I care about."></textarea>
-                                <p id="reason-error" class="field-error" hidden></p>
-                                <div class="label-row">
-                                    <label for="activity">When I feel an urge, my next step is…</label>
-                                    <span id="activity-count" class="char-count">0 / 240</span>
-                                </div>
-                                <textarea id="activity" maxlength="240" dir="auto" autocomplete="off" required aria-required="true" aria-describedby="activity-help activity-count activity-error"></textarea>
-                                <p id="activity-help" class="help">Choose a small action you can take away from the gambling site.</p>
-                                <p id="activity-error" class="field-error" hidden></p>
-                            </section>
-                            <section class="card" id="support-settings">
-                                <h2>Your support</h2>
-                                <label for="contact">Support person's email (optional)</label>
-                                <input id="contact" type="email" maxlength="254" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" dir="auto" placeholder="someone@example.com" aria-describedby="contact-help contact-error">
-                                <p id="contact-help" class="help">Opens an email draft only when you choose. Steady never sends messages automatically. Ask the person if they are comfortable being your support contact.</p>
-                                <p id="contact-error" class="field-error" hidden></p>
-                                <label for="region">Support resources</label>
-                                <span class="select-field">
-                                    <select id="region" aria-describedby="region-error">
-                                        <option value="international">International</option>
-                                        <option value="us">United States</option>
-                                        <option value="uk">United Kingdom</option>
-                                    </select>
-                                    <svg class="ui-icon select-chevron" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#chevron"></use></svg>
-                                </span>
-                                <p id="region-error" class="field-error" hidden></p>
-                            </section>
-                            <section class="card" id="websites">
-                                <h2>Website list</h2>
-                                <label for="custom">Additional domains, one per line</label>
-                                <textarea id="custom" dir="auto" spellcheck="false" autocapitalize="none" autocomplete="off" maxlength="40000" placeholder="example.com" aria-describedby="custom-help custom-error"></textarea>
-                                <p id="custom-help" class="help">Up to 100 domains. Includes subdomains. This starter list is not comprehensive; add missing sites here.</p>
-                                <p id="custom-error" class="field-error" hidden></p>
-                                <details>
-                                    <summary id="domains-summary">Review active domains / report an incorrect match</summary>
-                                    <p class="muted">Exclude a domain below if it is wrongly matched. This is a local correction; no report is transmitted. Changes apply when you save.</p>
-                                    <ul id="domains" class="site-list">
-                                        <li class="site-empty">Your website list will appear when your plan loads.</li>
-                                    </ul>
-                                </details>
-                                <details id="excluded-details">
-                                    <summary id="excluded-summary">Excluded domains</summary>
-                                    <p id="excluded-error" class="field-error" hidden></p>
-                                    <ul id="excluded" class="site-list">
-                                        <li class="site-empty">Excluded domains will appear when your plan loads.</li>
-                                    </ul>
-                                </details>
-                            </section>
+                                    <p id="mode-error" class="field-error" hidden></p>
+                                    <div id="delay-field">
+                                        <label id="delay-label" for="minutes">Time to take a moment</label>
+                                        <span class="select-field">
+                                            <select id="minutes" aria-describedby="delay-help minutes-error">
+                                                <option value="prototype">10 seconds — quick prototype test</option>
+                                                <option value="5">5 minutes</option>
+                                                <option value="10" selected>10 minutes</option>
+                                                <option value="15">15 minutes</option>
+                                                <option value="30">30 minutes</option>
+                                                <option value="60">60 minutes</option>
+                                            </select>
+                                            <svg class="ui-icon select-chevron" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#chevron"></use></svg>
+                                        </span>
+                                        <p id="delay-help" class="help">The timer ends with an optional check-in. Listed sites stay blocked. You can leave or get support at any time.</p>
+                                        <p id="minutes-error" class="field-error" hidden></p>
+                                    </div>
+                                    <p class="muted">Saving your plan ends any temporary access and starts a fresh pause on the next visit.</p>
+                                </section>
+                                <section class="card" id="personal">
+                                    <h2>Your reminder & next step</h2>
+                                    <div class="label-row">
+                                        <label for="reason">What are you making space for? (optional)</label>
+                                        <span id="reason-count" class="char-count">0 / 240</span>
+                                    </div>
+                                    <textarea id="reason" maxlength="240" dir="auto" autocomplete="off" aria-describedby="reason-count reason-error" placeholder="I want to feel more present with the people I care about."></textarea>
+                                    <p id="reason-error" class="field-error" hidden></p>
+                                    <div class="label-row">
+                                        <label for="activity">When I feel an urge, my next step is…</label>
+                                        <span id="activity-count" class="char-count">0 / 240</span>
+                                    </div>
+                                    <textarea id="activity" maxlength="240" dir="auto" autocomplete="off" required aria-required="true" aria-describedby="activity-help activity-count activity-error"></textarea>
+                                    <p id="activity-help" class="help">Choose a small action you can take away from the gambling site.</p>
+                                    <p id="activity-error" class="field-error" hidden></p>
+                                </section>
+                                <section class="card" id="support-settings">
+                                    <h2>Your support</h2>
+                                    <label for="contact">Support person's email (optional)</label>
+                                    <input id="contact" type="email" maxlength="254" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" dir="auto" placeholder="someone@example.com" aria-describedby="contact-help contact-error">
+                                    <p id="contact-help" class="help">Opens an email draft only when you choose. Steady never sends messages automatically. Ask the person if they are comfortable being your support contact.</p>
+                                    <p id="contact-error" class="field-error" hidden></p>
+                                    <label for="region">Support resources</label>
+                                    <span class="select-field">
+                                        <select id="region" aria-describedby="region-error">
+                                            <option value="international">International</option>
+                                            <option value="us">United States</option>
+                                            <option value="uk">United Kingdom</option>
+                                        </select>
+                                        <svg class="ui-icon select-chevron" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#chevron"></use></svg>
+                                    </span>
+                                    <p id="region-error" class="field-error" hidden></p>
+                                </section>
+                                <section class="card" id="websites">
+                                    <h2>Website list</h2>
+                                    <label for="custom">Additional domains, one per line</label>
+                                    <textarea id="custom" dir="auto" spellcheck="false" autocapitalize="none" autocomplete="off" maxlength="40000" placeholder="example.com" aria-describedby="custom-help custom-error"></textarea>
+                                    <p id="custom-help" class="help">Up to 100 domains. Includes subdomains. This starter list is not comprehensive; add missing sites here.</p>
+                                    <p id="custom-error" class="field-error" hidden></p>
+                                    <details>
+                                        <summary id="domains-summary">Review active domains / report an incorrect match</summary>
+                                        <p class="muted">Exclude a domain below if it is wrongly matched. This is a local correction; no report is transmitted. Changes apply when you save.</p>
+                                        <ul id="domains" class="site-list">
+                                            <li class="site-empty">Your website list will appear when your plan loads.</li>
+                                        </ul>
+                                    </details>
+                                    <details id="excluded-details">
+                                        <summary id="excluded-summary">Excluded domains</summary>
+                                        <p id="excluded-error" class="field-error" hidden></p>
+                                        <ul id="excluded" class="site-list">
+                                            <li class="site-empty">Excluded domains will appear when your plan loads.</li>
+                                        </ul>
+                                    </details>
+                                </section>
+                            </div>
+                            <aside>
+                                <section class="card side-note">
+                                    <h2>Your plan, at a glance</h2>
+                                    <p class="muted">Your reminder, recent activity, and support links live on the dashboard.</p>
+                                    <a href="options.html">Go to my plan</a>
+                                </section>
+                                <section class="card" id="privacy">
+                                    <h2>Privacy & data</h2>
+                                    <p class="muted">Your plan, contact email, and activity stay in this browser profile. No account, analytics, or server. External support sites and your email app have their own privacy practices.</p>
+                                    <p class="muted">Clear recorded activity without changing your plan or active pause.</p>
+                                    <button id="clear" class="secondary small" type="button" disabled>Clear activity</button>
+                                    <hr class="divider">
+                                    <button id="reset" type="button" class="secondary small" disabled>Delete all data &amp; reset</button>
+                                    <p class="muted">Reset restores default blocking and removes your personal plan.</p>
+                                </section>
+                                <section class="card side-note">
+                                    <h2>Know the boundaries</h2>
+                                    <p class="muted">Steady works on listed sites in this browser while enabled. It cannot cover other devices or apps, prevent uninstalling, or detect every gambling site. Private browsing requires separate permission.</p>
+                                    <p class="muted">An evidence-informed support tool, not a treatment. A timer alone may not reduce an urge.</p>
+                                </section>
+                            </aside>
                         </div>
-                        <aside>
-                            <section class="card side-note">
-                                <h2>Your plan, at a glance</h2>
-                                <p class="muted">Your reminder, recent activity, and support links live on the dashboard.</p>
-                                <a href="options.html">Go to my plan</a>
-                            </section>
-                            <section class="card" id="privacy">
-                                <h2>Privacy & data</h2>
-                                <p class="muted">Your plan, contact email, and activity stay in this browser profile. No account, analytics, or server. External support sites and your email app have their own privacy practices.</p>
-                                <p class="muted">Clear recorded activity without changing your plan or active pause.</p>
-                                <button id="clear" class="secondary small" type="button" disabled>Clear activity</button>
-                                <hr class="divider">
-                                <button id="reset" type="button" class="secondary small" disabled>Delete all data &amp; reset</button>
-                                <p class="muted">Reset restores default blocking and removes your personal plan.</p>
-                            </section>
-                            <section class="card side-note">
-                                <h2>Know the boundaries</h2>
-                                <p class="muted">Steady works on listed sites in this browser while enabled. It cannot cover other devices or apps, prevent uninstalling, or detect every gambling site. Private browsing requires separate permission.</p>
-                                <p class="muted">An evidence-informed support tool, not a treatment. A timer alone may not reduce an urge.</p>
-                            </section>
-                        </aside>
+                        <footer>
+                            <span>Your pace. Your choices.</span>
+                            <a href="options.html">Your plan</a>
+                        </footer>
                     </div>
-                    <footer>
-                        <span>Your pace. Your choices.</span>
-                        <a href="options.html">Your plan</a>
-                    </footer>
                 </main>
                 <div class="save-bar">
                     <div class="save-row">
