@@ -34,6 +34,14 @@ Use `example.com` as a custom blocked domain so testing does not require opening
 - Clear activity: counts disappear but the plan and current deadline remain. Reset: personal data is deleted and default blocking restored.
 - Check the extension card and service-worker console for errors.
 
+## Visual feedback during development
+
+Agentation is available in a separate development copy of Steady. Install development dependencies with `pnpm install`, then run `pnpm dev:feedback` (or `npm run dev:feedback`). Load the generated `.dev-extension` folder using **Load unpacked** at `chrome://extensions`. Disable the regular Steady extension while testing this copy to avoid overlapping blockers. This copy has its own settings and activity; add `example.com` and save your test plan there.
+
+Open a Steady screen, activate the Agentation toolbar, click an element, and add a note. Use its Copy action and paste the feedback into this chat. No server endpoint or live agent connection is configured. Annotations stay in the browser until you deliberately share them. The popup closes when it loses focus, so copy its feedback before switching back to this chat.
+
+After source edits, run the feedback build again and reload the development extension. The normal project folder never loads the toolbar. Do not distribute `.dev-extension`; it includes development tools and React. Browser annotation and clipboard behavior still need a manual check in Chrome.
+
 ## Automated checks
 
 Run `node --test` (Node 20+; no installation needed), or `npm test` if npm is installed. Tests cover domain boundaries, validation, rules, episode grouping, retention, and service-worker flows with a mocked Chrome API. Browser smoke testing is still needed: mocks do not validate Chrome's actual redirect engine.
