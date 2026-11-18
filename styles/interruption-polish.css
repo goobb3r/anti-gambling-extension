@@ -271,6 +271,14 @@
     margin-block: 16px;
 }
 
+.popup .stats-scope {
+    grid-column: 1 / -1;
+    margin: 0 0 10px;
+    text-align: center;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
 .popup .stat {
     justify-content: center;
 }
