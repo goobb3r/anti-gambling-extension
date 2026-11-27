@@ -7,31 +7,25 @@
         <link rel="stylesheet" href="../styles/dashboard.css">
         <link rel="stylesheet" href="../styles/ui-tokens.css">
         <link rel="stylesheet" href="../styles/ui-polish.css">
-        <link rel="stylesheet" href="../styles/dashboard-polish.css">
-        <link rel="stylesheet" href="../styles/dashboard-theme.css">
+        <link rel="stylesheet" href="../styles/workspace.css">
         <link rel="stylesheet" href="../styles/settings.css">
     </head>
     <body class="settings">
         <a class="skip-link" href="#main">Skip to settings</a>
         <div class="app-shell">
             <aside class="sidebar">
-                <a class="logo" href="options.html"><img class="steady-logo" src="../assets/steady.svg" alt="" width="36" height="36">steady</a>
+                <a class="logo" href="options.html"><img src="../assets/steady.svg" alt="" width="34" height="34">steady</a>
                 <nav aria-label="Main navigation">
                     <a class="nav-item" href="options.html"><svg class="ui-icon" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#dashboard"></use></svg>Your plan</a>
                     <a class="nav-item selected" href="settings.html" aria-current="page"><svg class="ui-icon" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#settings"></use></svg>Settings</a>
                 </nav>
                 <div class="sidebar-bottom">
-                    <svg class="ui-icon privacy-icon" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#lock"></use></svg>
-                    <strong>A space just for you</strong>
-                    <p>Your plan and activity stay in this browser.</p>
-                    <span class="version">Steady / version 0.1</span>
+                    <a class="nav-item" href="options.html#support-heading"><svg class="ui-icon" aria-hidden="true"><use href="../assets/ui-icons.svg#support"></use></svg>Support</a>
+                    <a class="nav-item" href="#privacy"><svg class="ui-icon" aria-hidden="true"><use href="../assets/ui-icons.svg#lock"></use></svg>Privacy &amp; data</a>
+                    <span class="local-label">Stored on this device</span>
                 </div>
             </aside>
             <div class="workspace">
-                <header class="topbar">
-                    <span>Your personal space / Settings</span>
-                    <span class="local-label"><i aria-hidden="true"></i>Stored on this device</span>
-                </header>
                 <form id="settings" class="settings-frame" novalidate aria-busy="true">
                 <main id="main" tabindex="-1">
                     <div class="settings-content">
@@ -40,7 +34,7 @@
                                 <h1>Settings</h1>
                                 <p>Choose how Steady supports you.</p>
                             </div>
-                            <a class="button secondary" href="options.html">Back to my plan</a>
+                            <a class="button" href="options.html">Back to my plan</a>
                         </div>
                         <div id="load-banner" class="settings-banner is-loading" role="status" hidden>
                             <p id="load-message"></p>
@@ -136,19 +130,14 @@
                                     </details>
                                 </section>
                             </div>
-                            <aside>
-                                <section class="card side-note">
-                                    <h2>Your plan, at a glance</h2>
-                                    <p class="muted">Your reminder, recent activity, and support links live on the dashboard.</p>
-                                    <a href="options.html">Go to my plan</a>
-                                </section>
-                                <section class="card" id="privacy">
+                            <aside class="settings-notes" aria-label="Privacy and protection limits">
+                                <section class="card" id="privacy" tabindex="-1">
                                     <h2>Privacy & data</h2>
                                     <p class="muted">Your plan, contact email, and activity stay in this browser profile. No account, analytics, or server. External support sites and your email app have their own privacy practices.</p>
                                     <p class="muted">Clear recorded activity without changing your plan or active pause.</p>
-                                    <button id="clear" class="secondary small" type="button" disabled>Clear activity</button>
+                                    <button id="clear" class="secondary destructive small" type="button" disabled>Clear activity</button>
                                     <hr class="divider">
-                                    <button id="reset" type="button" class="secondary small" disabled>Delete all data &amp; reset</button>
+                                    <button id="reset" type="button" class="secondary destructive small" disabled>Delete all data &amp; reset</button>
                                     <p class="muted">Reset restores default blocking and removes your personal plan.</p>
                                 </section>
                                 <section class="card side-note">
@@ -158,10 +147,6 @@
                                 </section>
                             </aside>
                         </div>
-                        <footer>
-                            <span>Your pace. Your choices.</span>
-                            <a href="options.html">Your plan</a>
-                        </footer>
                     </div>
                 </main>
                 <div class="save-bar">

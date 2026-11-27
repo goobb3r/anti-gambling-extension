@@ -1,25 +1,9 @@
-/* Settings resilience: long text, field errors, load failure, and sticky save feedback. */
-body.settings {
-    --muted: #3c4660;
-}
-
-body.settings footer,
-body.settings .version,
-body.settings .local-label {
-    font-size: 0.875rem;
-    line-height: 1.45;
-}
-
-body.settings ::selection {
-    background: #d5def5;
-    color: var(--ink);
-}
-
-body.settings :is(input, textarea) {
-    caret-color: var(--forest);
-}
+/* Settings layout and form states within the shared workspace. */
 
 body.settings .settings-layout :is(input:not([type="checkbox"]), textarea, select) {
+    border-radius: var(--radius-control);
+    border-color: #9aa8c4;
+    background: var(--surface);
     font-size: 1rem;
     line-height: 1.45;
 }
@@ -64,30 +48,17 @@ body.settings #limit-live {
     white-space: nowrap;
 }
 
-body.settings .topbar {
-    height: auto;
-    min-height: 76px;
-    flex-wrap: wrap;
-    gap: 8px 16px;
-    padding-block: 12px;
-}
-
-body.settings .topbar > span,
 body.settings .page-heading h1,
 body.settings .page-heading p,
 body.settings .settings-layout .card p,
-body.settings .settings-layout .help,
 body.settings .settings-layout summary,
-body.settings .settings-layout h2,
-body.settings footer span,
-body.settings footer a {
+body.settings .settings-layout h2 {
     min-width: 0;
     overflow-wrap: break-word;
 }
 
 body.settings .page-heading {
     flex-wrap: wrap;
-    align-items: flex-start;
 }
 
 body.settings .page-heading > div {
@@ -95,19 +66,41 @@ body.settings .page-heading > div {
     min-width: 0;
 }
 
-body.settings .page-heading p {
-    max-width: 62ch;
-}
-
-body.settings .page-heading .button {
+body.settings :is(.button, button) {
     max-width: 100%;
+    min-height: 44px;
     white-space: normal;
     text-align: center;
+    overflow-wrap: anywhere;
 }
 
-body.settings footer {
-    flex-wrap: wrap;
-    gap: 8px 16px;
+body.settings .page-heading .button,
+body.settings #save {
+    padding: 11px 18px;
+    font-weight: 600;
+}
+
+body.settings .secondary {
+    color: var(--ink);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    box-shadow: none;
+}
+
+body.settings .secondary:not(:disabled):hover {
+    background: var(--soft);
+    box-shadow: none;
+}
+
+body.settings .secondary.destructive {
+    color: #a22b39;
+    border-color: currentColor;
+}
+
+@media (hover: hover) {
+    body.settings .secondary.destructive:not(:disabled):hover {
+        background: #fbecef;
+    }
 }
 
 body.settings .settings-banner {
@@ -139,10 +132,38 @@ body.settings .settings-banner.is-error {
     color: #5c2e16;
 }
 
-body.settings .settings-layout aside,
+body.settings .settings-layout,
+body.settings .settings-fields,
+body.settings .settings-notes {
+    display: grid;
+    gap: 20px;
+}
+
+body.settings .settings-layout {
+    grid-template-columns: minmax(0, 2.65fr) minmax(240px, 1fr);
+}
+
+body.settings .settings-notes,
 body.settings .settings-layout .card,
 body.settings .settings-fields {
     min-width: 0;
+}
+
+body.settings .settings-layout .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-surface);
+    padding: var(--space-panel);
+    margin: 0;
+}
+
+body.settings .settings-layout .side-note {
+    background: var(--soft);
+}
+
+body.settings .settings-layout h2 {
+    margin-bottom: 16px;
+    font-size: 1.25rem;
 }
 
 body.settings .label-row {
@@ -244,13 +265,6 @@ body.settings .site-list li.site-empty {
     padding-block: 10px 4px;
 }
 
-body.settings .settings-layout .card :is(button, .button) {
-    max-width: 100%;
-    height: auto;
-    white-space: normal;
-    text-align: center;
-}
-
 body.settings .workspace,
 body.settings .settings-frame {
     display: flex;
@@ -259,13 +273,8 @@ body.settings .settings-frame {
 }
 
 body.settings .workspace {
-    align-self: start;
-    height: calc(100vh - 32px);
-    max-height: calc(100vh - 32px);
-    min-height: 0;
-    overflow: hidden;
-    position: sticky;
-    top: 16px;
+    height: 100vh;
+    height: 100dvh;
 }
 
 body.settings .settings-frame {
@@ -287,13 +296,9 @@ body.settings main {
 }
 
 body.settings .settings-content {
-    width: min(1440px, 100%);
+    width: min(var(--workspace-width), 100%);
     margin-inline: auto;
-    padding: 34px 42px 20px;
-}
-
-@media (min-width: 1600px) {
-    body.settings .settings-content { padding-block-start: 44px; }
+    padding: var(--workspace-top) var(--workspace-gutter) 24px;
 }
 
 body.settings .save-bar {
@@ -305,9 +310,9 @@ body.settings .save-bar {
 
 body.settings .save-bar .save-row {
     position: static;
-    width: min(1440px, 100%);
+    width: min(var(--workspace-width), 100%);
     margin: 0 auto;
-    padding: 14px 42px;
+    padding: 12px var(--workspace-gutter);
     background: transparent;
     border: 0;
     flex-wrap: wrap;
@@ -337,45 +342,34 @@ body.settings .status.is-error {
     color: #8a431f;
 }
 
-@media (max-width: 1150px) {
-    body.settings .settings-content { padding: 28px 24px 20px; }
-    body.settings .save-bar .save-row { padding-inline: 24px; }
+@media (max-width: 950px) {
+    body.settings .settings-layout { grid-template-columns: minmax(0, 1fr); }
 }
 
-@media (max-width: 650px) {
-    body.settings .settings-content { padding: 24px 18px 18px; }
+@media (max-width: 700px) {
     body.settings .app-shell {
         display: flex;
         flex-direction: column;
         height: 100vh;
-        min-height: 100vh;
+        height: 100dvh;
+        min-height: 0;
     }
 
     body.settings .sidebar {
-        position: static;
-        height: auto;
         flex: none;
     }
 
     body.settings .workspace {
         height: auto;
         flex: 1 1 auto;
-        position: static;
     }
 
-    body.settings .topbar {
-        min-height: 48px;
-        font-size: 0.8125rem;
+    body.settings .page-heading {
+        gap: 12px;
     }
 
-    body.settings .save-bar .save-row { padding-inline: 18px; }
-
-    body.settings .page-heading .button {
-        white-space: normal;
-    }
-
-    body.settings .page-heading p {
-        max-width: none;
+    body.settings .settings-layout .card {
+        padding: 20px;
     }
 }
 

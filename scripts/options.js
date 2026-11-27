@@ -50,7 +50,10 @@ async function load() {
   state = await request('state');
   const {settings, domains} = state;
   $('#setup-notice').hidden = settings.configured;
-  $('#reason').textContent = settings.reason || 'What would you like to make more room for?';
+  const reminder = settings.reason?.trim() || '';
+  $('#reason').textContent = reminder;
+  $('#reason').hidden = !reminder;
+  $('#add-reminder').hidden = Boolean(reminder);
   $('#next-step').textContent = settings.activity;
   $('#protection-badge').textContent = settings.enabled ? 'On' : 'Off';
   $('#protection-badge').classList.toggle('off', !settings.enabled);
