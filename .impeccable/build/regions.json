@@ -1,0 +1,509 @@
+{
+  "regions": [
+    {
+      "id": "nav",
+      "kind": "chrome",
+      "pixelBox": {
+        "x": 0,
+        "y": 0,
+        "w": 249,
+        "h": 1003
+      },
+      "note": "Persistent light sidebar with logo and navigation",
+      "container": true
+    },
+    {
+      "id": "logo",
+      "kind": "control",
+      "pixelBox": {
+        "x": 31,
+        "y": 24,
+        "w": 165,
+        "h": 43
+      },
+      "note": "Steady logo and lowercase wordmark"
+    },
+    {
+      "id": "nav-plan",
+      "kind": "control",
+      "pixelBox": {
+        "x": 17,
+        "y": 97,
+        "w": 216,
+        "h": 48
+      },
+      "note": "Selected Your plan navigation"
+    },
+    {
+      "id": "nav-settings",
+      "kind": "control",
+      "pixelBox": {
+        "x": 37,
+        "y": 163,
+        "w": 125,
+        "h": 29
+      },
+      "note": "Settings navigation link"
+    },
+    {
+      "id": "nav-support",
+      "kind": "control",
+      "pixelBox": {
+        "x": 37,
+        "y": 900,
+        "w": 105,
+        "h": 29
+      },
+      "note": "Sidebar Support anchor"
+    },
+    {
+      "id": "nav-privacy",
+      "kind": "control",
+      "pixelBox": {
+        "x": 37,
+        "y": 943,
+        "w": 105,
+        "h": 29
+      },
+      "note": "Sidebar Privacy anchor"
+    },
+    {
+      "id": "heading",
+      "kind": "text",
+      "pixelBox": {
+        "x": 270,
+        "y": 15,
+        "w": 175,
+        "h": 37
+      },
+      "note": "Page heading Your plan"
+    },
+    {
+      "id": "subtitle",
+      "kind": "text",
+      "pixelBox": {
+        "x": 270,
+        "y": 58,
+        "w": 290,
+        "h": 22
+      },
+      "note": "Subtitle Your reasons Your next step"
+    },
+    {
+      "id": "sample-label",
+      "kind": "text",
+      "pixelBox": {
+        "x": 1115,
+        "y": 28,
+        "w": 250,
+        "h": 33
+      },
+      "note": "Illustrative preview Sample activity label; fixture only not production"
+    },
+    {
+      "id": "edit",
+      "kind": "control",
+      "pixelBox": {
+        "x": 1394,
+        "y": 24,
+        "w": 150,
+        "h": 42
+      },
+      "note": "Edit my plan primary button"
+    },
+    {
+      "id": "reminder",
+      "kind": "chrome",
+      "pixelBox": {
+        "x": 270,
+        "y": 102,
+        "w": 516,
+        "h": 199
+      },
+      "note": "Rounded personal reminder surface",
+      "container": true
+    },
+    {
+      "id": "reminder-label",
+      "kind": "text",
+      "pixelBox": {
+        "x": 295,
+        "y": 134,
+        "w": 290,
+        "h": 23
+      },
+      "note": "What matters to you label"
+    },
+    {
+      "id": "reason",
+      "kind": "text",
+      "pixelBox": {
+        "x": 295,
+        "y": 175,
+        "w": 465,
+        "h": 76
+      },
+      "note": "I want to feel more present with the people I care about"
+    },
+    {
+      "id": "plan",
+      "kind": "chrome",
+      "pixelBox": {
+        "x": 803,
+        "y": 102,
+        "w": 745,
+        "h": 199
+      },
+      "note": "White combined protection and next step panel",
+      "container": true
+    },
+    {
+      "id": "protection-heading",
+      "kind": "text",
+      "pixelBox": {
+        "x": 832,
+        "y": 118,
+        "w": 180,
+        "h": 25
+      },
+      "note": "Protection on status heading"
+    },
+    {
+      "id": "protection-indicator",
+      "kind": "control",
+      "pixelBox": {
+        "x": 1013,
+        "y": 118,
+        "w": 50,
+        "h": 29
+      },
+      "note": "Protection indicator: mockup switch rendered as noninteractive On badge in product",
+      "codeDrawn": true
+    },
+    {
+      "id": "mode",
+      "kind": "text",
+      "pixelBox": {
+        "x": 832,
+        "y": 156,
+        "w": 180,
+        "h": 25
+      },
+      "note": "Stop gambling selected goal"
+    },
+    {
+      "id": "boundary",
+      "kind": "text",
+      "pixelBox": {
+        "x": 832,
+        "y": 188,
+        "w": 275,
+        "h": 21
+      },
+      "note": "Listed websites stay blocked"
+    },
+    {
+      "id": "domain-count",
+      "kind": "text",
+      "pixelBox": {
+        "x": 832,
+        "y": 213,
+        "w": 210,
+        "h": 20
+      },
+      "note": "16 listed domains"
+    },
+    {
+      "id": "manage",
+      "kind": "control",
+      "pixelBox": {
+        "x": 831,
+        "y": 244,
+        "w": 242,
+        "h": 40
+      },
+      "note": "Manage protection link to Settings"
+    },
+    {
+      "id": "next-heading",
+      "kind": "text",
+      "pixelBox": {
+        "x": 1166,
+        "y": 119,
+        "w": 200,
+        "h": 27
+      },
+      "note": "Your next step heading"
+    },
+    {
+      "id": "next-text",
+      "kind": "text",
+      "pixelBox": {
+        "x": 1166,
+        "y": 166,
+        "w": 355,
+        "h": 70
+      },
+      "note": "Step away from the screen and take a short walk"
+    },
+    {
+      "id": "activity",
+      "kind": "chrome",
+      "pixelBox": {
+        "x": 270,
+        "y": 319,
+        "w": 911,
+        "h": 369
+      },
+      "note": "Activity panel with period totals and bar chart",
+      "container": true
+    },
+    {
+      "id": "activity-heading",
+      "kind": "text",
+      "pixelBox": {
+        "x": 293,
+        "y": 332,
+        "w": 245,
+        "h": 32
+      },
+      "note": "Your activity heading"
+    },
+    {
+      "id": "period",
+      "kind": "control",
+      "pixelBox": {
+        "x": 1029,
+        "y": 332,
+        "w": 137,
+        "h": 36
+      },
+      "note": "Last 7 days period selector"
+    },
+    {
+      "id": "stepped",
+      "kind": "chrome",
+      "pixelBox": {
+        "x": 290,
+        "y": 380,
+        "w": 280,
+        "h": 83
+      },
+      "note": "Summary cell showing 12 Times Steady stepped in",
+      "container": true
+    },
+    {
+      "id": "left",
+      "kind": "chrome",
+      "pixelBox": {
+        "x": 590,
+        "y": 380,
+        "w": 280,
+        "h": 83
+      },
+      "note": "Summary cell showing 7 Times you left",
+      "container": true
+    },
+    {
+      "id": "continued",
+      "kind": "chrome",
+      "pixelBox": {
+        "x": 887,
+        "y": 380,
+        "w": 280,
+        "h": 83
+      },
+      "note": "Summary cell showing 2 Times you continued",
+      "container": true
+    },
+    {
+      "id": "stepped-number",
+      "kind": "text",
+      "pixelBox": {
+        "x": 310,
+        "y": 392,
+        "w": 50,
+        "h": 35
+      },
+      "note": "Recorded total 12"
+    },
+    {
+      "id": "stepped-label",
+      "kind": "text",
+      "pixelBox": {
+        "x": 310,
+        "y": 430,
+        "w": 250,
+        "h": 24
+      },
+      "note": "Times Steady stepped in"
+    },
+    {
+      "id": "left-number",
+      "kind": "text",
+      "pixelBox": {
+        "x": 610,
+        "y": 392,
+        "w": 50,
+        "h": 35
+      },
+      "note": "Recorded leave count 7"
+    },
+    {
+      "id": "left-label",
+      "kind": "text",
+      "pixelBox": {
+        "x": 610,
+        "y": 430,
+        "w": 240,
+        "h": 24
+      },
+      "note": "Times you left"
+    },
+    {
+      "id": "continued-number",
+      "kind": "text",
+      "pixelBox": {
+        "x": 907,
+        "y": 392,
+        "w": 50,
+        "h": 35
+      },
+      "note": "Recorded continued count 2"
+    },
+    {
+      "id": "continued-label",
+      "kind": "text",
+      "pixelBox": {
+        "x": 907,
+        "y": 430,
+        "w": 240,
+        "h": 24
+      },
+      "note": "Times you continued"
+    },
+    {
+      "id": "chart-heading",
+      "kind": "text",
+      "pixelBox": {
+        "x": 300,
+        "y": 483,
+        "w": 440,
+        "h": 26
+      },
+      "note": "When Steady stepped in chart title"
+    },
+    {
+      "id": "chart",
+      "kind": "chrome",
+      "pixelBox": {
+        "x": 300,
+        "y": 514,
+        "w": 856,
+        "h": 158
+      },
+      "note": "Runtime daily data bar chart with tick labels and seven weekday columns"
+    },
+    {
+      "id": "support",
+      "kind": "chrome",
+      "pixelBox": {
+        "x": 1199,
+        "y": 319,
+        "w": 347,
+        "h": 369
+      },
+      "note": "Support panel with draft action and help link",
+      "container": true
+    },
+    {
+      "id": "support-heading",
+      "kind": "text",
+      "pixelBox": {
+        "x": 1223,
+        "y": 344,
+        "w": 290,
+        "h": 30
+      },
+      "note": "You can reach out heading"
+    },
+    {
+      "id": "contact",
+      "kind": "control",
+      "pixelBox": {
+        "x": 1220,
+        "y": 405,
+        "w": 307,
+        "h": 48
+      },
+      "note": "Contact my support person email draft action"
+    },
+    {
+      "id": "support-link",
+      "kind": "control",
+      "pixelBox": {
+        "x": 1222,
+        "y": 479,
+        "w": 284,
+        "h": 29
+      },
+      "note": "Find gambling support external link"
+    },
+    {
+      "id": "contact-help",
+      "kind": "text",
+      "pixelBox": {
+        "x": 1223,
+        "y": 514,
+        "w": 294,
+        "h": 47
+      },
+      "note": "Opens an email draft Steady never sends it"
+    },
+    {
+      "id": "recent",
+      "kind": "chrome",
+      "pixelBox": {
+        "x": 270,
+        "y": 705,
+        "w": 1276,
+        "h": 211
+      },
+      "note": "Full-width recent activity table",
+      "container": true
+    },
+    {
+      "id": "recent-heading",
+      "kind": "text",
+      "pixelBox": {
+        "x": 296,
+        "y": 717,
+        "w": 330,
+        "h": 29
+      },
+      "note": "Recent activity heading"
+    },
+    {
+      "id": "table",
+      "kind": "chrome",
+      "pixelBox": {
+        "x": 289,
+        "y": 758,
+        "w": 1237,
+        "h": 145
+      },
+      "note": "Runtime recent activity table with website date and choices columns"
+    },
+    {
+      "id": "counting",
+      "kind": "control",
+      "pixelBox": {
+        "x": 270,
+        "y": 934,
+        "w": 1276,
+        "h": 50
+      },
+      "note": "Collapsed How activity is counted disclosure"
+    }
+  ]
+}

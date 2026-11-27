@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Scaffold reference: overview-a.png</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vend+Sans:wght@700&display=swap">
+  <link rel="stylesheet" href="layout.css">
+  <style>html,body{margin:0}body{background:#f6f7f7}.region{box-sizing:border-box}.region.text p{white-space:pre-wrap}</style>
+</head>
+<body>
+<!-- Reference only. Every region sits at its measured box inside a comp-aspect frame. Take the boxes (layout.css), keep your own semantic structure. -->
+<main class="comp-frame" style="max-width:1568px">
+  <div class="r-nav region chrome" data-region="nav"><!-- Persistent light sidebar with logo and navigation --></div>
+  <div class="r-logo region control" data-region="logo"><!-- Steady logo and lowercase wordmark: match the control's lettering and visible shape to the crop (comp-spec.mjs --crop logo); a control need not have button chrome --></div>
+  <div class="r-nav-plan region control" data-region="nav-plan"><!-- Selected Your plan navigation: match the control's lettering and visible shape to the crop (comp-spec.mjs --crop nav-plan); a control need not have button chrome --></div>
+  <div class="r-nav-settings region control" data-region="nav-settings"><!-- Settings navigation link: match the control's lettering and visible shape to the crop (comp-spec.mjs --crop nav-settings); a control need not have button chrome --></div>
+  <div class="r-nav-support region control" data-region="nav-support"><!-- Sidebar Support anchor: match the control's lettering and visible shape to the crop (comp-spec.mjs --crop nav-support); a control need not have button chrome --></div>
+  <div class="r-nav-privacy region control" data-region="nav-privacy"><!-- Sidebar Privacy anchor: match the control's lettering and visible shape to the crop (comp-spec.mjs --crop nav-privacy); a control need not have button chrome --></div>
+  <div class="r-heading region text" data-region="heading"><!-- Page heading Your plan --><p style="font-size:var(--r-heading-font);font-family:var(--r-heading-family),sans-serif;font-weight:var(--r-heading-weight);line-height:1.05;margin:0">heading</p></div>
+  <div class="r-subtitle region text" data-region="subtitle"><!-- Subtitle Your reasons Your next step --><p style="font-size:var(--r-subtitle-font);line-height:1.05;margin:0">subtitle</p></div>
+  <div class="r-sample-label region text" data-region="sample-label"><!-- Illustrative preview Sample activity label; fixture only not production --><p style="font-size:var(--r-sample-label-font);line-height:1.05;margin:0">sample-label</p></div>
+  <div class="r-edit region control" data-region="edit"><!-- Edit my plan primary button: match the control's lettering and visible shape to the crop (comp-spec.mjs --crop edit); a control need not have button chrome --></div>
+  <div class="r-reminder region chrome" data-region="reminder"><!-- Rounded personal reminder surface --></div>
+  <div class="r-reminder-label region text" data-region="reminder-label"><!-- What matters to you label --><p style="font-size:var(--r-reminder-label-font);line-height:1.05;margin:0">reminder-label</p></div>
+  <div class="r-reason region text" data-region="reason"><!-- I want to feel more present with the people I care about --><p style="font-size:var(--r-reason-font);line-height:1.05;margin:0">reason</p></div>
+  <div class="r-plan region chrome" data-region="plan"><!-- White combined protection and next step panel --></div>
+  <div class="r-protection-heading region text" data-region="protection-heading"><!-- Protection on status heading --><p style="font-size:var(--r-protection-heading-font);line-height:1.05;margin:0">protection-heading</p></div>
+  <div class="r-protection-indicator region control" data-region="protection-indicator"><!-- Protection indicator: mockup switch rendered as noninteractive On badge in product: match the control's lettering and visible shape to the crop (comp-spec.mjs --crop protection-indicator); a control need not have button chrome --></div>
+  <div class="r-mode region text" data-region="mode"><!-- Stop gambling selected goal --><p style="font-size:var(--r-mode-font);line-height:1.05;margin:0">mode</p></div>
+  <div class="r-boundary region text" data-region="boundary"><!-- Listed websites stay blocked --><p style="font-size:var(--r-boundary-font);line-height:1.05;margin:0">boundary</p></div>
+  <div class="r-domain-count region text" data-region="domain-count"><!-- 16 listed domains --><p style="font-size:var(--r-domain-count-font);line-height:1.05;margin:0">domain-count</p></div>
+  <div class="r-manage region control" data-region="manage"><!-- Manage protection link to Settings: match the control's lettering and visible shape to the crop (comp-spec.mjs --crop manage); a control need not have button chrome --></div>
+  <div class="r-next-heading region text" data-region="next-heading"><!-- Your next step heading --><p style="font-size:var(--r-next-heading-font);line-height:1.05;margin:0">next-heading</p></div>
+  <div class="r-next-text region text" data-region="next-text"><!-- Step away from the screen and take a short walk --><p style="font-size:var(--r-next-text-font);line-height:1.05;margin:0">next-text</p></div>
+  <div class="r-activity region chrome" data-region="activity"><!-- Activity panel with period totals and bar chart --></div>
+  <div class="r-activity-heading region text" data-region="activity-heading"><!-- Your activity heading --><p style="font-size:var(--r-activity-heading-font);line-height:1.05;margin:0">activity-heading</p></div>
+  <div class="r-period region control" data-region="period"><!-- Last 7 days period selector: match the control's lettering and visible shape to the crop (comp-spec.mjs --crop period); a control need not have button chrome --></div>
+  <div class="r-stepped region chrome" data-region="stepped"><!-- Summary cell showing 12 Times Steady stepped in --></div>
+  <div class="r-left region chrome" data-region="left"><!-- Summary cell showing 7 Times you left --></div>
+  <div class="r-continued region chrome" data-region="continued"><!-- Summary cell showing 2 Times you continued --></div>
+  <div class="r-stepped-number region text" data-region="stepped-number"><!-- Recorded total 12 --><p style="line-height:1.05;margin:0">stepped-number</p></div>
+  <div class="r-stepped-label region text" data-region="stepped-label"><!-- Times Steady stepped in --><p style="font-size:var(--r-stepped-label-font);line-height:1.05;margin:0">stepped-label</p></div>
+  <div class="r-left-number region text" data-region="left-number"><!-- Recorded leave count 7 --><p style="line-height:1.05;margin:0">left-number</p></div>
+  <div class="r-left-label region text" data-region="left-label"><!-- Times you left --><p style="font-size:var(--r-left-label-font);line-height:1.05;margin:0">left-label</p></div>
+  <div class="r-continued-number region text" data-region="continued-number"><!-- Recorded continued count 2 --><p style="line-height:1.05;margin:0">continued-number</p></div>
+  <div class="r-continued-label region text" data-region="continued-label"><!-- Times you continued --><p style="font-size:var(--r-continued-label-font);line-height:1.05;margin:0">continued-label</p></div>
+  <div class="r-chart-heading region text" data-region="chart-heading"><!-- When Steady stepped in chart title --><p style="font-size:var(--r-chart-heading-font);line-height:1.05;margin:0">chart-heading</p></div>
+  <div class="r-chart region chrome" data-region="chart"><!-- Runtime daily data bar chart with tick labels and seven weekday columns --></div>
+  <div class="r-support region chrome" data-region="support"><!-- Support panel with draft action and help link --></div>
+  <div class="r-support-heading region text" data-region="support-heading"><!-- You can reach out heading --><p style="font-size:var(--r-support-heading-font);line-height:1.05;margin:0">support-heading</p></div>
+  <div class="r-contact region control" data-region="contact"><!-- Contact my support person email draft action: match the control's lettering and visible shape to the crop (comp-spec.mjs --crop contact); a control need not have button chrome --></div>
+  <div class="r-support-link region control" data-region="support-link"><!-- Find gambling support external link: match the control's lettering and visible shape to the crop (comp-spec.mjs --crop support-link); a control need not have button chrome --></div>
+  <div class="r-contact-help region text" data-region="contact-help"><!-- Opens an email draft Steady never sends it --><p style="font-size:var(--r-contact-help-font);line-height:1.05;margin:0">contact-help</p></div>
+  <div class="r-recent region chrome" data-region="recent"><!-- Full-width recent activity table --></div>
+  <div class="r-recent-heading region text" data-region="recent-heading"><!-- Recent activity heading --><p style="font-size:var(--r-recent-heading-font);line-height:1.05;margin:0">recent-heading</p></div>
+  <div class="r-table region chrome" data-region="table"><!-- Runtime recent activity table with website date and choices columns --></div>
+  <div class="r-counting region control" data-region="counting"><!-- Collapsed How activity is counted disclosure: match the control's lettering and visible shape to the crop (comp-spec.mjs --crop counting); a control need not have button chrome --></div>
+</main>
+</body>
+</html>
