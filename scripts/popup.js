@@ -1,4 +1,4 @@
-import {$, request, report, contactLink, SUPPORT, setButtonLabel} from './ui.js';
+import {$, request, report, setContactButton, SUPPORT, setButtonLabel} from './ui.js';
 import {createAccessFlow} from './access-flow.js';
 let configured = true;
 let latestState;
@@ -22,8 +22,7 @@ async function load() {
   const {settings, events, domains, cooldown} = latestState;
   $('#popup-actions').hidden = !(await currentTarget());
   $('#popup-activity-text').textContent = settings.activity;
-  $('#popup-contact').hidden = !settings.contact;
-  if (settings.contact) $('#popup-contact').href = contactLink(settings.contact);
+  setContactButton($('#popup-contact'), settings.contact);
   const [supportLabel, supportURL] = SUPPORT[settings.region];
   setButtonLabel($('#popup-support'), supportLabel); $('#popup-support').href = supportURL;
   configured = settings.configured;

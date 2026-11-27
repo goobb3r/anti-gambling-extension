@@ -28,6 +28,15 @@ button:has(> .ui-icon),
     min-width: 0;
 }
 
+.button.contact-button {
+    max-width: 100%;
+    white-space: normal;
+}
+
+.contact-button .button-label {
+    overflow-wrap: anywhere;
+}
+
 .resource-link:has(> .ui-icon) {
     display: flex;
     align-items: center;

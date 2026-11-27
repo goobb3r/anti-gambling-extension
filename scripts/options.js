@@ -1,4 +1,4 @@
-import {$, request, report, contactLink, SUPPORT, setButtonLabel} from './ui.js';
+import {$, request, report, setContactButton, SUPPORT, setButtonLabel} from './ui.js';
 let state;
 const dateKey = date => `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
 function renderActivity() {
@@ -30,7 +30,7 @@ function renderActivity() {
     column.append(plot, day); $('#chart').append(column);
   }
   $('#chart').setAttribute('aria-label', `Times Steady stepped in by day. ${description.join('; ')}`);
-  $('#chart-description').textContent = `${dates[0].toLocaleDateString(undefined, {month:'short', day:'numeric'})} – ${today.toLocaleDateString(undefined, {month:'short', day:'numeric'})}. How often Steady stepped in each day.`;
+  $('#chart-description').textContent = `${dates[0].toLocaleDateString(undefined, {month:'short', day:'numeric'})} – ${today.toLocaleDateString(undefined, {month:'short', day:'numeric'})}`;
   $('#chart-empty').hidden = events.length > 0;
   $('#recent-empty').hidden = events.length > 0; $('#recent-table').hidden = !events.length;
   const shown = Math.min(5, events.length);
@@ -58,11 +58,11 @@ async function load() {
   $('#protection-badge').textContent = settings.enabled ? 'On' : 'Off';
   $('#protection-badge').classList.toggle('off', !settings.enabled);
   $('#mode-name').textContent = !settings.enabled ? 'Protection is off' : settings.mode === 'block' ? 'Stop gambling' : `Reduce gambling · ${settings.minutes < 1 ? Math.round(settings.minutes * 60) + "-second" : settings.minutes + "-minute"} pause`;
-  $('#protection-detail').textContent = !settings.enabled ? 'Turn protection on in Settings to interrupt listed sites.' : settings.mode === 'block' ? 'Listed websites stay blocked.' : 'Access requires a pause and an explicit choice to continue.';
+  $('#protection-detail').textContent = !settings.enabled ? 'Turn protection on in Settings to interrupt listed sites.' : settings.mode === 'block' ? 'Listed websites stay blocked.' : 'You choose whether to continue after the pause.';
   $('#domain-count').textContent = domains.length;
-  $('#contact').hidden = !settings.contact; $('#add-contact').hidden = Boolean(settings.contact);
-  $('#contact-caption').textContent = settings.contact ? 'This opens a draft in your email app. Steady never sends it.' : 'An address is used only to open an email draft. Steady never sends it.';
-  if (settings.contact) $('#contact').href = contactLink(settings.contact);
+  setContactButton($('#contact'), settings.contact);
+  $('#add-contact').hidden = Boolean(settings.contact);
+  $('#contact-caption').textContent = settings.contact ? 'Steady never sends emails.' : 'Steady uses this address only to open email drafts.';
   const [label, url] = SUPPORT[settings.region]; setButtonLabel($('#support'), label); $('#support').href = url;
   renderActivity();
 }

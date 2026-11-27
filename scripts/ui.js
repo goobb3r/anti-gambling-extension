@@ -10,8 +10,15 @@ export async function request(type, payload = {}) {
 export function report(error) {
   $('#status').textContent = error.message || String(error);
 }
-export function contactLink(email) {
-  return `mailto:${encodeURIComponent(email)}?subject=Could%20we%20check%20in%3F&body=I%27m%20having%20a%20difficult%20moment%20and%20would%20appreciate%20a%20check-in.`;
+export function setContactButton(element, email) {
+  element.hidden = !email;
+  if (!email) {
+    element.removeAttribute('href');
+    setButtonLabel(element, '');
+    return;
+  }
+  element.href = `mailto:${encodeURIComponent(email)}?subject=Could%20we%20check%20in%3F&body=I%27m%20having%20a%20difficult%20moment%20and%20would%20appreciate%20a%20check-in.`;
+  setButtonLabel(element, `Draft an email to ${email}`);
 }
 export const SUPPORT = {
   us: ['Find US gambling support', 'https://www.ncpgambling.org/help-treatment/'],

@@ -28,11 +28,11 @@
             <div class="workspace">
                 <main id="main" tabindex="-1">
                     <div class="page-heading">
-                        <div><h1>Your plan</h1><p>Your reasons. Your next step.</p></div>
+                        <h1>Your plan</h1>
                         <a class="button" href="settings.html">Edit my plan</a>
                     </div>
                     <div id="setup-notice" class="setup-notice" hidden>
-                        <p><strong>Make this space your own.</strong> Add your reason, choose a next step, and set your boundaries.</p>
+                        <p>Choose a gambling goal and what to do when you feel an urge.</p>
                         <a href="settings.html">Set up my plan</a>
                     </div>
                     <div class="plan-overview">
@@ -42,12 +42,11 @@
                                 <p id="reason" dir="auto" hidden></p>
                                 <a id="add-reminder" href="settings.html#reason" hidden>Add your reminder</a>
                             </div>
-                            <img class="steady-art" src="../assets/steady-path.svg" alt="" aria-hidden="true">
                         </section>
                         <div class="plan-details">
                             <section class="panel protection-panel">
                                 <div class="panel-heading">
-                                    <h2 class="heading-with-icon"><svg class="ui-icon" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#shield"></use></svg>Your protection</h2>
+                                    <h2>Your protection</h2>
                                     <span id="protection-badge" class="badge">Loading</span>
                                 </div>
                                 <strong class="mode-name" id="mode-name">Checking your plan…</strong>
@@ -59,7 +58,6 @@
                                 <a href="settings.html#boundaries">Manage protection</a>
                             </section>
                             <section class="panel next-step-panel">
-                                <span class="step-symbol"><svg class="ui-icon icon-directional" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#arrow"></use></svg></span>
                                 <h2>Your next step</h2>
                                 <p id="next-step">Loading your plan…</p>
                                 <a href="settings.html#personal">Change my next step</a>
@@ -78,34 +76,30 @@
                                 <div class="metric metric-interrupt">
                                     <span>Times Steady stepped in</span>
                                     <strong id="interruptions">0</strong>
-                                    <p>Listed sites you tried to open</p>
                                 </div>
                                 <div class="metric metric-left">
                                     <span>Times you left</span>
                                     <strong id="left">0</strong>
-                                    <p>You chose Leave this site</p>
                                 </div>
                                 <div class="metric metric-continued">
                                     <span>Times you continued</span>
                                     <strong id="continued">0</strong>
-                                    <p>You chose 5–30 minutes on that site</p>
                                 </div>
                             </section>
                             <section class="panel chart-panel">
                                 <div class="panel-heading">
                                     <h2>When Steady stepped in</h2>
-                                    <span class="chart-key"><i></i>Times Steady stepped in</span>
                                 </div>
-                                <p class="caption" id="chart-description">Daily interruptions in this browser.</p>
+                                <p class="caption" id="chart-description"></p>
                                 <div id="chart" class="chart" role="img" aria-label="Loading activity chart"></div>
-                                <p class="chart-empty" id="chart-empty">Nothing in this period yet. A count appears when Steady steps in on a listed site.</p>
+                                <p class="chart-empty" id="chart-empty">No interruptions in this period.</p>
                             </section>
                         </section>
                         <section class="panel support-panel">
-                            <h2 id="support-heading" tabindex="-1">You can reach out</h2>
-                            <p class="caption" id="contact-caption">An address is used only to open an email draft. Steady never sends it.</p>
-                            <a id="contact" class="button secondary" hidden><svg class="ui-icon" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#mail"></use></svg><span class="button-label">Draft an email to my support person</span></a>
-                            <a id="support" class="resource-link" target="_blank" rel="noopener noreferrer"><svg class="ui-icon" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#support"></use></svg><span class="button-label">Find support</span></a>
+                            <h2 id="support-heading" tabindex="-1">Support</h2>
+                            <p class="caption" id="contact-caption">Steady uses this address only to open email drafts.</p>
+                            <a id="contact" class="button secondary contact-button" hidden><span class="button-label"></span></a>
+                            <a id="support" class="resource-link" target="_blank" rel="noopener noreferrer"><span class="button-label">Find support</span></a>
                             <a id="add-contact" class="resource-link" href="settings.html#support-settings">Add a support person's email</a>
                         </section>
                     </div>
@@ -115,9 +109,8 @@
                             <span id="recent-count" class="caption"></span>
                         </div>
                         <div id="recent-empty" class="empty-state">
-                            <img class="empty-logo" src="../assets/steady.svg" alt="" width="42" height="42">
-                            <h3>Nothing to review yet</h3>
-                            <p>Visits where Steady steps in will appear here. You don’t need to visit a site to get started.</p>
+                            <h3>No recent activity</h3>
+                            <p>You can set up protection without visiting a gambling site.</p>
                             <a href="settings.html">Review your protection settings</a>
                         </div>
                         <div class="table-wrap" id="recent-table" hidden>

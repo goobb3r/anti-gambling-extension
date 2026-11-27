@@ -49,7 +49,6 @@ body.settings #limit-live {
 }
 
 body.settings .page-heading h1,
-body.settings .page-heading p,
 body.settings .settings-layout .card p,
 body.settings .settings-layout summary,
 body.settings .settings-layout h2 {
@@ -61,9 +60,8 @@ body.settings .page-heading {
     flex-wrap: wrap;
 }
 
-body.settings .page-heading > div {
-    flex: 1 1 12rem;
-    min-width: 0;
+body.settings .page-heading h1 {
+    margin: 0;
 }
 
 body.settings :is(.button, button) {

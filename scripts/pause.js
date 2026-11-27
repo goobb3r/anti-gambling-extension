@@ -1,4 +1,4 @@
-import {$, request, report, contactLink, SUPPORT, setButtonLabel} from './ui.js';
+import {$, request, report, setContactButton, SUPPORT, setButtonLabel} from './ui.js';
 import {createAccessFlow} from './access-flow.js';
 const site = new URLSearchParams(location.search).get('site');
 let state;
@@ -23,8 +23,7 @@ async function load() {
   $('#reason').textContent = settings.reason;
   $('#personal').hidden = !settings.reason;
   $('#activity-text').textContent = settings.activity;
-  $('#contact').hidden = !settings.contact;
-  if (settings.contact) $('#contact').href = contactLink(settings.contact);
+  setContactButton($('#contact'), settings.contact);
   const [label, url] = SUPPORT[settings.region]; setButtonLabel($('#support'), label); $('#support').href = url;
   const cooldown = !state.inactive;
   $('#cooling').hidden = !cooldown;
