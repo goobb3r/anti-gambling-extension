@@ -3,23 +3,22 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width,initial-scale=1">
-        <title>A different next step · Steady</title>
+        <title>You left the site · Steady</title>
         <link rel="stylesheet" href="../styles/styles.css">
         <link rel="stylesheet" href="../styles/ui-tokens.css">
         <link rel="stylesheet" href="../styles/ui-polish.css">
         <link rel="stylesheet" href="../styles/interruption-polish.css">
     </head>
-    <body>
+    <body class="leave-screen">
         <main class="pause-shell">
             <header>
                 <a class="brand" href="options.html"><img class="steady-logo" src="../assets/steady.svg" alt="" width="34" height="34"> steady</a>
             </header>
-            <section class="card pause-card">
-                <span class="leave-success" aria-hidden="true"><svg class="ui-icon" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#check"></use></svg></span>
-                <span class="eyebrow">A different next step</span>
-                <h1>This moment is yours.</h1>
-                <p class="intro">You chose to leave the site. You can close this tab and take a little time away from the screen.</p>
-                <a class="button secondary" href="options.html">Return to my plan</a>
+            <section class="card pause-card" aria-labelledby="leave-heading">
+                <span class="leave-success" aria-hidden="true"><svg class="ui-icon" width="28" height="28"><use href="../assets/ui-icons.svg#check"></use></svg></span>
+                <h1 id="leave-heading">You left the site.</h1>
+                <p class="intro">You can close this tab and take a moment away from the screen.</p>
+                <a class="button" href="options.html">Return to my plan</a>
             </section>
         </main>
     </body>

@@ -327,15 +327,18 @@
     .centered-pause #personal { padding: 20px; }
 }
 
-/* The full-page interruption puts the way out beside the timer. */
-.blocking-screen .pause-shell {
+/* Shared framing for the full-page interruption and leave confirmation. */
+:is(.blocking-screen, .leave-screen) .pause-shell {
     max-width: 960px;
     padding-block: clamp(24px, 5vw, 56px);
 }
 
-.blocking-screen header { margin-bottom: clamp(20px, 4vw, 36px); }
+.leave-screen { font-family: inherit; }
+.leave-screen .pause-shell { max-width: 720px; }
+
+:is(.blocking-screen, .leave-screen) header { margin-bottom: clamp(20px, 4vw, 36px); }
 .blocking-screen .pause-plan-link { font-size: 0.9375rem; font-weight: 600; }
-.blocking-screen .pause-card {
+:is(.blocking-screen, .leave-screen) .pause-card {
     padding: clamp(20px, 5vw, 44px);
     border-radius: var(--radius-sheet);
     margin-bottom: 0;
@@ -348,7 +351,7 @@
     gap: 24px;
 }
 
-.blocking-screen #pause-heading {
+:is(.blocking-screen #pause-heading, .leave-screen #leave-heading) {
     font-family: inherit;
     font-size: clamp(1.75rem, 3vw, 2.25rem);
     line-height: 1.18;
@@ -366,7 +369,7 @@
     margin: 0 0 12px;
 }
 
-.blocking-screen .intro {
+:is(.blocking-screen, .leave-screen) .intro {
     max-width: 42ch;
     margin: 0 0 22px;
     font-size: 1.0625rem;
@@ -384,7 +387,7 @@
 }
 
 .blocking-screen .coping-actions { justify-content: flex-start; margin: 0; }
-.blocking-screen :is(button, .button) {
+:is(.blocking-screen, .leave-screen) :is(button, .button) {
     min-height: 44px;
     font-size: 0.9375rem;
     line-height: 1.35;
