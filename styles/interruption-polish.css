@@ -326,3 +326,125 @@
     .access-menu,
     .centered-pause #personal { padding: 20px; }
 }
+
+/* The full-page interruption puts the way out beside the timer. */
+.blocking-screen .pause-shell {
+    max-width: 960px;
+    padding-block: clamp(24px, 5vw, 56px);
+}
+
+.blocking-screen header { margin-bottom: clamp(20px, 4vw, 36px); }
+.blocking-screen .pause-plan-link { font-size: 0.9375rem; font-weight: 600; }
+.blocking-screen .pause-card {
+    padding: clamp(20px, 5vw, 44px);
+    border-radius: var(--radius-sheet);
+    margin-bottom: 0;
+}
+
+.pause-overview {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: 24px;
+}
+
+.blocking-screen h1 {
+    font-family: inherit;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    line-height: 1.04;
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    margin: 0 0 14px;
+}
+
+.pause-site {
+    color: var(--muted);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+    margin: 0 0 12px;
+}
+
+.blocking-screen .intro {
+    max-width: 42ch;
+    margin: 0 0 22px;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+}
+
+.blocking-screen .coping-actions { justify-content: flex-start; margin: 0; }
+.blocking-screen :is(button, .button) {
+    min-height: 44px;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+}
+
+.blocking-screen .status:empty { display: none; }
+.blocking-screen .status:not(:empty) { margin: 12px 0 0; min-height: 0; }
+.blocking-screen .completion-stage {
+    display: grid;
+    min-height: 0;
+}
+
+.blocking-screen .completion-stage.menu-ready { padding: 0; }
+.blocking-screen .completion-stage :is(.countdown-dial, .completion-check) {
+    width: min(100%, 200px);
+    height: auto;
+    aspect-ratio: 1;
+    margin: 0 auto;
+}
+
+.blocking-screen .dial-time {
+    font-size: clamp(2rem, 4vw, 2.5rem);
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+}
+
+.blocking-screen .dial-label { font-size: 0.875rem; letter-spacing: 0; }
+.blocking-screen .access-menu { max-width: 100%; padding: 16px; }
+
+.blocking-screen :is(.plan, .pause-reminder) {
+    margin: 24px 0 0;
+    padding: 16px;
+    border-radius: var(--radius-surface);
+    background: var(--soft);
+}
+
+.blocking-screen h2 {
+    margin: 0 0 8px;
+    font-size: 1rem;
+    line-height: 1.35;
+    letter-spacing: 0;
+    font-weight: 650;
+    text-wrap: wrap;
+}
+
+.blocking-screen :is(#activity-text, #reason) {
+    font: inherit;
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    max-width: 62ch;
+    margin: 0;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+.pause-support {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+}
+
+.pause-support:has(#support[hidden]) { display: none; }
+
+@media (min-width: 750px) {
+    .pause-overview:has(#cooling:not([hidden])) {
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+        gap: clamp(24px, 4vw, 48px);
+    }
+}
+
+@media (max-width: 400px) {
+    .blocking-screen .coping-actions > button { flex: 1 1 100%; }
+}

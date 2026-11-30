@@ -3,49 +3,51 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width,initial-scale=1">
-        <title>Take a moment · Steady</title>
+        <title>Site protection · Steady</title>
         <link rel="stylesheet" href="../styles/styles.css">
         <link rel="stylesheet" href="../styles/ui-tokens.css">
         <link rel="stylesheet" href="../styles/ui-polish.css">
         <link rel="stylesheet" href="../styles/interruption-polish.css">
     </head>
-    <body>
+    <body class="blocking-screen">
         <main class="pause-shell">
             <header>
                 <a class="brand" href="options.html"><img class="steady-logo" src="../assets/steady.svg" alt="" width="34" height="34"> steady</a>
-                <a href="options.html">Your plan</a>
+                <a class="pause-plan-link" href="options.html">Your plan</a>
             </header>
-            <section class="card pause-card centered-pause">
-                <span class="eyebrow" id="site">A moment for yourself</span>
-                <h1>You have room<br>to choose differently.</h1>
-                <div id="cooling" hidden>
-                    <div id="timer" role="timer" aria-label="Cooling-off time remaining"></div>
+            <section class="card pause-card" aria-labelledby="pause-heading">
+                <div class="pause-overview">
+                    <div class="pause-message">
+                        <p class="pause-site" id="site" hidden></p>
+                        <h1 id="pause-heading">Checking your plan…</h1>
+                        <p class="intro" id="explanation"></p>
+                        <div class="actions coping-actions">
+                            <button id="leave" type="button"><span class="button-label">Leave this site</span></button>
+                            <button id="activity-button" type="button" class="secondary" aria-controls="activity" aria-expanded="false" hidden><span class="button-label">Show my next step</span></button>
+                        </div>
+                        <p id="status" role="status" class="status"></p>
+                    </div>
+                    <div id="cooling" hidden>
+                        <div id="timer" role="timer" aria-label="Time remaining"></div>
+                    </div>
                 </div>
-                <div class="actions coping-actions">
-                    <button id="leave" type="button"><svg class="ui-icon icon-directional" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#arrow"></use></svg><span class="button-label">Leave this site</span></button>
-                    <button id="activity-button" type="button" class="secondary"><svg class="ui-icon icon-directional" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#arrow"></use></svg><span class="button-label">Try my next step</span></button>
-                </div>
-                <div id="activity" class="plan" hidden tabindex="-1">
-                    <span class="section-number">YOUR NEXT STEP</span>
+                <div id="activity" class="plan" hidden tabindex="-1" aria-labelledby="activity-heading">
+                    <h2 id="activity-heading">Your next step</h2>
                     <p id="activity-text"></p>
-                    <p class="muted">There is no need to wait beside the countdown. You can close this tab.</p>
                 </div>
-                <div id="personal" hidden>
-                    <span class="section-number">WHAT MATTERS TO YOU</span>
-                    <p class="quote" id="reason"></p>
-                </div>
-                <p class="intro" id="explanation">You don't need to make a decision right now.</p>
-                <hr class="divider">
-                <p>Want some support right now?</p>
-                <div class="actions">
-                    <a id="contact" class="button secondary contact-button" hidden><svg class="ui-icon" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#mail"></use></svg><span class="button-label"></span></a>
-                    <a id="support" class="button secondary" target="_blank" rel="noopener noreferrer"><svg class="ui-icon" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#support"></use></svg><span class="button-label">Find support</span></a>
-                </div>
-                <p id="status" role="status" class="status"></p>
+                <section id="personal" class="pause-reminder" hidden aria-labelledby="reason-heading">
+                    <h2 id="reason-heading">Why you made this plan</h2>
+                    <p id="reason"></p>
+                </section>
+                <section class="pause-support" aria-labelledby="support-heading">
+                    <h2 id="support-heading">Reach out for support</h2>
+                    <div class="actions">
+                        <a id="contact" class="button secondary contact-button" hidden><svg class="ui-icon" aria-hidden="true" width="18" height="18"><use href="../assets/ui-icons.svg#mail"></use></svg><span class="button-label"></span></a>
+                        <a id="support" class="button secondary" target="_blank" rel="noopener noreferrer" hidden><svg class="ui-icon" aria-hidden="true" width="18" height="18"><use href="../assets/ui-icons.svg#support"></use></svg><span class="button-label"></span></a>
+                    </div>
+                </section>
             </section>
-            <footer>
-                Steady supports the plan you chose. This is not a treatment or emergency service.
-            </footer>
+            <footer>Steady supports your plan. For urgent help, contact your local emergency service.</footer>
         </main>
         <script type="module" src="../scripts/pause.js"></script>
     </body>

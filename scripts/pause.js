@@ -5,12 +5,28 @@ let state;
 const dial = createAccessFlow($('#cooling'), $('#timer'), {
   getMode: () => state?.settings.mode,
   getTarget: async () => ({site, episodeId: state.episodeId}),
-  continueAccess: target => request('continue', target)
+  continueAccess: target => request('continue', target),
+  onTick: remaining => { if (remaining === 0) updateExplanation(); }
 });
 async function action(name) {
   if (state?.episodeId) await request('action', {episodeId: state.episodeId, action: name});
 }
+function updateExplanation() {
+  const {inactive, settings, cooldown} = state;
+  const waiting = cooldown && cooldown.until > Date.now();
+  let message;
+  if (inactive) message = 'Review your plan to see which sites it covers.';
+  else if (settings.mode === 'block') {
+    message = waiting ? 'Your plan keeps this site blocked after the timer ends. You can step away now.' :
+      'Your plan keeps this site blocked. You can step away now.';
+  } else {
+    message = waiting ? 'When the timer ends, you can choose how long to access the site. You can leave anytime.' :
+      'Choose how long to access the site, or leave anytime.';
+  }
+  $('#explanation').textContent = message;
+}
 function tick() {
+  updateExplanation();
   const active = !state?.inactive && Boolean(state?.cooldown);
   $('#cooling').hidden = !active;
   if (active) dial.update(state.cooldown.until, state.settings.minutes * 60000);
@@ -19,24 +35,34 @@ function tick() {
 async function load() {
   state = await request('visit', {site});
   const {settings} = state;
-  $('#site').textContent = site ? `Paused · ${site}` : 'A moment for yourself';
+  $('#site').textContent = site || '';
+  $('#site').hidden = !site;
+  $('#pause-heading').textContent = state.inactive ? 'Protection is off for this site' :
+    settings.mode === 'block' ? 'This site is blocked' : 'Take a pause';
   $('#reason').textContent = settings.reason;
   $('#personal').hidden = !settings.reason;
   $('#activity-text').textContent = settings.activity;
+  $('#activity-button').hidden = !settings.activity;
+  if (!settings.activity) {
+    $('#activity').hidden = true;
+    $('#activity-button').setAttribute('aria-expanded', 'false');
+  }
   setContactButton($('#contact'), settings.contact);
-  const [label, url] = SUPPORT[settings.region]; setButtonLabel($('#support'), label); $('#support').href = url;
-  const cooldown = !state.inactive;
-  $('#cooling').hidden = !cooldown;
-  $('#explanation').textContent = state.inactive ? 'This site is not currently protected. You can leave this page or review your plan.' :
-    settings.mode === 'block' ? 'You chose to stop gambling. This site stays blocked after the timer. You can leave or get support at any time.' : 'You chose to pause before visiting this website. Your next step is up to you.';
-  if (cooldown) tick(); else dial.stop();
+  const [label, url] = SUPPORT[settings.region];
+  setButtonLabel($('#support'), 'Find gambling support');
+  $('#support').title = label + ' (opens in a new tab)';
+  $('#support').href = url;
+  $('#support').hidden = false;
+  tick();
 }
 $('#leave').addEventListener('click', async () => {
   try { await action('left'); } catch (error) { console.error(error); }
   location.replace(chrome.runtime.getURL('pages/left.html'));
 });
 $('#activity-button').addEventListener('click', async () => {
-  $('#activity').hidden = false; $('#activity').focus();
+  $('#activity').hidden = false;
+  $('#activity-button').setAttribute('aria-expanded', 'true');
+  $('#activity').focus();
   try { await action('activity'); } catch (error) { report(error); }
 });
 for (const name of ['contact', 'support']) $(`#${name}`).addEventListener('click', () => action(name).catch(report));
