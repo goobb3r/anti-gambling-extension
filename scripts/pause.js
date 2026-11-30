@@ -3,6 +3,8 @@ import {createAccessFlow} from './access-flow.js';
 const site = new URLSearchParams(location.search).get('site');
 let state;
 const dial = createAccessFlow($('#cooling'), $('#timer'), {
+  traceCompletion: true,
+  previewCompletionMotion: document.body.hasAttribute('data-preview-completion-motion'),
   getMode: () => state?.settings.mode,
   getTarget: async () => ({site, episodeId: state.episodeId}),
   continueAccess: target => request('continue', target),
@@ -14,16 +16,15 @@ async function action(name) {
 function updateExplanation() {
   const {inactive, settings, cooldown} = state;
   const waiting = cooldown && cooldown.until > Date.now();
-  let message;
-  if (inactive) message = 'Review your plan to see which sites it covers.';
-  else if (settings.mode === 'block') {
-    message = waiting ? 'Your plan keeps this site blocked after the timer ends. You can step away now.' :
-      'Your plan keeps this site blocked. You can step away now.';
-  } else {
-    message = waiting ? 'When the timer ends, you can choose how long to access the site. You can leave anytime.' :
-      'Choose how long to access the site, or leave anytime.';
-  }
-  $('#explanation').textContent = message;
+  const blocking = settings.mode === 'block';
+  const waitingCopy = blocking ? 'Your plan keeps this site blocked after the timer ends. You can step away now.' :
+    'When the timer ends, you can choose how long to access the site. You can leave anytime.';
+  const finishedCopy = blocking ? 'Your plan keeps this site blocked. You can step away now.' :
+    'Choose how long to access the site, or leave anytime.';
+  const explanation = $('#explanation');
+  explanation.dataset.waitingCopy = inactive ? '' : waitingCopy;
+  explanation.querySelector('span').textContent = inactive ? 'Review your plan to see which sites it covers.' :
+    waiting ? waitingCopy : finishedCopy;
 }
 function tick() {
   updateExplanation();
