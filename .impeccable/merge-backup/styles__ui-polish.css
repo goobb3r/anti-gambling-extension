@@ -1,0 +1,299 @@
+<<<<<<< Updated upstream
+/* Shared controls keep their native keyboard and form behavior. */
+:root {
+    --control-accent: var(--green, var(--forest));
+}
+
+button,
+.button {
+    gap: 8px;
+    border-radius: var(--radius-control);
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 150ms ease-out, box-shadow 150ms ease-out,
+        border-color 150ms ease-out, opacity 150ms ease-out;
+}
+
+button .ui-icon,
+.button .ui-icon {
+    width: 18px;
+    height: 18px;
+}
+
+button:has(> .ui-icon),
+.button:has(> .ui-icon) {
+    padding-inline-start: 14px;
+    padding-inline-end: 16px;
+}
+
+.button-label {
+    min-width: 0;
+}
+
+.resource-link:has(> .ui-icon) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+button.secondary,
+.button.secondary {
+    border: 1px solid transparent;
+    box-shadow: var(--shadow-surface);
+    background: var(--white, var(--surface));
+}
+
+button:disabled,
+.button[aria-disabled="true"] {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.select-field {
+    position: relative;
+    display: block;
+    min-width: 0;
+    margin-bottom: 18px;
+    color: var(--control-accent);
+}
+
+.select-field select,
+.settings-layout .select-field select,
+.access-menu .select-field select {
+    appearance: none;
+    display: block;
+    width: 100%;
+    margin: 0;
+    border: 1px solid #9aa8c4;
+    border-radius: var(--radius-control);
+    padding-block: 12px;
+    padding-inline: 14px 44px;
+    background: var(--white, var(--surface));
+    color: var(--ink);
+    text-overflow: ellipsis;
+    cursor: pointer;
+    transition: border-color 150ms ease-out, background-color 150ms ease-out;
+}
+
+.select-field select:focus {
+    border-color: var(--control-accent);
+}
+
+.select-field .select-chevron {
+    position: absolute;
+    inset-inline-end: 14px;
+    top: 50%;
+    width: 18px;
+    height: 18px;
+    margin-top: -9px;
+    pointer-events: none;
+}
+
+.period-label .select-field {
+    margin: 0;
+    min-width: 144px;
+}
+
+.period-label .select-field select {
+    padding-block: 9px;
+}
+
+@media (hover: hover) {
+    button:not(:disabled):hover,
+    .button:not(:disabled):not([aria-disabled="true"]):hover {
+        filter: none;
+        background-color: color-mix(in srgb, var(--control-accent), black 12%);
+    }
+
+    button.secondary:not(:disabled):hover,
+    .button.secondary:not(:disabled):not([aria-disabled="true"]):hover {
+        background-color: var(--soft, #e4e9f6);
+        box-shadow: var(--shadow-control-hover);
+    }
+
+    .select-field select:hover {
+        border-color: var(--control-accent);
+        background-color: #f4f7fc;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    button,
+    .button {
+        transition: scale 150ms ease-out, background-color 150ms ease-out,
+            box-shadow 150ms ease-out, border-color 150ms ease-out, opacity 150ms ease-out;
+    }
+
+    button:not(.static):not(:disabled):active,
+    .button:not(.static):not(:disabled):not([aria-disabled="true"]):active {
+        scale: 0.96;
+    }
+}
+
+a:not(.button):not(.nav-item):not(.logo):not(.brand) {
+    color: var(--link, #2c3a72);
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+}
+
+[dir="rtl"] .icon-directional {
+    scale: -1 1;
+}
+
+@media (forced-colors: active) {
+    .select-field select {
+        appearance: auto;
+        padding-inline-end: 14px;
+    }
+    .select-chevron { display: none; }
+}
+=======
+/* Shared controls keep their native keyboard and form behavior. */
+:root {
+    --control-accent: var(--green, var(--forest));
+}
+
+button,
+.button {
+    gap: 8px;
+    border-radius: var(--radius-control);
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 150ms ease-out, box-shadow 150ms ease-out,
+        border-color 150ms ease-out, opacity 150ms ease-out;
+}
+
+button .ui-icon,
+.button .ui-icon {
+    width: 18px;
+    height: 18px;
+}
+
+button:has(> .ui-icon),
+.button:has(> .ui-icon) {
+    padding-inline-start: 14px;
+    padding-inline-end: 16px;
+}
+
+.button-label {
+    min-width: 0;
+}
+
+.resource-link:has(> .ui-icon) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+button.secondary,
+.button.secondary {
+    border: 1px solid transparent;
+    box-shadow: var(--shadow-surface);
+    background: var(--white, var(--surface));
+}
+
+button:disabled,
+.button[aria-disabled="true"] {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.select-field {
+    position: relative;
+    display: block;
+    min-width: 0;
+    margin-bottom: 18px;
+    color: var(--control-accent);
+}
+
+.select-field select,
+.settings-layout .select-field select,
+.access-menu .select-field select {
+    appearance: none;
+    display: block;
+    width: 100%;
+    margin: 0;
+    border: 1px solid #758571;
+    border-radius: var(--radius-control);
+    padding-block: 12px;
+    padding-inline: 14px 44px;
+    background: var(--white, var(--surface));
+    color: var(--ink);
+    text-overflow: ellipsis;
+    cursor: pointer;
+    transition: border-color 150ms ease-out, background-color 150ms ease-out;
+}
+
+.select-field select:focus {
+    border-color: var(--control-accent);
+}
+
+.select-field .select-chevron {
+    position: absolute;
+    inset-inline-end: 14px;
+    top: 50%;
+    width: 18px;
+    height: 18px;
+    margin-top: -9px;
+    pointer-events: none;
+}
+
+.period-label .select-field {
+    margin: 0;
+    min-width: 144px;
+}
+
+.period-label .select-field select {
+    padding-block: 9px;
+}
+
+@media (hover: hover) {
+    button:not(:disabled):hover,
+    .button:not(:disabled):not([aria-disabled="true"]):hover {
+        filter: none;
+        background-color: color-mix(in srgb, var(--control-accent), black 12%);
+    }
+
+    button.secondary:not(:disabled):hover,
+    .button.secondary:not(:disabled):not([aria-disabled="true"]):hover {
+        background-color: var(--soft, #f7f9f4);
+        box-shadow: var(--shadow-control-hover);
+    }
+
+    .select-field select:hover {
+        border-color: var(--control-accent);
+        background-color: #f8faf6;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    button,
+    .button {
+        transition: scale 150ms ease-out, background-color 150ms ease-out,
+            box-shadow 150ms ease-out, border-color 150ms ease-out, opacity 150ms ease-out;
+    }
+
+    button:not(.static):not(:disabled):active,
+    .button:not(.static):not(:disabled):not([aria-disabled="true"]):active {
+        scale: 0.96;
+    }
+}
+
+[dir="rtl"] .icon-directional {
+    scale: -1 1;
+}
+
+@media (forced-colors: active) {
+    .select-field select {
+        appearance: auto;
+        padding-inline-end: 14px;
+    }
+    .select-chevron { display: none; }
+}
+>>>>>>> Stashed changes

@@ -7,39 +7,31 @@
         <link rel="stylesheet" href="../styles/dashboard.css">
         <link rel="stylesheet" href="../styles/ui-tokens.css">
         <link rel="stylesheet" href="../styles/ui-polish.css">
-        <link rel="stylesheet" href="../styles/dashboard-polish.css">
+        <link rel="stylesheet" href="../styles/workspace.css">
         <link rel="stylesheet" href="../styles/settings.css">
     </head>
     <body class="settings">
         <a class="skip-link" href="#main">Skip to settings</a>
         <div class="app-shell">
             <aside class="sidebar">
-                <a class="logo" href="options.html"><img class="steady-logo" src="../assets/steady.svg" alt="" width="36" height="36">steady</a>
+                <a class="logo" href="options.html"><img src="../assets/steady.svg" alt="" width="34" height="34">steady</a>
                 <nav aria-label="Main navigation">
                     <a class="nav-item" href="options.html"><svg class="ui-icon" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#dashboard"></use></svg>Your plan</a>
                     <a class="nav-item selected" href="settings.html" aria-current="page"><svg class="ui-icon" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#settings"></use></svg>Settings</a>
                 </nav>
                 <div class="sidebar-bottom">
-                    <svg class="ui-icon privacy-icon" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#lock"></use></svg>
-                    <strong>A space just for you</strong>
-                    <p>Your plan and activity stay in this browser.</p>
-                    <span class="version">Steady / version 0.1</span>
+                    <a class="nav-item" href="options.html#support-heading"><svg class="ui-icon" aria-hidden="true"><use href="../assets/ui-icons.svg#support"></use></svg>Support</a>
+                    <a class="nav-item" href="#privacy"><svg class="ui-icon" aria-hidden="true"><use href="../assets/ui-icons.svg#lock"></use></svg>Privacy &amp; data</a>
+                    <span class="local-label">Stored on this device</span>
                 </div>
             </aside>
             <div class="workspace">
-                <header class="topbar">
-                    <span>Your personal space / Settings</span>
-                    <span class="local-label"><i aria-hidden="true"></i>Stored on this device</span>
-                </header>
                 <form id="settings" class="settings-frame" novalidate aria-busy="true">
                 <main id="main" tabindex="-1">
                     <div class="settings-content">
                         <div class="page-heading">
-                            <div>
-                                <h1>Settings</h1>
-                                <p>Choose how Steady supports you.</p>
-                            </div>
-                            <a class="button secondary" href="options.html">Back to my plan</a>
+                            <h1>Settings</h1>
+                            <a class="button" href="options.html">Back to my plan</a>
                         </div>
                         <div id="load-banner" class="settings-banner is-loading" role="status" hidden>
                             <p id="load-message"></p>
@@ -56,17 +48,17 @@
                                     <label for="mode" id="mode-label">My gambling goal</label>
                                     <span class="select-field">
                                         <select id="mode" aria-describedby="mode-error">
-                                            <option value="block">Stop gambling — keep sites blocked</option>
-                                            <option value="cooldown">Reduce gambling — pause before optional access</option>
+                                            <option value="block">Stop gambling (block sites)</option>
+                                            <option value="cooldown">Reduce gambling (pause first)</option>
                                         </select>
                                         <svg class="ui-icon select-chevron" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#chevron"></use></svg>
                                     </span>
                                     <p id="mode-error" class="field-error" hidden></p>
                                     <div id="delay-field">
-                                        <label id="delay-label" for="minutes">Time to take a moment</label>
+                                        <label id="delay-label" for="minutes">Check-in timer</label>
                                         <span class="select-field">
                                             <select id="minutes" aria-describedby="delay-help minutes-error">
-                                                <option value="prototype">10 seconds — quick prototype test</option>
+                                                <option value="prototype">10 seconds (prototype test)</option>
                                                 <option value="5">5 minutes</option>
                                                 <option value="10" selected>10 minutes</option>
                                                 <option value="15">15 minutes</option>
@@ -83,13 +75,13 @@
                                 <section class="card" id="personal">
                                     <h2>Your reminder & next step</h2>
                                     <div class="label-row">
-                                        <label for="reason">What are you making space for? (optional)</label>
+                                        <label for="reason">Reminder (optional)</label>
                                         <span id="reason-count" class="char-count">0 / 240</span>
                                     </div>
                                     <textarea id="reason" maxlength="240" dir="auto" autocomplete="off" aria-describedby="reason-count reason-error" placeholder="I want to feel more present with the people I care about."></textarea>
                                     <p id="reason-error" class="field-error" hidden></p>
                                     <div class="label-row">
-                                        <label for="activity">When I feel an urge, my next step is…</label>
+                                        <label for="activity">Next step when you feel an urge</label>
                                         <span id="activity-count" class="char-count">0 / 240</span>
                                     </div>
                                     <textarea id="activity" maxlength="240" dir="auto" autocomplete="off" required aria-required="true" aria-describedby="activity-help activity-count activity-error"></textarea>
@@ -100,7 +92,7 @@
                                     <h2>Your support</h2>
                                     <label for="contact">Support person's email (optional)</label>
                                     <input id="contact" type="email" maxlength="254" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" dir="auto" placeholder="someone@example.com" aria-describedby="contact-help contact-error">
-                                    <p id="contact-help" class="help">Opens an email draft only when you choose. Steady never sends messages automatically. Ask the person if they are comfortable being your support contact.</p>
+                                    <p id="contact-help" class="help">Steady only opens email drafts. Ask before adding someone as your support contact.</p>
                                     <p id="contact-error" class="field-error" hidden></p>
                                     <label for="region">Support resources</label>
                                     <span class="select-field">
@@ -117,11 +109,11 @@
                                     <h2>Website list</h2>
                                     <label for="custom">Additional domains, one per line</label>
                                     <textarea id="custom" dir="auto" spellcheck="false" autocapitalize="none" autocomplete="off" maxlength="40000" placeholder="example.com" aria-describedby="custom-help custom-error"></textarea>
-                                    <p id="custom-help" class="help">Up to 100 domains. Includes subdomains. This starter list is not comprehensive; add missing sites here.</p>
+                                    <p id="custom-help" class="help">Add up to 100 domains. Steady includes their subdomains.</p>
                                     <p id="custom-error" class="field-error" hidden></p>
                                     <details>
-                                        <summary id="domains-summary">Review active domains / report an incorrect match</summary>
-                                        <p class="muted">Exclude a domain below if it is wrongly matched. This is a local correction; no report is transmitted. Changes apply when you save.</p>
+                                        <summary id="domains-summary">Listed domains</summary>
+                                        <p class="muted">Exclusions apply when you save your plan.</p>
                                         <ul id="domains" class="site-list">
                                             <li class="site-empty">Your website list will appear when your plan loads.</li>
                                         </ul>
@@ -135,32 +127,23 @@
                                     </details>
                                 </section>
                             </div>
-                            <aside>
-                                <section class="card side-note">
-                                    <h2>Your plan, at a glance</h2>
-                                    <p class="muted">Your reminder, recent activity, and support links live on the dashboard.</p>
-                                    <a href="options.html">Go to my plan</a>
-                                </section>
-                                <section class="card" id="privacy">
+                            <aside class="settings-notes" aria-label="Privacy and protection limits">
+                                <section class="card" id="privacy" tabindex="-1">
                                     <h2>Privacy & data</h2>
                                     <p class="muted">Your plan, contact email, and activity stay in this browser profile. No account, analytics, or server. External support sites and your email app have their own privacy practices.</p>
-                                    <p class="muted">Clear recorded activity without changing your plan or active pause.</p>
-                                    <button id="clear" class="secondary small" type="button" disabled>Clear activity</button>
+                                    <p class="muted">Your plan and active pause stay in place when you clear activity.</p>
+                                    <button id="clear" class="secondary destructive small" type="button" disabled>Clear activity</button>
                                     <hr class="divider">
-                                    <button id="reset" type="button" class="secondary small" disabled>Delete all data &amp; reset</button>
+                                    <button id="reset" type="button" class="secondary destructive small" disabled>Delete all data &amp; reset</button>
                                     <p class="muted">Reset restores default blocking and removes your personal plan.</p>
                                 </section>
                                 <section class="card side-note">
-                                    <h2>Know the boundaries</h2>
+                                    <h2>Protection limits</h2>
                                     <p class="muted">Steady works on listed sites in this browser while enabled. It cannot cover other devices or apps, prevent uninstalling, or detect every gambling site. Private browsing requires separate permission.</p>
                                     <p class="muted">An evidence-informed support tool, not a treatment. A timer alone may not reduce an urge.</p>
                                 </section>
                             </aside>
                         </div>
-                        <footer>
-                            <span>Your pace. Your choices.</span>
-                            <a href="options.html">Your plan</a>
-                        </footer>
                     </div>
                 </main>
                 <div class="save-bar">

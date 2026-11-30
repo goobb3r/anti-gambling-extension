@@ -142,7 +142,7 @@ function fillForm(stored) {
   $('#contact').value = String(stored.contact ?? '');
   $('#custom').value = stored.customDomains.join('\n');
   setFieldError('reason', $('#reason').value.length > TEXT_LIMIT ? `Shorten this reminder to ${TEXT_LIMIT} characters before saving.` : '');
-  setFieldError('activity', $('#activity').value.trim() ? ($('#activity').value.length > TEXT_LIMIT ? `Shorten this next step to ${TEXT_LIMIT} characters before saving.` : '') : 'Write a next step you can take away from the site. Spaces alone are not enough.');
+  setFieldError('activity', $('#activity').value.trim() ? ($('#activity').value.length > TEXT_LIMIT ? `Shorten this next step to ${TEXT_LIMIT} characters before saving.` : '') : 'Write a next step you can take away from the site.');
   const emailProblem = contactError($('#contact').value);
   const domainProblem = customError($('#custom').value);
   setFieldError('contact', emailProblem);
@@ -154,7 +154,7 @@ function fillForm(stored) {
 }
 function updateMode() {
   const stop = $('#mode').value !== 'cooldown';
-  $('#delay-label').textContent = stop ? 'Time to take a moment' : 'Cooling-off period';
+  $('#delay-label').textContent = stop ? 'Check-in timer' : 'Cooling-off period';
   $('#delay-help').textContent = stop
     ? 'The timer ends with an optional check-in. Listed sites stay blocked. You can leave or get support at any time.'
     : 'After the pause, you may choose 5, 10, 15, or 30 minutes of access, or leave. Nothing opens automatically.';
@@ -234,7 +234,7 @@ function validateForm() {
   }
   const activity = $('#activity').value;
   if (!activity.trim()) {
-    setFieldError('activity', 'Write a next step you can take away from the site. Spaces alone are not enough.');
+    setFieldError('activity', 'Write a next step you can take away from the site.');
     problems.push('activity');
   } else if (activity.length > TEXT_LIMIT) {
     setFieldError('activity', `Shorten this next step to ${TEXT_LIMIT} characters before saving.`);
@@ -310,7 +310,7 @@ function siteLists(options = {}) {
   const scrolls = new Map([...document.querySelectorAll('.site-list')].map(list => [list.id, list.scrollTop]));
   const preview = {...settings, customDomains: domainEntries($('#custom').value).valid};
   const groups = [
-    ['#domains', domainsFor(preview), false, 'No domains are active. Restore an excluded domain or add one above.'],
+    ['#domains', domainsFor(preview), false, 'No listed domains. Restore an excluded domain or add one above.'],
     ['#excluded', [...new Set(settings.excludedDomains || [])], true, 'No domains are excluded.']
   ];
   for (const [selector, domains, excluded, empty] of groups) {
@@ -338,7 +338,7 @@ function siteLists(options = {}) {
       list.append(item);
     }
   }
-  $('#domains-summary').textContent = `Review active domains (${formatCount(groups[0][1].length)}) / report an incorrect match`;
+  $('#domains-summary').textContent = `Listed domains (${formatCount(groups[0][1].length)})`;
   $('#excluded-summary').textContent = `Excluded domains (${formatCount(groups[1][1].length)})`;
   for (const [id, top] of scrolls) document.getElementById(id).scrollTop = top;
   if (options.focusDomain) {
@@ -454,7 +454,7 @@ $('#settings').addEventListener('submit', async event => {
   siteLists();
   const problems = validateForm();
   if (problems.length) {
-    setStatus('Some fields need a correction before your plan can be saved.', 'error');
+    setStatus('Fix the highlighted fields, then save again.', 'error');
     focusProblem(problems[0]);
     return;
   }

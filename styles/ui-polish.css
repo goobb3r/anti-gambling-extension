@@ -28,6 +28,15 @@ button:has(> .ui-icon),
     min-width: 0;
 }
 
+.button.contact-button {
+    max-width: 100%;
+    white-space: normal;
+}
+
+.contact-button .button-label {
+    overflow-wrap: anywhere;
+}
+
 .resource-link:has(> .ui-icon) {
     display: flex;
     align-items: center;
@@ -62,7 +71,7 @@ button:disabled,
     display: block;
     width: 100%;
     margin: 0;
-    border: 1px solid #758571;
+    border: 1px solid #9aa8c4;
     border-radius: var(--radius-control);
     padding-block: 12px;
     padding-inline: 14px 44px;
@@ -105,13 +114,13 @@ button:disabled,
 
     button.secondary:not(:disabled):hover,
     .button.secondary:not(:disabled):not([aria-disabled="true"]):hover {
-        background-color: var(--soft, #f7f9f4);
+        background-color: var(--soft, #e4e9f6);
         box-shadow: var(--shadow-control-hover);
     }
 
     .select-field select:hover {
         border-color: var(--control-accent);
-        background-color: #f8faf6;
+        background-color: #f4f7fc;
     }
 }
 
@@ -126,6 +135,20 @@ button:disabled,
     .button:not(.static):not(:disabled):not([aria-disabled="true"]):active {
         scale: 0.96;
     }
+}
+
+a:not(.button):not(.nav-item):not(.logo):not(.brand) {
+    color: var(--link, #2c3a72);
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
 }
 
 [dir="rtl"] .icon-directional {

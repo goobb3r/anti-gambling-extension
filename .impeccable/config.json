@@ -6,5 +6,20 @@
       "maxFindings": 5,
       "maxChars": 8000
     }
+  },
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "pages/options.html"
+        ],
+        "createdAt": "2026-11-18T04:06:59.349Z",
+        "reason": "Agent inspected Option A desktop and mobile renders: only inner unframed protection/chart sections and borderless domain count are flagged from inherited rules. Actual rounded containers have 20-24px padding; no visible side boundary is flush against text."
+      }
+    ]
   }
 }
