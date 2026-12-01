@@ -119,178 +119,218 @@
 
 .completion-check {
     position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 16px;
-    width: 264px;
-    height: 264px;
-    padding: 24px;
+    display: grid;
+    place-items: center;
 }
 
 .completion-check::before {
     content: "";
     position: absolute;
-    inset: 9%;
+    /* Match the dial's outer edge: 97 units across its 112-unit SVG. */
+    inset: calc((112 - 97) / 224 * 100%);
     border: 1px solid var(--line);
     border-radius: 50%;
     background: color-mix(in srgb, var(--soft) 35%, transparent);
 }
 
-.completion-emblem {
+.completion-icon {
     position: relative;
-    display: grid;
-    place-items: center;
-    width: 72px;
-    height: 72px;
-    flex: 0 0 auto;
-    border: 1px solid transparent;
-    border-radius: 50%;
-    background: var(--white);
-    box-shadow: var(--shadow-surface);
-}
-
-.completion-emblem .completion-icon,
-.popup .completion-emblem .completion-icon {
     display: block;
-    width: 32px;
-    height: 32px;
-    margin: 0;
+    width: 64%;
+    height: auto;
+    color: var(--ink);
+    stroke-width: 1.875;
 }
 
-.completion-check span {
-    position: relative;
-    margin: 0;
-    max-width: 180px;
-    font-size: 0.9375rem;
-    font-weight: 600;
-    line-height: 1.4;
+.completion-check[data-tracing] .completion-icon path {
+    stroke-dasharray: 1.04 1.08;
+    stroke-dashoffset: 1.06;
 }
 
-.completion-check .completion-icon path {
-    stroke: currentColor;
-    stroke-width: 2.5;
-}
-
-.popup .completion-check {
-    width: 188px;
-    height: 188px;
-    gap: 12px;
-    padding: 20px;
-}
-
-.popup .completion-emblem {
-    width: 56px;
-    height: 56px;
-}
-
-.popup .completion-emblem .completion-icon {
-    width: 28px;
-    height: 28px;
-}
-
-.popup .completion-check span {
-    max-width: 140px;
-    font-size: 0.875rem;
+/* Toolbar popup. Size the root so Chrome opens the popup at its intended width. */
+.popup-document {
+    width: 384px;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
 }
 
 .popup {
-    overscroll-behavior-y: contain;
+    width: auto;
+    min-width: 0;
+    font-family: inherit;
+    overflow-wrap: anywhere;
 }
 
 .popup main {
-    padding: 20px 24px;
+    display: grid;
+    gap: 12px;
+    padding: 16px;
 }
 
 .popup header {
-    padding-bottom: 16px;
-    margin-bottom: 20px;
+    min-height: 34px;
+    margin: 0;
+    padding-block-end: 12px;
     border-bottom: 1px solid var(--line);
+}
+
+.popup .brand {
+    font-size: 1.25rem;
+    gap: 8px;
 }
 
 .popup .tag {
-    letter-spacing: 0.04em;
-    font-size: 0.75rem;
-    font-weight: 600;
-    line-height: 1.3;
-    text-transform: none;
-    background: var(--soft);
+    border: 1px solid transparent;
     border-radius: 999px;
-    padding: 6px 10px;
+    padding: 4px 8px;
+    background: var(--soft);
+    color: var(--ink);
+    font-size: 0.75rem;
+    letter-spacing: 0;
+}
+
+.popup .tag.off {
+    border-color: var(--line);
+    background: var(--white);
+    color: var(--muted);
 }
 
 .popup h1 {
-    margin-bottom: 16px;
+    font-family: inherit;
+    font-size: 1.375rem;
+    line-height: 1.2;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    margin: 0;
+}
+
+.popup h2 {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    font-weight: 650;
+    letter-spacing: 0;
+}
+
+.popup-cooling {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+}
+
+.popup-cooling p { margin: 0; }
+.popup #protection { font-size: 0.8125rem; }
+
+.popup .coping-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 4px 0 0;
+}
+
+.popup #popup-leave:has(+ [hidden]) { grid-column: 1 / -1; }
+
+.popup .button,
+.popup button {
+    min-height: 44px;
+    font-size: 0.875rem;
+    line-height: 1.35;
 }
 
 .popup .completion-stage {
-    margin-bottom: 12px;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 144px;
 }
 
-.popup .coping-actions {
-    gap: 12px;
-    margin-block: 12px 16px;
+.popup-cooling:not(.has-countdown) .completion-stage { display: none; }
+
+.popup .completion-stage.menu-ready {
+    min-height: 0;
+    padding: 0;
 }
 
-.popup .coping-actions button {
-    min-height: 44px;
+.popup .countdown-dial,
+.popup .completion-check {
+    width: 144px;
+    height: 144px;
+    margin: 0;
 }
 
-.popup .cooldown-copy {
-    margin: 0 0 12px;
-}
+.popup .dial-time { font-size: 1.875rem; }
+.popup .dial-label { margin-top: 3px; }
 
 .popup .access-menu {
-    padding: 20px;
+    max-width: 100%;
+    padding: 12px;
+    border-radius: calc(var(--radius-control) + 13px);
 }
 
-.popup .access-menu p {
-    line-height: 1.6;
-}
+.popup .access-menu .access-destination { margin-bottom: 12px; padding-bottom: 10px; }
+.popup .access-menu label { margin-bottom: 10px; }
+.popup .access-menu .confirm-access { margin-top: 12px; }
+.popup .urge-checkin h2 { font-size: 1rem; margin-bottom: 6px; }
+.popup .urge-checkin .actions { margin-block: 10px; }
 
-.popup .urge-checkin h2 {
-    font-size: 1.25rem;
-    margin-bottom: 12px;
-}
-
-.popup .urge-checkin .muted {
-    margin-bottom: 16px;
-}
-
+.popup #popup-activity,
 .popup .reminder-card {
-    padding: 24px;
-    margin-bottom: 20px;
+    margin: 0;
+    padding: 12px;
+}
+
+.popup #popup-activity h2,
+.popup .reminder-card h2 {
+    margin-bottom: 4px;
+    color: var(--muted);
+}
+
+.popup #popup-activity-text,
+.popup #reminder {
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    max-width: none;
+    margin: 0;
+    white-space: pre-line;
 }
 
 .popup .stats {
-    gap: 0;
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-    padding-block: 16px;
-    margin-block: 16px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 0;
+    margin: 0;
+    border-block: 1px solid var(--line);
+    padding-block: 10px;
 }
 
 .popup .stats-scope {
     grid-column: 1 / -1;
-    margin: 0 0 10px;
-    text-align: center;
-    font-size: 12px;
-    line-height: 1.4;
+    color: var(--muted);
 }
 
 .popup .stat {
-    justify-content: center;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
 }
 
 .popup .stat + .stat {
+    padding-inline-start: 12px;
     border-inline-start: 1px solid var(--line);
 }
 
-.popup footer {
-    text-align: center;
-    margin-top: 16px;
+.popup .stat strong { font-size: 1.25rem; }
+.popup .stat span { font-size: 0.75rem; }
+
+.popup-navigation {
+    display: grid;
+    gap: 6px;
 }
+
+.popup-navigation .button { width: 100%; }
+.popup .status { min-height: 0; margin: 0; }
+.popup :is(.status, #cooldown-message):empty { display: none; }
+
+/* The development toolbar floats over the bottom-right corner. */
+.popup:has(#steady-development-feedback) main { padding-block-end: 62px; }
 
 .leave-success {
     display: grid;
@@ -407,40 +447,6 @@
     height: auto;
     aspect-ratio: 1;
     margin: 0 auto;
-}
-
-.blocking-screen .completion-check {
-    gap: 10px;
-    padding: 12px;
-}
-
-.blocking-screen .completion-check::before {
-    /* Match the dial's outer edge: 97 units across its 112-unit SVG. */
-    inset: calc((112 - 97) / 224 * 100%);
-}
-
-.blocking-screen .completion-emblem {
-    width: auto;
-    height: auto;
-    border: 0;
-    background: transparent;
-    box-shadow: none;
-}
-
-.blocking-screen .completion-icon {
-    width: 128px;
-    height: 128px;
-}
-
-.blocking-screen .completion-icon path {
-    stroke: var(--ink);
-    stroke-width: 1.875;
-    vector-effect: none;
-}
-
-.blocking-screen .completion-check[data-tracing] .completion-icon path {
-    stroke-dasharray: 1.04 1.08;
-    stroke-dashoffset: 1.06;
 }
 
 .blocking-screen .dial-time {

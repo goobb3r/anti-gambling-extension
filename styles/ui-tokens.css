@@ -48,8 +48,6 @@
     --motion-duration-enter: 250ms;
     --motion-duration-exit: 150ms;
     --motion-duration-content: 200ms;
-    --motion-duration-success-icon: 300ms;
-    --ease-icon: cubic-bezier(0.2, 0, 0, 1);
     --shadow-surface:
         0 1px 2px rgb(26 31 51 / 0.05),
         0 16px 32px -22px rgb(26 31 51 / 0.28);

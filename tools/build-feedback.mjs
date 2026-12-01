@@ -28,7 +28,7 @@ for (const page of await readdir(path.join(output, 'pages'))) {
     if (!page.endsWith('.html')) continue;
     const file = path.join(output, 'pages', page);
     let html = await readFile(file, 'utf8');
-    if (page === 'pause.html') {
+    if (page === 'pause.html' || page === 'popup.html') {
         html = html.replace('<body ', '<body data-preview-completion-motion ');
     }
     await writeFile(file, html.replace('</body>', '    <script type="module" src="../scripts/feedback.js"></script>\n    </body>'));

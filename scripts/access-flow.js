@@ -1,13 +1,11 @@
 import {createCountdown} from './countdown.js';
 import {setButtonLabel} from './ui.js';
 
-export function createAccessFlow(container, timerElement, {getTarget, continueAccess, getMode = () => 'cooldown', onTick = () => {}, traceCompletion = false, previewCompletionMotion = false}) {
+export function createAccessFlow(container, timerElement, {getTarget, continueAccess, getMode = () => 'cooldown', onTick = () => {}, previewCompletionMotion = false}) {
   const stage = document.createElement('div'); stage.className = 'completion-stage'; stage.dataset.phase = 'timer';
   timerElement.before(stage); stage.append(timerElement);
   const check = document.createElement('div'); check.className = 'completion-check'; check.hidden = true;
-  check.innerHTML = '<div class="completion-emblem" aria-hidden="true"><svg class="completion-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" vector-effect="non-scaling-stroke" d="m4 10 4 4 8-8"/></svg></div><span class="completion-label">Your pause is complete.</span>';
-  const completionLabel = check.querySelector('.completion-label');
-  if (traceCompletion) completionLabel.remove();
+  check.innerHTML = '<svg class="completion-icon" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="m4 10 4 4 8-8"/></svg>';
   const menu = document.createElement('form'); menu.className = 'access-menu'; menu.hidden = true;
   menu.innerHTML = '<p class="access-destination"></p><label>How long would you like access?<span class="select-field"><select class="access-duration"><option value="5">5 minutes</option><option value="10" selected>10 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option></select><svg class="ui-icon select-chevron" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#chevron"></use></svg></span></label><p class="muted">The site will be blocked again when your time ends.</p><button class="confirm-access" type="submit" disabled><span class="button-label">Continue for 10 minutes</span><svg class="ui-icon icon-directional" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#arrow"></use></svg></button><p class="access-error" role="alert"></p>';
   const announcement = document.createElement('p'); announcement.className = 'sr-only'; announcement.setAttribute('role', 'status');
@@ -45,8 +43,6 @@ export function createAccessFlow(container, timerElement, {getTarget, continueAc
   const enterMs = parseFloat(tokens.getPropertyValue('--motion-duration-enter')) || 250;
   const exitMs = parseFloat(tokens.getPropertyValue('--motion-duration-exit')) || 150;
   const contentMs = parseFloat(tokens.getPropertyValue('--motion-duration-content')) || 200;
-  const iconMs = parseFloat(tokens.getPropertyValue('--motion-duration-success-icon')) || 300;
-  const iconEasing = tokens.getPropertyValue('--ease-icon').trim() || 'cubic-bezier(0.2, 0, 0, 1)';
   function animate(element, frames, duration, {curve = easing, onFinish} = {}) {
     return new Promise(resolve => {
       const animation = element.animate(frames, {duration, easing:curve, fill:'both'});
@@ -101,26 +97,14 @@ export function createAccessFlow(container, timerElement, {getTarget, continueAc
     const version = generation;
     dial.stop();
     stage.dataset.phase = 'transition';
-    check.toggleAttribute('data-tracing', traceCompletion && (previewCompletionMotion || !reduced()));
+    check.toggleAttribute('data-tracing', previewCompletionMotion || !reduced());
     check.hidden = false;
     const stop = getMode() === 'block';
-    if (!traceCompletion) completionLabel.textContent = stop ? 'You took a moment.' : 'Your pause is complete.';
     announcement.textContent = stop ? 'You took a moment. An optional check-in is available. This site stays blocked.' : 'Your pause is complete. Choose an access time or leave this site.';
-    const opacityOnly = traceCompletion || reduced();
-    const outFrames = opacityOnly ? [{opacity:1}, {opacity:0}]
-      : [{opacity:1, transform:'scale(1)'}, {opacity:0, transform:'scale(.95)'}];
-    const inFrames = opacityOnly ? [{opacity:0}, {opacity:1}]
-      : [{opacity:0, transform:'scale(.95)'}, {opacity:1, transform:'scale(1)'}];
-    const iconFrames = reduced() ? [{opacity:0}, {opacity:1}]
-      : [{opacity:0, transform:'scale(.25)', filter:'blur(4px)'}, {opacity:1, transform:'scale(1)', filter:'blur(0px)'}];
-    const entrance = [
-      animate(timerElement, outFrames, enterMs, {onFinish: () => { timerElement.hidden = true; }}),
-      animate(check, inFrames, enterMs)
-    ];
-    if (!traceCompletion) {
-      entrance.push(animate(check.querySelector('.completion-icon'), iconFrames, iconMs, {curve: iconEasing}));
-    }
-    await Promise.all(entrance);
+    await Promise.all([
+      animate(timerElement, [{opacity:1}, {opacity:0}], enterMs, {onFinish: () => { timerElement.hidden = true; }}),
+      animate(check, [{opacity:0}, {opacity:1}], enterMs)
+    ]);
     if (version !== generation) return;
     stage.dataset.phase = 'check';
     if (check.hasAttribute('data-tracing')) {

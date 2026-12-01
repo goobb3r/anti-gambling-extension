@@ -3,7 +3,6 @@ import {createAccessFlow} from './access-flow.js';
 const site = new URLSearchParams(location.search).get('site');
 let state;
 const dial = createAccessFlow($('#cooling'), $('#timer'), {
-  traceCompletion: true,
   previewCompletionMotion: document.body.hasAttribute('data-preview-completion-motion'),
   getMode: () => state?.settings.mode,
   getTarget: async () => ({site, episodeId: state.episodeId}),
