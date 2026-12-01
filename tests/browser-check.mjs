@@ -222,7 +222,7 @@ try {
   assert.equal(await evaluate(`document.querySelector('#stop-checkin').open`), false);
   assert.equal(await evaluate(`chrome.storage.local.get('cooldown').then(s=>s.cooldown)`), null);
   await evaluate(`document.querySelector('#stop-checkin summary').click(); document.querySelector('.urge-checkin button').click()`);
-  assert.equal(await evaluate(`document.querySelector('.urge-checkin button').getAttribute('aria-pressed')`), 'true');
+  await until(`document.querySelector('#checkin-completion')?.checkVisibility()`);
   await until(`chrome.storage.local.get('checkins').then(s=>s.checkins?.[0]?.rating === 'mild')`);
   assert.equal(await evaluate(`document.querySelector('form.access-menu').hidden`), true);
   await snapshot('checkin-preview');

@@ -43,7 +43,7 @@ The current MVP does not establish a unique market position. More gambling-speci
 - The full-page interruption and popup share a stored deadline. Reopening or refreshing does not restart an active pause. A 10-second prototype option exists for testing; it is not an evidence-based recommended delay.
 - Leaving and trying the user's coping action remain available during the interruption. The next-step card appears directly below its action buttons.
 - The optional support-person action opens an email draft for the user to review and send. External support resources are available by selected region. Steady never sends messages automatically.
-- Both modes offer an optional check-in when the interruption opens. Each submitted rating provides on-screen guidance and is recorded locally with its timestamp. Steady keeps up to 500 ratings, which are deleted when activity is cleared.
+- Both modes offer an optional check-in when the interruption opens. The pause page can show two additional skippable questions about confidence and motivation when enabled in Settings. The check-in shows one question at a time and gives guidance at completion. Steady keeps up to 500 timestamped answers in the browser, shows them in the dashboard’s Check-in history, and deletes them when activity is cleared.
 
 ### Privacy and measurement
 

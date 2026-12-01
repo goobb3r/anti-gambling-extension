@@ -1,4 +1,5 @@
 import {$, request, report, setContactButton, SUPPORT, setButtonLabel} from './ui.js';
+import {CHECKIN_QUESTIONS} from './checkin-questions.js';
 let state;
 const dateKey = date => `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
 function renderActivity() {
@@ -66,6 +67,40 @@ async function load() {
   const [label, url] = SUPPORT[settings.region]; setButtonLabel($('#support'), label); $('#support').href = url;
   renderActivity();
 }
+async function loadCheckins() {
+  const status = $('#checkin-history-status');
+  const list = $('#checkin-history-list');
+  try {
+    const checkins = await request('checkin-history');
+    const format = new Intl.DateTimeFormat(undefined, {dateStyle: 'medium', timeStyle: 'short'});
+    list.replaceChildren(...checkins.map(({question = 'urge', answer, rating, recordedAt}) => {
+      const definition = CHECKIN_QUESTIONS[question];
+      const row = document.createElement('li');
+      const entry = document.createElement('div');
+      const questionLabel = document.createElement('span');
+      questionLabel.className = 'checkin-history-question';
+      questionLabel.textContent = definition.label;
+      const label = document.createElement('strong');
+      label.textContent = definition.options[answer ?? rating];
+      entry.append(questionLabel, label);
+      const time = document.createElement('time');
+      time.dateTime = new Date(recordedAt).toISOString();
+      time.textContent = format.format(recordedAt);
+      row.append(entry, time);
+      return row;
+    }));
+    list.hidden = checkins.length === 0;
+    status.textContent = checkins.length ? 'Latest first. Answers are saved in this browser.' : 'No check-ins recorded yet.';
+  } catch {
+    list.hidden = true;
+    status.textContent = 'Check-in history couldn’t load. Refresh the page to try again.';
+  }
+}
 $('#period').addEventListener('change', () => {if(state) renderActivity();});
-chrome.storage.onChanged.addListener((changes, area) => {if(area === 'local' && (changes.settings || changes.events)) load().catch(report);});
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== 'local') return;
+  if (changes.settings || changes.events) load().catch(report);
+  if (changes.checkins) loadCheckins();
+});
 load().catch(report);
+loadCheckins();

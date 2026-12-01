@@ -9,9 +9,9 @@ const activityButton = $('#popup-activity-button');
 const activityPanel = $('#popup-activity');
 const activityText = $('#popup-activity-text');
 let activityTarget;
-const showCheckin = bindUrgeCheckin($('#stop-checkin'), async rating => {
+const showCheckin = bindUrgeCheckin($('#stop-checkin'), async (question, answer) => {
   const target = await currentTarget();
-  await request('checkin', {site: target?.site, rating});
+  await request('checkin', {site: target?.site, question, answer});
 });
 function setActivityExpanded(expanded) {
   activityButton.setAttribute('aria-expanded', String(expanded));

@@ -3,7 +3,8 @@ import {createAccessFlow} from './access-flow.js';
 import {bindUrgeCheckin} from './urge-checkin.js';
 const site = new URLSearchParams(location.search).get('site');
 let state;
-const showCheckin = bindUrgeCheckin($('#stop-checkin'), rating => request('checkin', {site, rating}));
+const showCheckin = bindUrgeCheckin($('#stop-checkin'), (question, answer) =>
+  request('checkin', {site, question, answer}), {allowExtra: true});
 const dial = createAccessFlow($('#timer'), {
   getMode: () => state?.settings.mode,
   getMaxAccessMinutes: () => state?.settings.maxAccessMinutes,
@@ -36,7 +37,7 @@ function tick() {
 async function load() {
   state = await request('visit', {site});
   const {settings} = state;
-  showCheckin(!state.inactive);
+  showCheckin(!state.inactive, settings.extendedCheckin);
   $('#site').textContent = site || '';
   $('#site').hidden = !site;
   $('#pause-heading').textContent = state.inactive ? 'Protection is off for this site' :

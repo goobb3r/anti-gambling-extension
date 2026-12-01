@@ -144,7 +144,7 @@ test('check-in submissions keep local timestamps and leave protection state inta
   assert.deepEqual(local.checkins.map(entry => entry.rating), ['strong', 'strong', 'mild']);
   assert.ok(local.checkins.every(({recordedAt}) => recordedAt >= started && recordedAt <= Date.now()));
   assert.deepEqual(local.cooldown, cooldown);
-  await assert.rejects(send('checkin', {site, rating: 'invalid'}), /Choose an urge rating/);
+  await assert.rejects(send('checkin', {site, rating: 'invalid'}), /Choose a valid check-in answer/);
   await assert.rejects(send('checkin', {site: 'unlisted.test', rating: 'mild'}), /no longer covered/);
   await send('clear');
   assert.deepEqual(local.checkins, []);
@@ -153,6 +153,17 @@ test('check-in submissions keep local timestamps and leave protection state inta
   await send('checkin', {site, rating: 'moderate'});
   assert.equal(local.checkins[0].rating, 'moderate');
   assert.equal(local.cooldown, null);
+  const extra = {site, question: 'confidence', answer: 'unsure'};
+  await assert.rejects(send('checkin', extra), /unavailable here/);
+  await send('save', {settings: {...DEFAULTS, customDomains: [site], extendedCheckin: true}});
+  const popup = {id: 'test', url: 'chrome-extension://test/pages/popup.html'};
+  await assert.rejects(send('checkin', extra, popup), /unavailable here/);
+  await send('checkin', extra);
+  await send('checkin', {site, question: 'motivation', answer: 'escape'});
+  const history = await send('checkin-history');
+  assert.deepEqual(history.map(({question, answer, rating}) => [question, answer ?? rating]), [
+    ['motivation', 'escape'], ['confidence', 'unsure'], [undefined, 'moderate']
+  ]);
   await send('reset');
   assert.equal(local.checkins, undefined);
 });

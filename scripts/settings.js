@@ -73,7 +73,7 @@ function setFieldError(id, message) {
   if (field && /^(INPUT|TEXTAREA|SELECT)$/.test(field.tagName)) field.setAttribute('aria-invalid', message ? 'true' : 'false');
 }
 function setFormEnabled(on) {
-  for (const id of ['enabled', 'mode', 'minutes', 'maxAccessMinutes', 'reason', 'activity', 'contact', 'region', 'custom', 'save', 'clear', 'reset']) {
+  for (const id of ['enabled', 'mode', 'minutes', 'maxAccessMinutes', 'reason', 'activity', 'extendedCheckin', 'contact', 'region', 'custom', 'save', 'clear', 'reset']) {
     document.getElementById(id).disabled = !on;
   }
   for (const button of document.querySelectorAll('.site-list button')) button.disabled = !on;
@@ -135,6 +135,7 @@ function fillSelect(id, value, allowed, message) {
 }
 function fillForm(stored) {
   $('#enabled').checked = Boolean(stored.enabled);
+  $('#extendedCheckin').checked = stored.extendedCheckin === true;
   const savedDelay = minutesValue(stored.minutes);
   const delay = stored.mode === 'block' && !MINUTE_OPTIONS.includes(savedDelay) ? String(DEFAULTS.minutes) : savedDelay;
   const unrecognized = [
@@ -433,6 +434,7 @@ accessLimit.addEventListener('input', () => {
 });
 $('#region').addEventListener('change', () => { dirty = true; if ($('#region').getAttribute('aria-invalid') === 'true') validateForm(); });
 $('#enabled').addEventListener('change', () => { dirty = true; });
+$('#extendedCheckin').addEventListener('change', () => { dirty = true; });
 for (const id of ['reason', 'activity']) {
   document.getElementById(id).addEventListener('input', () => {
     dirty = true;
@@ -481,6 +483,7 @@ $('#settings').addEventListener('submit', async event => {
   const button = $('#save');
   await runAction(button, 'Saving…', async () => {
     const next = {...settings, enabled: $('#enabled').checked, customDomains: $('#custom').value.split('\n').map(line => line.trim()).filter(Boolean)};
+    next.extendedCheckin = $('#extendedCheckin').checked;
     next.maxAccessMinutes = isAccessDuration(accessLimit.valueAsNumber) ? accessLimit.valueAsNumber : null;
     for (const key of ['mode', 'minutes', 'reason', 'activity', 'contact', 'region']) next[key] = document.getElementById(key).value;
     let saved = false;

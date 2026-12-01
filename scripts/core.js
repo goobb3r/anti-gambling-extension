@@ -8,7 +8,7 @@ export const STARTER_DOMAINS = [
 export const DEFAULTS = {
   configured: false, enabled: true, mode: 'block', minutes: 10, maxAccessMinutes: null,
   reason: '', activity: 'Step away from the screen and take a short walk.',
-  contact: '', region: 'us', customDomains: [], excludedDomains: []
+  contact: '', region: 'us', extendedCheckin: false, customDomains: [], excludedDomains: []
 };
 export const EPISODE_MS = 30 * 60 * 1000;
 export const ACCESS_MS = 10 * 60 * 1000;
@@ -63,7 +63,7 @@ export function validateSettings(input) {
     ...DEFAULTS, configured: true, enabled: Boolean(input.enabled), mode: input.mode,
     minutes, maxAccessMinutes, reason: String(input.reason || '').trim().slice(0, 240),
     activity: String(input.activity || DEFAULTS.activity).trim().slice(0, 240) || DEFAULTS.activity,
-    contact: contact.slice(0, 254), region: input.region,
+    contact: contact.slice(0, 254), region: input.region, extendedCheckin: input.extendedCheckin === true,
     customDomains: [...new Set(input.customDomains.map(normalizeDomain))].slice(0, MAX_DOMAINS),
     excludedDomains: [...new Set(input.excludedDomains.map(normalizeDomain))].slice(0, MAX_DOMAINS)
   };

@@ -1,4 +1,5 @@
 import {DEFAULTS, MAX_ACCESS_MINUTES, domainsFor, blockRules, matchingDomain, validateSettings, beginEpisode, isAccessDuration} from './core.js';
+import {CHECKIN_QUESTIONS} from './checkin-questions.js';
 
 // Serialize all mutations: simultaneous tabs must share one deadline and episode.
 let queue = Promise.resolve();
@@ -56,14 +57,25 @@ async function handle(message, sender) {
   const {settings} = state;
   switch (message.type) {
     case 'state': return {...state, domains: domainsFor(settings), grants: await grants()};
+    case 'checkin-history': {
+      const {checkins = []} = await chrome.storage.local.get('checkins');
+      return checkins;
+    }
     case 'checkin': {
-      const {rating, site} = message;
-      if (!['mild', 'moderate', 'strong'].includes(rating)) throw new Error('Choose an urge rating.');
+      const {site, question = 'urge', answer = message.rating} = message;
+      if (typeof question !== 'string' || typeof answer !== 'string' ||
+          !Object.hasOwn(CHECKIN_QUESTIONS, question) || !Object.hasOwn(CHECKIN_QUESTIONS[question].options, answer)) {
+        throw new Error('Choose a valid check-in answer.');
+      }
       if (!settings.enabled || !domainsFor(settings).includes(site)) {
         throw new Error('This site is no longer covered by your plan.');
       }
+      if (question !== 'urge' && (!settings.extendedCheckin || new URL(sender.url).pathname !== '/pages/pause.html')) {
+        throw new Error('Extra check-in questions are unavailable here.');
+      }
       const {checkins = []} = await chrome.storage.local.get('checkins');
-      checkins.unshift({rating, recordedAt: Date.now()});
+      const recordedAt = Date.now();
+      checkins.unshift(question === 'urge' ? {rating: answer, recordedAt} : {question, answer, recordedAt});
       await chrome.storage.local.set({checkins: checkins.slice(0, 500)});
       return {ok: true};
     }
