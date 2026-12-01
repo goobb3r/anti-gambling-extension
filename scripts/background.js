@@ -56,6 +56,17 @@ async function handle(message, sender) {
   const {settings} = state;
   switch (message.type) {
     case 'state': return {...state, domains: domainsFor(settings), grants: await grants()};
+    case 'checkin': {
+      const {rating, site} = message;
+      if (!['mild', 'moderate', 'strong'].includes(rating)) throw new Error('Choose an urge rating.');
+      if (!settings.enabled || !domainsFor(settings).includes(site)) {
+        throw new Error('This site is no longer covered by your plan.');
+      }
+      const {checkins = []} = await chrome.storage.local.get('checkins');
+      checkins.unshift({rating, recordedAt: Date.now()});
+      await chrome.storage.local.set({checkins: checkins.slice(0, 500)});
+      return {ok: true};
+    }
     case 'save': {
       const next = validateSettings(message.settings);
       await chrome.storage.session.set({grants: {}});
@@ -115,7 +126,7 @@ async function handle(message, sender) {
       return {ok: true};
     }
     case 'clear':
-      await chrome.storage.local.set({events: []});
+      await chrome.storage.local.set({events: [], checkins: []});
       return {ok: true};
     case 'reset':
       await chrome.storage.session.clear();

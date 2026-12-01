@@ -59,7 +59,7 @@ try {
   async function snapshot(name) {
     console.log('Capturing '+name);
     await cdp('Page.bringToFront');
-    await evaluate(`document.getAnimations().filter(a => !a.effect?.target?.classList?.contains('dial-progress')).forEach(a => a.finish())`);
+    await evaluate(`document.getAnimations().filter(a => !a.effect?.target?.classList?.contains('countdown-fill')).forEach(a => a.finish())`);
     const shot = await cdp('Page.captureScreenshot', {format:'png', captureBeyondViewport:false});
     await writeFile(path.join(profile, name+'.png'), Buffer.from(shot.data,'base64'));
   }
@@ -80,7 +80,6 @@ try {
   await cdp('Page.navigate', {url:'https://example.com/'});
   await until(`location.href.includes('/pause.html?site=example.com') && document.querySelector('#explanation')?.textContent.includes('block')`);
   assert.equal(await evaluate(`document.querySelector('#cooling').hidden`), true);
-  await evaluate(`document.querySelector('#activity-button').click()`);
   assert.equal(await evaluate(`document.querySelector('#activity').hidden`), false);
   await cdp('Emulation.setDeviceMetricsOverride', {width:1280,height:1000,deviceScaleFactor:1,mobile:false});
   const screenshot = await cdp('Page.captureScreenshot', {format:'png',captureBeyondViewport:true});
@@ -121,12 +120,10 @@ try {
   await until(`document.querySelector('#cooling')?.hidden === false`);
   const savedDelay = await evaluate(`chrome.storage.local.get('settings').then(s=>s.settings.minutes*60000)`);
   assert.equal(savedDelay, 10000);
-  await until(`document.querySelector('#timer .dial-time')?.textContent === '00:10' || document.querySelector('#timer .dial-time')?.textContent === '00:09'`);
-  assert.equal(await evaluate(`document.querySelector('#timer').getBoundingClientRect().width`), 112);
-  assert.ok(await evaluate(`['#leave', '#activity-button'].every(selector => {
-    const button = document.querySelector(selector);
-    return button.checkVisibility() && button.getBoundingClientRect().height >= 48;
-  })`));
+  await until(`['00:10', '00:09'].includes(document.querySelector('#timer .countdown-time')?.textContent)`);
+  assert.equal(await evaluate(`document.querySelector('#timer .countdown-track').getBoundingClientRect().height`), 8);
+  assert.equal(await evaluate(`document.querySelector('.coping-actions').nextElementSibling.id`), 'activity');
+  assert.ok(await evaluate(`document.querySelector('#stop-checkin').checkVisibility() && !document.querySelector('#stop-checkin').open`));
   await evaluate(`chrome.storage.local.set({cooldown:{until:Date.now()+4000}})`);
   await evaluate(`document.querySelector('#leave').click()`);
   await until(`location.pathname.endsWith('/left.html')`);
@@ -136,22 +133,22 @@ try {
   assert.ok(await evaluate(`chrome.storage.local.get('cooldown').then(s=>s.cooldown.until-Date.now() > 8000)`));
   await wait(10500);
   await until(`document.querySelector('form.access-menu')?.checkVisibility() === true`);
-  // Render a half-finished clock in both surfaces from one authoritative deadline.
+  // Render the bar in both surfaces from one authoritative deadline.
   await cdp('Emulation.setEmulatedMedia', {features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
-  await evaluate(`chrome.storage.local.set({cooldown:{until:Date.now()+30000}})`);
-  await until(`document.querySelector('#timer .dial-progress')?.getAnimations().length === 1`);
+  await evaluate(`chrome.storage.local.set({cooldown:{until:Date.now()+8000}})`);
+  await until(`document.querySelector('#timer .countdown-fill')?.getAnimations().length === 1`);
   const deadline = await evaluate(`chrome.storage.local.get('cooldown').then(s=>s.cooldown.until)`);
-  const dialShot = await cdp('Page.captureScreenshot', {format:'png',captureBeyondViewport:true});
-  await writeFile(path.join(profile, 'dial-preview.png'), Buffer.from(dialShot.data, 'base64'));
+  const barShot = await cdp('Page.captureScreenshot', {format:'png',captureBeyondViewport:true});
+  await writeFile(path.join(profile, 'countdown-preview.png'), Buffer.from(barShot.data, 'base64'));
   await cdp('Page.navigate', {url: `${extensionRoot}pages/popup.html`});
   // Start narrow to catch the toolbar's intrinsic-size regression, then emulate its expanded viewport.
   await cdp('Emulation.setDeviceMetricsOverride', {width:240,height:600,deviceScaleFactor:1,mobile:false});
   await until(`document.querySelector('#popup-timer')?.hidden === false`);
   assert.equal(await evaluate(`document.documentElement.getBoundingClientRect().width`), 384);
   await cdp('Emulation.setDeviceMetricsOverride', {width:384,height:600,deviceScaleFactor:1,mobile:false});
-  assert.equal(await evaluate(`document.querySelector('#popup-timer').getBoundingClientRect().width`), 96);
+  assert.equal(await evaluate(`document.querySelector('#popup-timer .countdown-track').getBoundingClientRect().height`), 8);
   assert.equal(await evaluate(`chrome.storage.local.get('cooldown').then(s=>s.cooldown.until)`), deadline);
-  assert.equal(await evaluate(`document.querySelector('#popup-timer .dial-progress').getAnimations().length`), 1);
+  assert.equal(await evaluate(`document.querySelector('#popup-timer .countdown-fill').getAnimations().length`), 1);
   assert.equal(await evaluate(`document.documentElement.scrollWidth <= innerWidth`), true);
   const popupShot = await cdp('Page.captureScreenshot', {format:'png',captureBeyondViewport:true});
   await writeFile(path.join(profile, 'popup-timer-preview.png'), Buffer.from(popupShot.data, 'base64'));
@@ -161,7 +158,7 @@ try {
   await cdp('Emulation.setEmulatedMedia', {features:[{name:'prefers-reduced-motion',value:'reduce'}]});
   await cdp('Page.reload');
   await until(`document.querySelector('#popup-timer')?.hidden === false`);
-  await until(`document.querySelector('#popup-timer .dial-progress')?.getAnimations().length === 0`);
+  await until(`document.querySelector('#popup-timer .countdown-fill')?.getAnimations().length === 0`);
   await evaluate(`chrome.storage.local.set({cooldown:{until:Date.now()-1000}})`);
   await until(`document.querySelector('.completion-message')?.textContent === 'Cooling-off period complete'`);
   assert.equal(await evaluate(`document.querySelector('#popup-timer').hidden`), true);
@@ -196,11 +193,18 @@ try {
   await until(`document.querySelector('#options')?.textContent === 'Open my plan & activity'`);
   const pausedTabId = await evaluate(`chrome.tabs.create({url:chrome.runtime.getURL('pages/pause.html?site=example.com'),active:true}).then(t=>t.id)`);
   await until(`chrome.storage.local.get('cooldown').then(s=>!!s.cooldown)`);
+  await until(`document.querySelector('#stop-checkin')?.checkVisibility() && document.querySelector('#popup-activity')?.checkVisibility()`);
+  const beforeRating = await evaluate(`chrome.storage.local.get('cooldown').then(s=>s.cooldown.until)`);
+  await evaluate(`document.querySelector('#stop-checkin summary').click(); document.querySelector('[data-rating="strong"]').click()`);
+  await until(`chrome.storage.local.get('checkins').then(s=>s.checkins?.[0]?.rating === 'strong')`);
+  assert.equal(await evaluate(`chrome.storage.local.get('cooldown').then(s=>s.cooldown.until)`), beforeRating);
   await evaluate(`chrome.storage.local.set({cooldown:{until:Date.now()-1000}})`);
   await until(`document.querySelector('.access-duration')?.disabled === false && !document.querySelector('form.access-menu').hidden`);
-  await evaluate(`window.close=()=>{};document.querySelector('#popup-leave').click()`);
+  await evaluate(`document.querySelector('#popup-leave').click()`);
   await until(`chrome.tabs.query({}).then(tabs=>tabs.some(t=>t.id===${pausedTabId} && t.url.endsWith('/left.html')))`);
   assert.equal(await evaluate(`chrome.storage.local.get('cooldown').then(s=>s.cooldown)`), null);
+  await until(`document.querySelector('#cooldown-heading')?.textContent === 'No active cooling-off period'`);
+  assert.ok(await evaluate(`document.querySelector('#stop-checkin').hidden`));
   await evaluate(`chrome.tabs.update(${pausedTabId},{url:chrome.runtime.getURL('pages/pause.html?site=example.com')})`);
   await until(`chrome.storage.local.get('cooldown').then(s=>s.cooldown?.until>Date.now())`);
   await evaluate(`chrome.storage.local.set({cooldown:{until:Date.now()-1000}})`);
@@ -219,6 +223,7 @@ try {
   assert.equal(await evaluate(`chrome.storage.local.get('cooldown').then(s=>s.cooldown)`), null);
   await evaluate(`document.querySelector('#stop-checkin summary').click(); document.querySelector('.urge-checkin button').click()`);
   assert.equal(await evaluate(`document.querySelector('.urge-checkin button').getAttribute('aria-pressed')`), 'true');
+  await until(`chrome.storage.local.get('checkins').then(s=>s.checkins?.[0]?.rating === 'mild')`);
   assert.equal(await evaluate(`document.querySelector('form.access-menu').hidden`), true);
   await snapshot('checkin-preview');
   await cdp('Page.navigate', {url: extensionRoot+'pages/popup.html'});
@@ -235,7 +240,7 @@ try {
   assert.deepEqual(errors, []);
   console.log('PASS: dashboard navigation, empty state, saved reminder, live data, 7/30-day filters, mobile overflow, redirect, block mode, coping action, leave tracking, cooldown gate, and temporary access.');
   console.log(`Dashboard screenshot: ${path.join(profile, 'dashboard-preview.png')}`);
-  console.log(`Dial and popup checks passed. Popup screenshot: ${path.join(profile, 'popup-timer-preview.png')}`);
+  console.log(`Countdown and popup checks passed. Popup screenshot: ${path.join(profile, 'popup-timer-preview.png')}`);
   console.log(`Screenshot: ${screenshotPath}`);
   console.log(`Temporary browser profile: ${profile}`);
 } finally {

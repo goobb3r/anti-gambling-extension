@@ -4,11 +4,25 @@ import {bindUrgeCheckin} from './urge-checkin.js';
 let configured = true;
 let latestState;
 let loadVersion = 0;
-const showCheckin = bindUrgeCheckin($('#stop-checkin'));
+const INLINE_STEP_MAX_LENGTH = 100;
+const activityButton = $('#popup-activity-button');
+const activityPanel = $('#popup-activity');
+const activityText = $('#popup-activity-text');
+let activityTarget;
+const showCheckin = bindUrgeCheckin($('#stop-checkin'), async rating => {
+  const target = await currentTarget();
+  await request('checkin', {site: target?.site, rating});
+});
+function setActivityExpanded(expanded) {
+  activityButton.setAttribute('aria-expanded', String(expanded));
+  activityButton.textContent = expanded ? 'Hide my next step' : 'Try my next step';
+}
+
 async function currentTarget() {
   const [tab] = await chrome.tabs.query({active:true, currentWindow:true});
-  if (!tab?.url?.startsWith(chrome.runtime.getURL('pages/pause.html?'))) return null;
-  return {site:new URL(tab.url).searchParams.get('site'), targetTabId:tab.id};
+  const url = tab?.pendingUrl || tab?.url;
+  if (!url?.startsWith(chrome.runtime.getURL('pages/pause.html?'))) return null;
+  return {site:new URL(url).searchParams.get('site'), targetTabId:tab.id};
 }
 const dial = createAccessFlow($('#popup-timer'), {
   getMode: () => latestState?.settings.mode,
@@ -28,17 +42,22 @@ async function load() {
   if (version !== loadVersion) return;
   latestState = state;
   const {settings, events, domains, cooldown} = state;
-  const blocked = settings.enabled && settings.mode === 'block' && domains.includes(target?.site);
-  showCheckin(blocked);
+  const interrupted = settings.enabled && domains.includes(target?.site);
+  const blocked = interrupted && settings.mode === 'block';
+  showCheckin(interrupted);
 
   $('#popup-actions').hidden = !target;
-  $('#popup-activity-text').textContent = settings.activity;
-  const activityButton = $('#popup-activity-button');
-  activityButton.hidden = !settings.activity;
-  if (!target || !settings.activity) {
-    $('#popup-activity').hidden = true;
-    activityButton.setAttribute('aria-expanded', 'false');
+  const nextStep = settings.activity?.trim() || '';
+  const targetKey = target ? `${target.targetTabId}:${target.site}` : null;
+  const hasStep = Boolean(target && nextStep);
+  const needsExpansion = hasStep && nextStep.length > INLINE_STEP_MAX_LENGTH;
+  if (targetKey !== activityTarget || activityText.textContent !== nextStep || !needsExpansion) {
+    setActivityExpanded(false);
   }
+  activityTarget = targetKey;
+  activityText.textContent = nextStep;
+  activityButton.hidden = !needsExpansion;
+  activityPanel.hidden = !hasStep || (needsExpansion && activityButton.getAttribute('aria-expanded') === 'false');
 
   setContactButton($('#popup-contact'), settings.contact);
   const [supportLabel, supportURL] = SUPPORT[settings.region];
@@ -78,6 +97,9 @@ async function load() {
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'local' && (changes.cooldown || changes.settings || changes.events)) load().catch(report);
 });
+chrome.tabs.onUpdated.addListener((_tabId, change, tab) => {
+  if (tab.active && change.url) load().catch(report);
+});
 load().catch(report);
 async function recordAction(action, target) {
   const episode = latestState?.events.find(e => e.site === target?.site);
@@ -86,17 +108,25 @@ async function recordAction(action, target) {
   }
 }
 $('#popup-leave').addEventListener('click', async () => {
+  const button = $('#popup-leave');
+  button.disabled = true;
   try {
     const target = await currentTarget();
     if (!target) return;
     await recordAction('left', target);
     await chrome.tabs.update(target.targetTabId, {url:chrome.runtime.getURL('pages/left.html')});
-    window.close();
-  } catch (error) {report(error);}
+    await load();
+  } catch (error) {
+    report(error);
+  } finally {
+    button.disabled = false;
+  }
 });
-$('#popup-activity-button').addEventListener('click', async () => {
-  $('#popup-activity').hidden = false;
-  $('#popup-activity-button').setAttribute('aria-expanded', 'true');
-  $('#popup-activity').focus();
-  try {await recordAction('activity', await currentTarget());} catch(error) {report(error);}
+activityButton.addEventListener('click', async () => {
+  const expanded = activityPanel.hidden;
+  activityPanel.hidden = !expanded;
+  setActivityExpanded(expanded);
+  if (expanded) {
+    try {await recordAction('activity', await currentTarget());} catch(error) {report(error);}
+  }
 });

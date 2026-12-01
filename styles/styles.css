@@ -3,19 +3,7 @@
 
 .steady-logo{display:block;flex-shrink:0}.steady-emblem{display:block;margin-bottom:28px;border-radius:18px}
 
-/* Shared clock: the arc drains from the stored deadline, not from popup lifetime. */
-.countdown-dial{position:relative;width:204px;height:204px;flex-shrink:0;margin:16px 0 22px}
-.countdown-dial svg{display:block;width:100%;height:100%;overflow:visible}
-.dial-track,.dial-progress{fill:none;stroke-width:5}
-.dial-track{stroke:#d5deee}.dial-progress{stroke:var(--green);stroke-linecap:round}
-.dial-center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column}
-.dial-time{font-size:2.25rem;font-weight:600;letter-spacing:-0.02em;line-height:1.1;font-variant-numeric:tabular-nums}
-.dial-label{font-size:0.75rem;letter-spacing:0.02em;line-height:1.3;color:var(--muted);margin-top:7px}
-.countdown-dial.complete .dial-track{stroke:#c5d0e6}
-@media(prefers-reduced-motion:reduce){.dial-progress{transition:none;animation:none}}
-
 .centered-pause{text-align:center}.centered-pause h1{font-size:clamp(2rem,4.2vw,2.75rem);line-height:1.18;letter-spacing:-0.03em}.centered-pause .intro{margin:20px auto}.centered-pause .actions{justify-content:center}.centered-pause #personal{background:var(--soft);border-radius:16px;padding:22px;margin:24px auto}.centered-pause .quote{margin-block:0;margin-inline:auto}.centered-pause #activity-text{margin-inline:auto}
-.centered-pause .countdown-dial{width:264px;height:264px;margin:0 auto}.centered-pause .dial-time{font-size:clamp(2rem,6vw,2.875rem)}
 
 .choose-access{font-size:1rem;line-height:1.3;padding:17px 28px;min-width:240px}.access-menu{text-align:left;padding:22px;background:var(--soft);border:1px solid var(--line);border-radius:16px;max-width:440px;margin:0 auto 22px}.access-menu .actions{justify-content:center}.access-menu select{margin-bottom:14px}.access-menu .muted{margin:0 0 16px}.access-error{color:#84421e;font-size:0.875rem;line-height:1.45;margin:12px 0 0}.access-error:empty{display:none}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 .completion-stage .access-menu{width:100%;margin:0}.access-destination{font-size:0.875rem;line-height:1.45;color:var(--muted);overflow-wrap:anywhere}.coping-actions{justify-content:center;margin:16px 0}

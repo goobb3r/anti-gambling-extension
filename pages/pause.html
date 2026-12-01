@@ -20,20 +20,19 @@
                     <div class="pause-message">
                         <p class="pause-site" id="site" hidden></p>
                         <h1 id="pause-heading">Checking your plan…</h1>
-                        <p class="intro pause-explanation" id="explanation"><span></span></p>
+                        <p class="intro" id="explanation"></p>
                         <div class="actions coping-actions">
                             <button id="leave" type="button"><span class="button-label">Leave this site</span></button>
-                            <button id="activity-button" type="button" class="secondary" aria-controls="activity" aria-expanded="false" hidden><span class="button-label">Try my next step</span></button>
                         </div>
+                        <section id="activity" class="plan" hidden aria-labelledby="activity-heading">
+                            <h2 id="activity-heading">Your next step</h2>
+                            <p id="activity-text"></p>
+                        </section>
                         <p id="status" role="status" class="status"></p>
                     </div>
                     <div id="cooling" hidden>
                         <div id="timer" role="timer" aria-label="Time remaining"></div>
                     </div>
-                </div>
-                <div id="activity" class="plan" hidden tabindex="-1" aria-labelledby="activity-heading">
-                    <h2 id="activity-heading">Your next step</h2>
-                    <p id="activity-text"></p>
                 </div>
                 <section id="personal" class="pause-reminder" hidden aria-labelledby="reason-heading">
                     <h2 id="reason-heading">Why you made this plan</h2>
@@ -47,7 +46,7 @@
                     </div>
                 </section>
                 <details id="stop-checkin" class="stop-checkin" hidden>
-                    <summary>Check in with yourself</summary>
+                    <summary>Check in with yourself <span class="checkin-optional">Optional</span></summary>
                 </details>
             </section>
             <footer>Steady supports your plan. For urgent help, contact your local emergency service.</footer>

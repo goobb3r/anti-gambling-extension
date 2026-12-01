@@ -72,10 +72,6 @@
     min-height: 44px;
 }
 
-.blocking-screen .stop-checkin {
-    margin-top: 16px;
-}
-
 .stop-checkin .urge-checkin h2 {
     margin-bottom: 12px;
 }
@@ -115,15 +111,49 @@
     justify-items: center;
 }
 
-.completion-stage .countdown-dial {
-    width: min(100%, 7rem);
-    height: auto;
-    aspect-ratio: 1;
-    margin: 0;
+.countdown-bar { width: min(100%, 16rem); }
+
+.countdown-caption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 12px;
+    margin-bottom: 8px;
+    color: var(--muted);
+    font-size: 0.875rem;
+    line-height: 1.4;
 }
 
-.completion-stage .dial-time { font-size: 1.5rem; }
-.completion-stage .dial-label { margin-top: 3px; }
+.countdown-time {
+    color: var(--ink);
+    font-size: 1.0625rem;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+}
+
+.countdown-track {
+    height: 8px;
+    overflow: hidden;
+    border-radius: 4px;
+    background: var(--line);
+}
+
+.countdown-fill {
+    height: 100%;
+    background: var(--ink);
+    transform-origin: left center;
+}
+
+@media (forced-colors: active) {
+    .countdown-track {
+        border: 1px solid CanvasText;
+        background: Canvas;
+        forced-color-adjust: none;
+    }
+    .countdown-fill { background: CanvasText; }
+}
+
 .completion-stage .completion-message {
     justify-self: start;
     margin: 0;
@@ -225,7 +255,7 @@
 
 .popup-cooling:not(.has-countdown) .completion-stage { display: none; }
 
-.popup .completion-stage .countdown-dial { width: min(100%, 6rem); }
+.popup .countdown-bar { width: 100%; }
 
 .popup .access-menu {
     max-width: 100%;
@@ -384,16 +414,6 @@
     line-height: 1.55;
 }
 
-.pause-explanation { display: grid; }
-.pause-explanation > span,
-.pause-explanation::after { grid-area: 1 / 1; }
-
-/* Reserve the explanation's space so the actions stay put when the copy changes. */
-.pause-explanation::after {
-    content: attr(data-waiting-copy);
-    visibility: hidden;
-}
-
 .blocking-screen .coping-actions { justify-content: flex-start; margin: 0; }
 :is(.blocking-screen, .leave-screen) :is(button, .button) {
     min-height: 44px;
@@ -414,13 +434,28 @@
     box-shadow: none;
 }
 
-.blocking-screen .access-menu { max-width: 100%; padding: 16px; }
+.blocking-screen .access-menu {
+    --access-panel-inset: 16px;
+    max-width: 100%;
+    padding: var(--access-panel-inset);
+    border-radius: calc(var(--radius-control) + var(--access-panel-inset) + 1px);
+}
 
-.blocking-screen :is(.plan, .pause-reminder) {
-    margin: 24px 0 0;
+.blocking-screen .access-destination { padding-bottom: 12px; margin-bottom: 16px; }
+.blocking-screen .access-menu .muted { margin-bottom: 0; }
+.blocking-screen .access-menu .confirm-access { margin-top: 16px; }
+
+.blocking-screen :is(.pause-reminder, #activity) {
     padding: 16px;
     border-radius: var(--radius-surface);
     background: var(--soft);
+}
+
+.blocking-screen .pause-reminder { margin: var(--space-panel) 0 0; }
+
+.pause-message #activity {
+    margin: 16px 0 0;
+    transition: none;
 }
 
 .blocking-screen h2 {
@@ -443,20 +478,48 @@
 }
 
 .pause-support {
-    margin-top: 24px;
-    padding-top: 20px;
+    margin-top: var(--space-panel);
+    padding-top: 16px;
     border-top: 1px solid var(--line);
 }
 
 .pause-support:has(#support[hidden]) { display: none; }
+
+.pause-support .actions { gap: 8px; }
+.pause-support .button:has(.ui-icon) { padding-inline: 14px 16px; }
+
+.blocking-screen .stop-checkin { margin-top: var(--space-panel); }
+
+.blocking-screen .stop-checkin summary {
+    padding: 12px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    line-height: 1.4;
+}
+
+.blocking-screen .stop-checkin[open] summary { background: var(--soft); }
+.blocking-screen .stop-checkin .urge-checkin { margin: 8px 0 0; }
+
+.checkin-optional {
+    display: inline-block;
+    margin-inline-start: 6px;
+    color: var(--muted);
+    font-size: 0.875rem;
+    font-weight: 400;
+}
 
 @media (min-width: 750px) {
     .pause-overview:has(#cooling:not([hidden])) {
         grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
         gap: clamp(24px, 4vw, 48px);
     }
+
+    .pause-overview:has(#activity:not([hidden])):has(#cooling .access-menu:not([hidden])) {
+        align-items: end;
+    }
 }
 
 @media (max-width: 400px) {
-    .blocking-screen .coping-actions > button { flex: 1 1 100%; }
+    .blocking-screen .coping-actions > button,
+    .pause-support .actions > .button { flex: 1 1 100%; }
 }

@@ -130,3 +130,29 @@ test('worker enforces protection across concurrent tabs, expiry, settings and re
 test('messages from ordinary webpages are rejected', () => {
   assert.equal(listeners.message({type: 'reset'}, {id: 'test', url: 'https://example.com/'}, () => assert.fail('must not respond')), false);
 });
+
+test('check-in submissions keep local timestamps and leave protection state intact', async () => {
+  const site = 'example.com';
+  await send('save', {settings: {...DEFAULTS, mode: 'cooldown', minutes: 1, maxAccessMinutes: 10, customDomains: [site]}});
+  const {cooldown} = await send('visit', {site});
+  const started = Date.now();
+  await Promise.all([
+    send('checkin', {site, rating: 'mild'}),
+    send('checkin', {site, rating: 'strong'}),
+    send('checkin', {site, rating: 'strong'})
+  ]);
+  assert.deepEqual(local.checkins.map(entry => entry.rating), ['strong', 'strong', 'mild']);
+  assert.ok(local.checkins.every(({recordedAt}) => recordedAt >= started && recordedAt <= Date.now()));
+  assert.deepEqual(local.cooldown, cooldown);
+  await assert.rejects(send('checkin', {site, rating: 'invalid'}), /Choose an urge rating/);
+  await assert.rejects(send('checkin', {site: 'unlisted.test', rating: 'mild'}), /no longer covered/);
+  await send('clear');
+  assert.deepEqual(local.checkins, []);
+  assert.deepEqual(local.cooldown, cooldown);
+  await send('save', {settings: {...DEFAULTS, customDomains: [site]}});
+  await send('checkin', {site, rating: 'moderate'});
+  assert.equal(local.checkins[0].rating, 'moderate');
+  assert.equal(local.cooldown, null);
+  await send('reset');
+  assert.equal(local.checkins, undefined);
+});

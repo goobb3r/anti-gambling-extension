@@ -3,7 +3,7 @@ import {createAccessFlow} from './access-flow.js';
 import {bindUrgeCheckin} from './urge-checkin.js';
 const site = new URLSearchParams(location.search).get('site');
 let state;
-const showCheckin = bindUrgeCheckin($('#stop-checkin'));
+const showCheckin = bindUrgeCheckin($('#stop-checkin'), rating => request('checkin', {site, rating}));
 const dial = createAccessFlow($('#timer'), {
   getMode: () => state?.settings.mode,
   getMaxAccessMinutes: () => state?.settings.maxAccessMinutes,
@@ -21,9 +21,7 @@ function updateExplanation() {
   const waiting = cooldown && cooldown.until > Date.now();
   const blocking = settings.mode === 'block';
   const waitingCopy = 'When the timer ends, you can choose how long to access the site. You can leave anytime.';
-  const explanation = $('#explanation');
-  explanation.dataset.waitingCopy = inactive || blocking ? '' : waitingCopy;
-  explanation.querySelector('span').textContent = inactive ? 'Review your plan to see which sites it covers.' :
+  $('#explanation').textContent = inactive ? 'Review your plan to see which sites it covers.' :
     blocking ? 'Your plan keeps this site blocked. You can step away now.' :
     !cooldown ? 'Open this site again to start a new cooling-off period, or leave anytime.' :
     waiting ? waitingCopy : 'Choose how long to access the site, or leave anytime.';
@@ -38,7 +36,7 @@ function tick() {
 async function load() {
   state = await request('visit', {site});
   const {settings} = state;
-  showCheckin(!state.inactive && settings.mode === 'block');
+  showCheckin(!state.inactive);
   $('#site').textContent = site || '';
   $('#site').hidden = !site;
   $('#pause-heading').textContent = state.inactive ? 'Protection is off for this site' :
@@ -46,11 +44,7 @@ async function load() {
   $('#reason').textContent = settings.reason;
   $('#personal').hidden = !settings.reason;
   $('#activity-text').textContent = settings.activity;
-  $('#activity-button').hidden = !settings.activity;
-  if (!settings.activity) {
-    $('#activity').hidden = true;
-    $('#activity-button').setAttribute('aria-expanded', 'false');
-  }
+  $('#activity').hidden = !settings.activity?.trim();
   setContactButton($('#contact'), settings.contact);
   const [label, url] = SUPPORT[settings.region];
   setButtonLabel($('#support'), 'Find gambling support');
@@ -62,12 +56,6 @@ async function load() {
 $('#leave').addEventListener('click', async () => {
   try { await action('left'); } catch (error) { console.error(error); }
   location.replace(chrome.runtime.getURL('pages/left.html'));
-});
-$('#activity-button').addEventListener('click', async () => {
-  $('#activity').hidden = false;
-  $('#activity-button').setAttribute('aria-expanded', 'true');
-  $('#activity').focus();
-  try { await action('activity'); } catch (error) { report(error); }
 });
 for (const name of ['contact', 'support']) $(`#${name}`).addEventListener('click', () => action(name).catch(report));
 chrome.storage.onChanged.addListener((changes, area) => {
