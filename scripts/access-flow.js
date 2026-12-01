@@ -1,13 +1,14 @@
 import {createCountdown} from './countdown.js';
+import {isAccessDuration} from './core.js';
 import {setButtonLabel} from './ui.js';
 
-export function createAccessFlow(container, timerElement, {getTarget, continueAccess, getMode = () => 'cooldown', onTick = () => {}, previewCompletionMotion = false}) {
+export function createAccessFlow(container, timerElement, {getTarget, continueAccess, getMode = () => 'cooldown', getMaxAccessMinutes, onTick = () => {}, previewCompletionMotion = false}) {
   const stage = document.createElement('div'); stage.className = 'completion-stage'; stage.dataset.phase = 'timer';
   timerElement.before(stage); stage.append(timerElement);
   const check = document.createElement('div'); check.className = 'completion-check'; check.hidden = true;
   check.innerHTML = '<svg class="completion-icon" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="m4 10 4 4 8-8"/></svg>';
   const menu = document.createElement('form'); menu.className = 'access-menu'; menu.hidden = true;
-  menu.innerHTML = '<p class="access-destination"></p><label>How long would you like access?<span class="select-field"><select class="access-duration"><option value="5">5 minutes</option><option value="10" selected>10 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option></select><svg class="ui-icon select-chevron" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#chevron"></use></svg></span></label><p class="muted">The site will be blocked again when your time ends.</p><button class="confirm-access" type="submit" disabled><span class="button-label">Continue for 10 minutes</span><svg class="ui-icon icon-directional" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#arrow"></use></svg></button><p class="access-error" role="alert"></p>';
+  menu.innerHTML = '<p class="access-destination"></p><label>How long would you like access?<span class="select-field"><select class="access-duration"><option value="" disabled selected>Choose a duration</option></select><svg class="ui-icon select-chevron" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#chevron"></use></svg></span></label><p class="muted">The site will be blocked again when your time ends.</p><button class="confirm-access" type="submit" disabled><span class="button-label">Continue</span><svg class="ui-icon icon-directional" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#arrow"></use></svg></button><p class="access-error" role="alert"></p><a class="access-settings" href="settings.html#boundaries" target="_blank" rel="noopener" hidden>Open Settings</a>';
   const announcement = document.createElement('p'); announcement.className = 'sr-only'; announcement.setAttribute('role', 'status');
   const checkin = document.createElement('section'); checkin.className = 'access-menu urge-checkin'; checkin.hidden = true;
   checkin.innerHTML = '<h2>How is the urge now?</h2><p class="muted">This check-in is optional. Your site stays blocked.</p><div class="actions"><button type="button" class="secondary">Less intense</button><button type="button" class="secondary">About the same</button><button type="button" class="secondary">More intense</button></div><p class="checkin-response" role="status">You can leave, try your next step, or draft an email to your support person below.</p>';
@@ -34,6 +35,7 @@ export function createAccessFlow(container, timerElement, {getTarget, continueAc
   duration.addEventListener('blur', () => duration.classList.remove('pointer-focus'));
   const confirm = menu.querySelector('.confirm-access');
   const error = menu.querySelector('.access-error');
+  const settingsLink = menu.querySelector('.access-settings');
   let completed = false, timeout, target = null, generation = 0;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const reduced = () => motion.matches;
@@ -80,15 +82,33 @@ export function createAccessFlow(container, timerElement, {getTarget, continueAc
     }
     menu.hidden = false; stage.classList.add('menu-ready');
     reveal(menu);
-    duration.value = '10'; setButtonLabel(confirm, 'Continue for 10 minutes'); confirm.disabled = true;
+    const maximum = getMaxAccessMinutes();
+    const hasMaximum = isAccessDuration(maximum);
+    settingsLink.hidden = hasMaximum;
+    duration.options.length = 1;
+    if (hasMaximum) {
+      for (let minutes = 1; minutes <= maximum; minutes++) {
+        duration.add(new Option(formatDuration(minutes), minutes));
+      }
+    }
+    duration.value = '';
+    duration.disabled = true;
+    updateChoice();
     error.textContent = ''; menu.querySelector('.access-destination').textContent = '';
     try {
       const current = await getTarget();
       if (version !== generation) return;
       target = current;
-      confirm.disabled = !target;
+      duration.disabled = !target || !hasMaximum;
+      updateChoice();
       menu.querySelector('.access-destination').textContent = target ? `Access to ${target.site}` : '';
-      error.textContent = target ? '' : 'Switch to the paused website and reopen Steady to continue.';
+      if (maximum === undefined) {
+        error.textContent = 'Reload Steady at chrome://extensions, then reopen this page.';
+      } else if (!hasMaximum) {
+        error.textContent = 'Set a maximum access time in Settings.';
+      } else if (!target) {
+        error.textContent = 'Switch to the paused website and reopen Steady to continue.';
+      }
     } catch (err) {if (version === generation) error.textContent = err.message;}
   }
   async function finish() {
@@ -122,16 +142,36 @@ export function createAccessFlow(container, timerElement, {getTarget, continueAc
     timeout = setTimeout(() => showMenu(version), 2000);
   }
   const dial = createCountdown(timerElement, ms => {onTick(ms); if (ms === 0) finish();});
-  duration.addEventListener('change', () => {setButtonLabel(confirm, `Continue for ${duration.value} minutes`);});
+  function formatDuration(minutes) {
+    return `${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`;
+  }
+  function updateChoice() {
+    const minutes = Number(duration.value);
+    const chosen = isAccessDuration(minutes, getMaxAccessMinutes());
+    confirm.disabled = duration.disabled || !target || !chosen;
+    setButtonLabel(confirm, chosen ? `Continue for ${formatDuration(minutes)}` : 'Continue');
+  }
+  duration.addEventListener('change', updateChoice);
   menu.addEventListener('submit', async event => {
-    event.preventDefault(); if (!completed || !target || getMode() !== 'cooldown') return;
+    event.preventDefault();
+    const minutes = Number(duration.value);
+    if (!completed || !target || confirm.disabled || getMode() !== 'cooldown' ||
+        !isAccessDuration(minutes, getMaxAccessMinutes())) return;
+    const version = generation;
+    duration.disabled = true;
     confirm.disabled = true; error.textContent = '';
     try {
       const current = await getTarget();
+      if (version !== generation) return;
       if (!current || current.site !== target.site || current.targetTabId !== target.targetTabId) throw new Error('The paused website changed. Reopen Steady on the website you want to access.');
-      await continueAccess({...target, minutes:Number(duration.value)});
-    } catch (err) {error.textContent = err.message;}
-    finally {confirm.disabled = false;}
+      await continueAccess({...target, minutes});
+    } catch (err) {
+      if (version === generation) {
+        error.textContent = err.message;
+        duration.disabled = false;
+        updateChoice();
+      }
+    }
   });
   function reset() {
     generation++; clearTimeout(timeout); completed = false; target = null; dial.stop();

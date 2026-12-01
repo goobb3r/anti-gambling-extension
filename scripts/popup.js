@@ -11,6 +11,7 @@ async function currentTarget() {
 const dial = createAccessFlow($('.popup-cooling'), $('#popup-timer'), {
   previewCompletionMotion: document.body.hasAttribute('data-preview-completion-motion'),
   getMode: () => latestState?.settings.mode,
+  getMaxAccessMinutes: () => latestState?.settings.maxAccessMinutes,
   getTarget: currentTarget,
   continueAccess: async target => {await request('continue', target); window.close();},
   onTick: remaining => {

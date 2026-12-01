@@ -5,6 +5,7 @@ let state;
 const dial = createAccessFlow($('#cooling'), $('#timer'), {
   previewCompletionMotion: document.body.hasAttribute('data-preview-completion-motion'),
   getMode: () => state?.settings.mode,
+  getMaxAccessMinutes: () => state?.settings.maxAccessMinutes,
   getTarget: async () => ({site, episodeId: state.episodeId}),
   continueAccess: target => request('continue', target),
   onTick: remaining => { if (remaining === 0) updateExplanation(); }

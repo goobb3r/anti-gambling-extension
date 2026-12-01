@@ -5,13 +5,19 @@ export const STARTER_DOMAINS = [
   'unibet.com', 'williamhill.com', '888casino.com'
 ];
 export const DEFAULTS = {
-  configured: false, enabled: true, mode: 'block', minutes: 10,
+  configured: false, enabled: true, mode: 'block', minutes: 10, maxAccessMinutes: null,
   reason: '', activity: 'Step away from the screen and take a short walk.',
   contact: '', region: 'international', customDomains: [], excludedDomains: []
 };
 export const EPISODE_MS = 30 * 60 * 1000;
 export const ACCESS_MS = 10 * 60 * 1000;
 export const MAX_DOMAINS = 100;
+export const MAX_ACCESS_MINUTES = 30;
+export const ACCESS_LIMIT_ERROR = `Enter a whole number from 1 to ${MAX_ACCESS_MINUTES} for maximum access time.`;
+
+export function isAccessDuration(minutes, maximum = MAX_ACCESS_MINUTES) {
+  return Number.isInteger(minutes) && minutes >= 1 && minutes <= maximum && minutes <= MAX_ACCESS_MINUTES;
+}
 
 export function normalizeDomain(value) {
   const input = String(value).trim().toLowerCase();
@@ -47,12 +53,14 @@ export function validateSettings(input) {
   if (!['block', 'cooldown'].includes(input.mode)) throw new Error('Choose a protection mode.');
   const minutes = input.minutes === 'prototype' ? 1 / 6 : Number(input.minutes);
   if (![1 / 6, 1, 5, 10, 15, 30, 60].includes(minutes)) throw new Error('Choose a supported delay.');
+  const maxAccessMinutes = isAccessDuration(input.maxAccessMinutes) ? input.maxAccessMinutes : null;
+  if (input.mode === 'cooldown' && maxAccessMinutes === null) throw new Error(ACCESS_LIMIT_ERROR);
   const contact = String(input.contact || '').trim();
   if (contact && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) throw new Error('Enter a valid support email address.');
   if (!['us', 'uk', 'international'].includes(input.region)) throw new Error('Choose a support region.');
   return {
     ...DEFAULTS, configured: true, enabled: Boolean(input.enabled), mode: input.mode,
-    minutes, reason: String(input.reason || '').trim().slice(0, 240),
+    minutes, maxAccessMinutes, reason: String(input.reason || '').trim().slice(0, 240),
     activity: String(input.activity || DEFAULTS.activity).trim().slice(0, 240) || DEFAULTS.activity,
     contact: contact.slice(0, 254), region: input.region,
     customDomains: [...new Set(input.customDomains.map(normalizeDomain))].slice(0, MAX_DOMAINS),

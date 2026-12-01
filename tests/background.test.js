@@ -32,7 +32,7 @@ function send(type, data = {}, from = sender) {
   return new Promise((resolve, reject) => listeners.message({type, ...data}, from, response => response.error ? reject(new Error(response.error)) : resolve(response.data)));
 }
 test('worker enforces protection across concurrent tabs, expiry, settings and resets', async () => {
-  const settings = {...DEFAULTS, mode: 'cooldown', minutes: 1, customDomains: ['example.com']};
+  const settings = {...DEFAULTS, mode: 'cooldown', minutes: 1, maxAccessMinutes: 12, customDomains: ['example.com']};
   tabs = [{id: 1, url: 'https://example.com/path'}, {id: 2, url: 'https://unrelated.test'}];
   await send('save', {settings});
   assert.ok(dynamicRules.some(r => r.condition.requestDomains.includes('example.com')));
@@ -55,12 +55,15 @@ test('worker enforces protection across concurrent tabs, expiry, settings and re
   assert.deepEqual(local.events[0].actions, ['left']);
 
   local.cooldown.until = Date.now() - 1;
-  await assert.rejects(send('continue', {site: 'example.com', minutes: 999}), /Choose 5/);
+  for (const minutes of [undefined, 0, 2.5, 13]) {
+    await assert.rejects(send('continue', {site: 'example.com', minutes}), /up to 12 minutes/);
+  }
+  assert.equal(sessionRules.length, 0);
   await assert.rejects(send('continue', {site: 'example.com', minutes: 5, targetTabId: 2}), /no longer available/);
   const beforeGrant = Date.now();
-  await send('continue', {site: 'example.com', episodeId: c.episodeId, minutes: 15});
-  assert.ok(session.grants['example.com'] >= beforeGrant + 15 * 60000);
-  assert.ok(session.grants['example.com'] <= Date.now() + 15 * 60000);
+  await send('continue', {site: 'example.com', episodeId: c.episodeId, minutes: 9});
+  assert.ok(session.grants['example.com'] >= beforeGrant + 9 * 60000);
+  assert.ok(session.grants['example.com'] <= Date.now() + 9 * 60000);
   assert.equal(sessionRules.length, 1);
   assert.deepEqual(sessionRules[0].condition.requestDomains, ['example.com']);
   assert.equal(tabs[0].url, 'https://example.com/');
@@ -75,7 +78,7 @@ test('worker enforces protection across concurrent tabs, expiry, settings and re
 
   // Toolbar messages have no sender.tab: use only the explicitly selected paused tab.
   const popupSender = {id:'test', url:'chrome-extension://test/pages/popup.html'};
-  for (const minutes of [5,10,30]) {
+  for (const minutes of [1, 7, 12]) {
     await send('visit', {site:'example.com'});
     local.cooldown.until = Date.now()-1;
     const start = Date.now();
@@ -100,6 +103,8 @@ test('worker enforces protection across concurrent tabs, expiry, settings and re
   assert.equal(reopened.cooldown.until, completedDeadline, 'reopening preserves the completed check-in');
   await assert.rejects(send('continue', {site: 'example.com', minutes: 10}), /not complete/);
   assert.equal(sessionRules.length, 0, 'stop mode cannot grant access even after its timer ends');
+  local.settings = {mode: 'cooldown'};
+  assert.equal((await send('state')).settings.maxAccessMinutes, 30);
   await send('reset');
   assert.deepEqual(local, {});
   assert.ok(dynamicRules.length > 0);

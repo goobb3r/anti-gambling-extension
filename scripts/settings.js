@@ -1,5 +1,5 @@
 import {$, request} from './ui.js';
-import {MAX_DOMAINS, domainsFor, normalizeDomain} from './core.js';
+import {ACCESS_LIMIT_ERROR, MAX_ACCESS_MINUTES, MAX_DOMAINS, domainsFor, isAccessDuration, normalizeDomain} from './core.js';
 
 const TEXT_LIMIT = 240;
 const ASKS_MS = 15000;
@@ -12,6 +12,9 @@ let ready = false;
 let busy = false;
 let dirty = false;
 let loadSeq = 0;
+const accessLimit = $('#maxAccessMinutes');
+accessLimit.max = MAX_ACCESS_MINUTES;
+$('#access-limit-help').textContent = `Enter up to ${MAX_ACCESS_MINUTES} minutes of access time. After the pause, you can choose a shorter time or leave.`;
 
 function withTimeout(promise, ms, message) {
   let timer;
@@ -70,7 +73,7 @@ function setFieldError(id, message) {
   if (field && /^(INPUT|TEXTAREA|SELECT)$/.test(field.tagName)) field.setAttribute('aria-invalid', message ? 'true' : 'false');
 }
 function setFormEnabled(on) {
-  for (const id of ['enabled', 'mode', 'minutes', 'reason', 'activity', 'contact', 'region', 'custom', 'save', 'clear', 'reset']) {
+  for (const id of ['enabled', 'mode', 'minutes', 'maxAccessMinutes', 'reason', 'activity', 'contact', 'region', 'custom', 'save', 'clear', 'reset']) {
     document.getElementById(id).disabled = !on;
   }
   for (const button of document.querySelectorAll('.site-list button')) button.disabled = !on;
@@ -138,6 +141,7 @@ function fillForm(stored) {
     fillSelect('region', stored.region, REGION_OPTIONS, 'This saved support region is not recognized. Choose a region from the list, then save.')
   ].some(Boolean);
   $('#reason').value = String(stored.reason ?? '');
+  accessLimit.value = stored.maxAccessMinutes ?? '';
   $('#activity').value = String(stored.activity ?? '');
   $('#contact').value = String(stored.contact ?? '');
   $('#custom').value = stored.customDomains.join('\n');
@@ -154,10 +158,13 @@ function fillForm(stored) {
 }
 function updateMode() {
   const stop = $('#mode').value !== 'cooldown';
+  $('#access-limit-field').hidden = stop;
+  accessLimit.required = !stop;
+  if (stop) setFieldError('maxAccessMinutes', '');
   $('#delay-label').textContent = stop ? 'Check-in timer' : 'Cooling-off period';
   $('#delay-help').textContent = stop
     ? 'The timer ends with an optional check-in. Listed sites stay blocked. You can leave or get support at any time.'
-    : 'After the pause, you may choose 5, 10, 15, or 30 minutes of access, or leave. Nothing opens automatically.';
+    : 'After the pause, choose how long to open the site, or leave.';
 }
 function domainEntries(value) {
   const invalid = [];
@@ -217,7 +224,7 @@ function contactError(value) {
   return '';
 }
 function validateForm() {
-  for (const id of ['mode', 'minutes', 'reason', 'activity', 'contact', 'region', 'custom', 'excluded']) setFieldError(id, '');
+  for (const id of ['mode', 'minutes', 'maxAccessMinutes', 'reason', 'activity', 'contact', 'region', 'custom', 'excluded']) setFieldError(id, '');
   const problems = [];
   if (!MODE_OPTIONS.includes($('#mode').value)) {
     setFieldError('mode', 'Choose Stop gambling or Reduce gambling.');
@@ -226,6 +233,10 @@ function validateForm() {
   if (!MINUTE_OPTIONS.includes($('#minutes').value)) {
     setFieldError('minutes', 'Choose a pause length from the list.');
     problems.push('minutes');
+  }
+  if (accessLimit.required && !isAccessDuration(accessLimit.valueAsNumber)) {
+    setFieldError('maxAccessMinutes', ACCESS_LIMIT_ERROR);
+    problems.push('maxAccessMinutes');
   }
   const reason = $('#reason').value;
   if (reason.length > TEXT_LIMIT) {
@@ -290,7 +301,8 @@ function focusProblem(id) {
 }
 function placeServerError(error) {
   const message = readable(error);
-  if (/email/i.test(message)) setFieldError('contact', message);
+  if (message === ACCESS_LIMIT_ERROR) setFieldError('maxAccessMinutes', message);
+  else if (/email/i.test(message)) setFieldError('contact', message);
   else if (/domain|website/i.test(message)) setFieldError('custom', message);
   else if (/delay/i.test(message)) setFieldError('minutes', message);
   else if (/mode/i.test(message)) setFieldError('mode', message);
@@ -411,6 +423,10 @@ async function runAction(button, pendingLabel, work) {
 
 $('#mode').addEventListener('change', () => { dirty = true; updateMode(); if ($('#mode').getAttribute('aria-invalid') === 'true') validateForm(); });
 $('#minutes').addEventListener('change', () => { dirty = true; if ($('#minutes').getAttribute('aria-invalid') === 'true') validateForm(); });
+accessLimit.addEventListener('input', () => {
+  dirty = true;
+  if (isAccessDuration(accessLimit.valueAsNumber)) setFieldError('maxAccessMinutes', '');
+});
 $('#region').addEventListener('change', () => { dirty = true; if ($('#region').getAttribute('aria-invalid') === 'true') validateForm(); });
 $('#enabled').addEventListener('change', () => { dirty = true; });
 for (const id of ['reason', 'activity']) {
@@ -461,6 +477,7 @@ $('#settings').addEventListener('submit', async event => {
   const button = $('#save');
   await runAction(button, 'Saving…', async () => {
     const next = {...settings, enabled: $('#enabled').checked, customDomains: $('#custom').value.split('\n').map(line => line.trim()).filter(Boolean)};
+    next.maxAccessMinutes = isAccessDuration(accessLimit.valueAsNumber) ? accessLimit.valueAsNumber : null;
     for (const key of ['mode', 'minutes', 'reason', 'activity', 'contact', 'region']) next[key] = document.getElementById(key).value;
     let saved = false;
     try {
@@ -468,7 +485,11 @@ $('#settings').addEventListener('submit', async event => {
       saved = true;
       dirty = false;
       await load();
-      setStatus('Your plan is saved.', 'success');
+      if (next.mode === 'cooldown' && settings.maxAccessMinutes !== next.maxAccessMinutes) {
+        setStatus('Your access limit could not be saved. Reload Steady at chrome://extensions, reopen Settings, and save the limit again.', 'error');
+      } else {
+        setStatus('Your plan is saved.', 'success');
+      }
     } catch (error) {
       if (saved) setStatus('Your plan is saved, but this page could not refresh. Reload the page to see it.', 'error');
       else if ($('#minutes').value === 'prototype' && error.message === 'Choose a supported delay.') {

@@ -24,6 +24,9 @@ test('settings validation refuses unsupported delays and contact URLs', () => {
   assert.throws(() => validateSettings({...DEFAULTS, contact: 'javascript:alert(1)'}));
   assert.equal(validateSettings({...DEFAULTS, minutes: '15'}).minutes, 15);
   assert.equal(validateSettings({...DEFAULTS, minutes: String(1 / 6)}).minutes * 60000, 10000);
+  assert.throws(() => validateSettings({...DEFAULTS, mode: 'cooldown'}), /maximum access time/);
+  assert.throws(() => validateSettings({...DEFAULTS, mode: 'cooldown', maxAccessMinutes: 31}), /maximum access time/);
+  assert.equal(validateSettings({...DEFAULTS, mode: 'cooldown', maxAccessMinutes: 7}).maxAccessMinutes, 7);
 });
 test('refreshes and simultaneous visits deduplicate for 30 minutes, per site', () => {
   const events = [];

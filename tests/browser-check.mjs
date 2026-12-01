@@ -114,7 +114,7 @@ try {
   await until(`document.querySelector('#activity')?.value.length > 0`);
   assert.equal(await evaluate(`document.documentElement.scrollWidth <= innerWidth`), true);
   await cdp('Emulation.setDeviceMetricsOverride', {width:1440,height:1100,deviceScaleFactor:1,mobile:false});
-  await evaluate(`document.querySelector('#mode').value='cooldown'; document.querySelector('#minutes').value='prototype'; document.querySelector('#settings').requestSubmit()`);
+  await evaluate(`document.querySelector('#mode').value='cooldown'; document.querySelector('#mode').dispatchEvent(new Event('change')); document.querySelector('#minutes').value='prototype'; document.querySelector('#maxAccessMinutes').value='12'; document.querySelector('#settings').requestSubmit()`);
   await until(`document.querySelector('#status')?.textContent === 'Your plan is saved.'`);
   await cdp('Page.navigate', {url:'https://example.com/'});
   await until(`document.querySelector('#cooling')?.hidden === false`);
@@ -157,8 +157,8 @@ try {
   assert.equal(await evaluate(`document.querySelector('form.access-menu').hidden`), true, 'reduced motion preserves the two-second hold');
   await until(`document.querySelector('.access-menu')?.hidden === false`);
   await snapshot('popup-access-preview');
-  assert.equal(await evaluate(`document.querySelector('.access-duration').value`), '10');
-  assert.deepEqual(await evaluate(`Array.from(document.querySelector('.access-duration').options,o=>o.value)`), ['5','10','15','30']);
+  assert.equal(await evaluate(`document.querySelector('.access-duration').value`), '');
+  assert.deepEqual(await evaluate(`Array.from(document.querySelector('.access-duration').options,o=>o.value)`), ['', ...Array.from({length:12}, (_, i) => String(i + 1))]);
   assert.equal(await evaluate(`document.querySelector('.access-site')`), null);
   assert.equal(await evaluate(`document.querySelector('.confirm-access').disabled`), true);
   assert.equal(await evaluate(`chrome.storage.session.get('grants').then(s=>Object.keys(s.grants || {}).length)`), 0);
@@ -190,11 +190,12 @@ try {
   const pausedTabId = await evaluate(`chrome.tabs.create({url:chrome.runtime.getURL('pages/pause.html?site=example.com'),active:true}).then(t=>t.id)`);
   await until(`chrome.storage.local.get('cooldown').then(s=>!!s.cooldown)`);
   await evaluate(`chrome.storage.local.set({cooldown:{until:Date.now()-1000}})`);
-  await until(`document.querySelector('.confirm-access')?.disabled === false`);
-  await evaluate(`document.querySelector('.access-duration').value='30';document.querySelector('.access-duration').dispatchEvent(new Event('change'));window.close=()=>{};document.querySelector('.confirm-access').click()`);
+  await until(`document.querySelector('.access-duration')?.disabled === false && !document.querySelector('form.access-menu').hidden`);
+  assert.equal(await evaluate(`document.querySelector('.confirm-access').disabled`), true);
+  await evaluate(`document.querySelector('.access-duration').value='12';document.querySelector('.access-duration').dispatchEvent(new Event('change'));window.close=()=>{};document.querySelector('.confirm-access').click()`);
   await until(`chrome.tabs.query({}).then(tabs=>tabs.some(t=>t.id===${pausedTabId} && t.url==='https://example.com/'))`);
   const grantTime = await evaluate(`chrome.storage.session.get('grants').then(s=>s.grants['example.com']-Date.now())`);
-  assert.ok(grantTime > 29*60000 && grantTime <= 30*60000);
+  assert.ok(grantTime > 11*60000 && grantTime <= 12*60000);
   // Stop mode keeps both surfaces blocked after completion, with an optional check-in.
   await evaluate(`chrome.runtime.sendMessage({type:'state'}).then(r=>chrome.runtime.sendMessage({type:'save',settings:{...r.data.settings,mode:'block'}}))`);
   await cdp('Page.navigate', {url: extensionRoot+'pages/pause.html?site=example.com'});

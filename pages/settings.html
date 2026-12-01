@@ -70,6 +70,12 @@
                                         <p id="delay-help" class="help">The timer ends with an optional check-in. Listed sites stay blocked. You can leave or get support at any time.</p>
                                         <p id="minutes-error" class="field-error" hidden></p>
                                     </div>
+                                    <div id="access-limit-field" hidden>
+                                        <label for="maxAccessMinutes">Maximum access time (minutes)</label>
+                                        <input id="maxAccessMinutes" type="number" min="1" step="1" inputmode="numeric" aria-describedby="access-limit-help maxAccessMinutes-error">
+                                        <p id="access-limit-help" class="help"></p>
+                                        <p id="maxAccessMinutes-error" class="field-error" hidden></p>
+                                    </div>
                                     <p class="muted">Saving your plan ends any temporary access and starts a fresh pause on the next visit.</p>
                                 </section>
                                 <section class="card" id="personal">

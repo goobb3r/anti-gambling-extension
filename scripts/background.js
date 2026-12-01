@@ -1,4 +1,4 @@
-import {DEFAULTS, domainsFor, blockRules, matchingDomain, validateSettings, beginEpisode} from './core.js';
+import {DEFAULTS, MAX_ACCESS_MINUTES, domainsFor, blockRules, matchingDomain, validateSettings, beginEpisode, isAccessDuration} from './core.js';
 
 // Serialize all mutations: simultaneous tabs must share one deadline and episode.
 let queue = Promise.resolve();
@@ -9,7 +9,12 @@ function serial(work) {
 }
 async function readState() {
   const stored = await chrome.storage.local.get(['settings', 'events', 'cooldown']);
-  return {settings: {...DEFAULTS, ...stored.settings}, events: stored.events || [], cooldown: stored.cooldown || null};
+  const settings = {...DEFAULTS, ...stored.settings};
+  // Existing reduction plans already had a 30-minute ceiling.
+  if (settings.mode === 'cooldown' && !Object.hasOwn(stored.settings, 'maxAccessMinutes')) {
+    settings.maxAccessMinutes = MAX_ACCESS_MINUTES;
+  }
+  return {settings, events: stored.events || [], cooldown: stored.cooldown || null};
 }
 async function grants() {
   return (await chrome.storage.session.get('grants')).grants || {};
@@ -75,8 +80,11 @@ async function handle(message, sender) {
     case 'continue': {
       if (settings.mode !== 'cooldown' || !settings.enabled || !domainsFor(settings).includes(message.site) ||
           !state.cooldown || Date.now() < state.cooldown.until) throw new Error('The cooling-off period is not complete.');
-      const minutes = message.minutes ?? 10;
-      if (![5, 10, 15, 30].includes(minutes)) throw new Error('Choose 5, 10, 15, or 30 minutes.');
+      const {minutes} = message;
+      if (!isAccessDuration(settings.maxAccessMinutes)) throw new Error('Set a maximum access time in Settings.');
+      if (!isAccessDuration(minutes, settings.maxAccessMinutes)) {
+        throw new Error(`Choose an access time up to ${settings.maxAccessMinutes} minutes.`);
+      }
       const tabId = message.targetTabId ?? sender.tab?.id;
       const target = (await chrome.tabs.query({})).find(tab => tab.id === tabId);
       if (!target?.url?.startsWith(chrome.runtime.getURL('pages/pause.html?')) || new URL(target.url).searchParams.get('site') !== message.site) {
