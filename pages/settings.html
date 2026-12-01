@@ -54,8 +54,9 @@
                                         <svg class="ui-icon select-chevron" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#chevron"></use></svg>
                                     </span>
                                     <p id="mode-error" class="field-error" hidden></p>
-                                    <div id="delay-field">
-                                        <label id="delay-label" for="minutes">Check-in timer</label>
+                                    <p id="stop-goal-help" class="muted">Listed sites stay blocked. You can leave, check in, or get support right away.</p>
+                                    <div id="delay-field" hidden>
+                                        <label for="minutes">Cooling-off period</label>
                                         <span class="select-field">
                                             <select id="minutes" aria-describedby="delay-help minutes-error">
                                                 <option value="prototype">10 seconds (prototype test)</option>
@@ -67,7 +68,7 @@
                                             </select>
                                             <svg class="ui-icon select-chevron" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#chevron"></use></svg>
                                         </span>
-                                        <p id="delay-help" class="help">The timer ends with an optional check-in. Listed sites stay blocked. You can leave or get support at any time.</p>
+                                        <p id="delay-help" class="help">After the pause, choose how long to open the site, or leave.</p>
                                         <p id="minutes-error" class="field-error" hidden></p>
                                     </div>
                                     <div id="access-limit-field" hidden>
@@ -104,7 +105,7 @@
                                     <span class="select-field">
                                         <select id="region" aria-describedby="region-error">
                                             <option value="international">International</option>
-                                            <option value="us">United States</option>
+                                            <option value="us" selected>United States</option>
                                             <option value="uk">United Kingdom</option>
                                         </select>
                                         <svg class="ui-icon select-chevron" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#chevron"></use></svg>

@@ -1,7 +1,9 @@
 import {$, request, report, setContactButton, SUPPORT, setButtonLabel} from './ui.js';
 import {createAccessFlow} from './access-flow.js';
+import {bindUrgeCheckin} from './urge-checkin.js';
 const site = new URLSearchParams(location.search).get('site');
 let state;
+const showCheckin = bindUrgeCheckin($('#stop-checkin'));
 const dial = createAccessFlow($('#cooling'), $('#timer'), {
   previewCompletionMotion: document.body.hasAttribute('data-preview-completion-motion'),
   getMode: () => state?.settings.mode,
@@ -17,18 +19,16 @@ function updateExplanation() {
   const {inactive, settings, cooldown} = state;
   const waiting = cooldown && cooldown.until > Date.now();
   const blocking = settings.mode === 'block';
-  const waitingCopy = blocking ? 'Your plan keeps this site blocked after the timer ends. You can step away now.' :
-    'When the timer ends, you can choose how long to access the site. You can leave anytime.';
-  const finishedCopy = blocking ? 'Your plan keeps this site blocked. You can step away now.' :
-    'Choose how long to access the site, or leave anytime.';
+  const waitingCopy = 'When the timer ends, you can choose how long to access the site. You can leave anytime.';
   const explanation = $('#explanation');
-  explanation.dataset.waitingCopy = inactive ? '' : waitingCopy;
+  explanation.dataset.waitingCopy = inactive || blocking ? '' : waitingCopy;
   explanation.querySelector('span').textContent = inactive ? 'Review your plan to see which sites it covers.' :
-    waiting ? waitingCopy : finishedCopy;
+    blocking ? 'Your plan keeps this site blocked. You can step away now.' :
+    waiting ? waitingCopy : 'Choose how long to access the site, or leave anytime.';
 }
 function tick() {
   updateExplanation();
-  const active = !state?.inactive && Boolean(state?.cooldown);
+  const active = !state.inactive && state.settings.mode === 'cooldown' && Boolean(state.cooldown);
   $('#cooling').hidden = !active;
   if (active) dial.update(state.cooldown.until, state.settings.minutes * 60000);
   else dial.stop();
@@ -36,6 +36,7 @@ function tick() {
 async function load() {
   state = await request('visit', {site});
   const {settings} = state;
+  showCheckin(!state.inactive && settings.mode === 'block');
   $('#site').textContent = site || '';
   $('#site').hidden = !site;
   $('#pause-heading').textContent = state.inactive ? 'Protection is off for this site' :
@@ -69,15 +70,9 @@ $('#activity-button').addEventListener('click', async () => {
 for (const name of ['contact', 'support']) $(`#${name}`).addEventListener('click', () => action(name).catch(report));
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'local' && changes.settings) load().catch(report);
-  else if (area === 'local' && changes.cooldown && state) {
+  else if (area === 'local' && changes.cooldown && state?.settings.mode === 'cooldown') {
     state.cooldown = changes.cooldown.newValue;
-    if (state.cooldown) tick();
-    else {
-      tick();
-      // Saving a plan or ending access in another tab clears the shared timer.
-      // An open protected page must establish the next pause, just like a visit.
-      if (state.settings.mode === 'block') load().catch(report);
-    }
+    tick();
   }
 });
 load().catch(report);

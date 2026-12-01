@@ -7,12 +7,12 @@ export const STARTER_DOMAINS = [
 export const DEFAULTS = {
   configured: false, enabled: true, mode: 'block', minutes: 10, maxAccessMinutes: null,
   reason: '', activity: 'Step away from the screen and take a short walk.',
-  contact: '', region: 'international', customDomains: [], excludedDomains: []
+  contact: '', region: 'us', customDomains: [], excludedDomains: []
 };
 export const EPISODE_MS = 30 * 60 * 1000;
 export const ACCESS_MS = 10 * 60 * 1000;
 export const MAX_DOMAINS = 100;
-export const MAX_ACCESS_MINUTES = 30;
+export const MAX_ACCESS_MINUTES = 15;
 export const ACCESS_LIMIT_ERROR = `Enter a whole number from 1 to ${MAX_ACCESS_MINUTES} for maximum access time.`;
 
 export function isAccessDuration(minutes, maximum = MAX_ACCESS_MINUTES) {

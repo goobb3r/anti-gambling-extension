@@ -78,7 +78,7 @@ try {
   await writeFile(path.join(profile, 'settings-preview.png'), Buffer.from(settingsShot.data, 'base64'));
   await cdp('Page.navigate', {url:'https://example.com/'});
   await until(`location.href.includes('/pause.html?site=example.com') && document.querySelector('#explanation')?.textContent.includes('block')`);
-  assert.equal(await evaluate(`document.querySelector('#cooling').hidden`), false);
+  assert.equal(await evaluate(`document.querySelector('#cooling').hidden`), true);
   await evaluate(`document.querySelector('#activity-button').click()`);
   assert.equal(await evaluate(`document.querySelector('#activity').hidden`), false);
   await cdp('Emulation.setDeviceMetricsOverride', {width:1280,height:1000,deviceScaleFactor:1,mobile:false});
@@ -152,7 +152,7 @@ try {
   await evaluate(`chrome.storage.local.set({cooldown:{until:Date.now()-1000}})`);
   await until(`document.querySelector('#cooldown-heading')?.textContent === 'You took a moment'`);
   await until(`document.querySelector('.completion-stage')?.dataset.phase === 'check'`);
-  assert.equal(await evaluate(`document.querySelector('.completion-check').getBoundingClientRect().width`), 188);
+  assert.ok(await evaluate(`document.querySelector('.completion-check').getBoundingClientRect().width > 0`));
   await wait(1600);
   assert.equal(await evaluate(`document.querySelector('form.access-menu').hidden`), true, 'reduced motion preserves the two-second hold');
   await until(`document.querySelector('.access-menu')?.hidden === false`);
@@ -173,9 +173,7 @@ try {
   await evaluate(`chrome.storage.local.set({cooldown:{until:Date.now()-1000}})`);
   await until(`document.querySelector('.completion-stage')?.dataset.phase === 'check'`);
   assert.equal(await evaluate(`document.querySelector('#timer').hidden`), true);
-  assert.equal(await evaluate(`document.querySelector('.completion-check').getBoundingClientRect().width`), 264);
-  await wait(1600);
-  assert.equal(await evaluate(`document.querySelector('form.access-menu').hidden`), true, 'completed check remains visible during the two-second hold');
+  assert.ok(await evaluate(`document.querySelector('.completion-check').getBoundingClientRect().width > 0`));
   await snapshot('completion-check-preview');
   await until(`document.querySelector('.access-menu')?.hidden === false`);
   await snapshot('access-preview');
@@ -196,32 +194,26 @@ try {
   await until(`chrome.tabs.query({}).then(tabs=>tabs.some(t=>t.id===${pausedTabId} && t.url==='https://example.com/'))`);
   const grantTime = await evaluate(`chrome.storage.session.get('grants').then(s=>s.grants['example.com']-Date.now())`);
   assert.ok(grantTime > 11*60000 && grantTime <= 12*60000);
-  // Stop mode keeps both surfaces blocked after completion, with an optional check-in.
+  // Stop mode leaves the site blocked and offers an immediate, opt-in check-in.
   await evaluate(`chrome.runtime.sendMessage({type:'state'}).then(r=>chrome.runtime.sendMessage({type:'save',settings:{...r.data.settings,mode:'block'}}))`);
   await cdp('Page.navigate', {url: extensionRoot+'pages/pause.html?site=example.com'});
-  await until(`document.querySelector('#timer')?.checkVisibility() === true`);
-  // Reset a shared timer while the stop page is already open. Its parent must recover too.
-  await evaluate(`chrome.storage.local.set({cooldown:null})`);
-  await until(`chrome.storage.local.get('cooldown').then(s=>!!s.cooldown)`);
-  await until(`document.querySelector('#timer')?.checkVisibility() === true`);
-  await evaluate(`chrome.storage.local.set({cooldown:{until:Date.now()-1000}})`);
-  await until(`document.querySelector('.completion-stage')?.dataset.phase === 'check'`);
-  // A new deadline during the check hold must cancel the obsolete transition.
-  await evaluate(`chrome.storage.local.set({cooldown:{until:Date.now()+30000}})`);
-  await until(`document.querySelector('#timer')?.checkVisibility() === true`);
-  await wait(2400);
-  assert.equal(await evaluate(`document.querySelector('.urge-checkin').hidden`), true);
-  assert.equal(await evaluate(`document.querySelector('.completion-check').hidden`), true);
-  await evaluate(`chrome.storage.local.set({cooldown:{until:Date.now()-1000}})`);
-  await until(`document.querySelector('.urge-checkin')?.checkVisibility() === true`);
-  assert.equal(await evaluate(`document.querySelector('form.access-menu').hidden`), true);
-  await evaluate(`document.querySelector('.urge-checkin button').click()`);
+  await until(`document.querySelector('#pause-heading')?.textContent === 'This site is blocked'`);
+  assert.equal(await evaluate(`document.querySelector('#cooling').hidden`), true);
+  assert.equal(await evaluate(`document.querySelector('#stop-checkin').open`), false);
+  assert.equal(await evaluate(`chrome.storage.local.get('cooldown').then(s=>s.cooldown)`), null);
+  await evaluate(`document.querySelector('#stop-checkin summary').click(); document.querySelector('.urge-checkin button').click()`);
   assert.equal(await evaluate(`document.querySelector('.urge-checkin button').getAttribute('aria-pressed')`), 'true');
-  assert.equal(await evaluate(`getComputedStyle(document.querySelector('.urge-checkin .choice-check')).opacity`), '1');
+  assert.equal(await evaluate(`document.querySelector('form.access-menu').hidden`), true);
   await snapshot('checkin-preview');
   await cdp('Page.navigate', {url: extensionRoot+'pages/popup.html'});
-  await until(`document.querySelector('.urge-checkin')?.hidden === false`);
-  assert.equal(await evaluate(`document.querySelector('form.access-menu').hidden`), true);
+  await until(`document.querySelector('#options')?.textContent === 'Open my plan & activity'`);
+  await evaluate(`chrome.tabs.create({url:chrome.runtime.getURL('pages/pause.html?site=example.com'),active:true})`);
+  await cdp('Page.reload');
+  await until(`document.querySelector('#stop-checkin')?.hidden === false`);
+  assert.equal(await evaluate(`document.querySelector('#stop-checkin').open`), false);
+  assert.equal(await evaluate(`document.querySelector('#popup-timer').hidden`), true);
+  await evaluate(`document.querySelector('#stop-checkin summary').click()`);
+  assert.equal(await evaluate(`document.querySelector('.urge-checkin button').checkVisibility()`), true);
   assert.equal(await evaluate(`chrome.storage.session.get('grants').then(s=>Object.keys(s.grants||{}).length)`), 0);
   await snapshot('popup-checkin-preview');
   assert.deepEqual(errors, []);

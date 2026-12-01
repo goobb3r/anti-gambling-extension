@@ -1,5 +1,5 @@
 import {$, request} from './ui.js';
-import {ACCESS_LIMIT_ERROR, MAX_ACCESS_MINUTES, MAX_DOMAINS, domainsFor, isAccessDuration, normalizeDomain} from './core.js';
+import {ACCESS_LIMIT_ERROR, DEFAULTS, MAX_ACCESS_MINUTES, MAX_DOMAINS, domainsFor, isAccessDuration, normalizeDomain} from './core.js';
 
 const TEXT_LIMIT = 240;
 const ASKS_MS = 15000;
@@ -135,9 +135,11 @@ function fillSelect(id, value, allowed, message) {
 }
 function fillForm(stored) {
   $('#enabled').checked = Boolean(stored.enabled);
+  const savedDelay = minutesValue(stored.minutes);
+  const delay = stored.mode === 'block' && !MINUTE_OPTIONS.includes(savedDelay) ? String(DEFAULTS.minutes) : savedDelay;
   const unrecognized = [
     fillSelect('mode', stored.mode, MODE_OPTIONS, 'This saved goal is not recognized. Choose Stop gambling or Reduce gambling, then save.'),
-    fillSelect('minutes', minutesValue(stored.minutes), MINUTE_OPTIONS, 'This saved pause length is not recognized. Choose one from the list, then save.'),
+    fillSelect('minutes', delay, MINUTE_OPTIONS, 'This saved pause length is not recognized. Choose one from the list, then save.'),
     fillSelect('region', stored.region, REGION_OPTIONS, 'This saved support region is not recognized. Choose a region from the list, then save.')
   ].some(Boolean);
   $('#reason').value = String(stored.reason ?? '');
@@ -158,13 +160,15 @@ function fillForm(stored) {
 }
 function updateMode() {
   const stop = $('#mode').value !== 'cooldown';
+  $('#stop-goal-help').hidden = !stop;
+  $('#delay-field').hidden = stop;
   $('#access-limit-field').hidden = stop;
   accessLimit.required = !stop;
-  if (stop) setFieldError('maxAccessMinutes', '');
-  $('#delay-label').textContent = stop ? 'Check-in timer' : 'Cooling-off period';
-  $('#delay-help').textContent = stop
-    ? 'The timer ends with an optional check-in. Listed sites stay blocked. You can leave or get support at any time.'
-    : 'After the pause, choose how long to open the site, or leave.';
+  if (stop) {
+    setFieldError('maxAccessMinutes', '');
+    setFieldError('minutes', '');
+    if (!$('#minutes').value) $('#minutes').value = String(DEFAULTS.minutes);
+  }
 }
 function domainEntries(value) {
   const invalid = [];

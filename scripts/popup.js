@@ -1,8 +1,10 @@
 import {$, request, report, setContactButton, SUPPORT, setButtonLabel} from './ui.js';
 import {createAccessFlow} from './access-flow.js';
+import {bindUrgeCheckin} from './urge-checkin.js';
 let configured = true;
 let latestState;
 let loadVersion = 0;
+const showCheckin = bindUrgeCheckin($('#stop-checkin'));
 async function currentTarget() {
   const [tab] = await chrome.tabs.query({active:true, currentWindow:true});
   if (!tab?.url?.startsWith(chrome.runtime.getURL('pages/pause.html?'))) return null;
@@ -17,7 +19,7 @@ const dial = createAccessFlow($('.popup-cooling'), $('#popup-timer'), {
   onTick: remaining => {
     $('#cooldown-heading').textContent = remaining > 0 ? 'Take a moment' : 'You took a moment';
     $('#cooldown-message').textContent = remaining > 0 ? 'Your timer keeps running if you close this popup.' :
-      latestState?.settings.mode === 'block' ? 'This site stays blocked.' : 'Choose an access time or leave the site.';
+      'Choose an access time or leave the site.';
   }
 });
 $('#options').addEventListener('click', () => configured ? chrome.runtime.openOptionsPage() : chrome.tabs.create({url: chrome.runtime.getURL('pages/settings.html')}));
@@ -27,6 +29,8 @@ async function load() {
   if (version !== loadVersion) return;
   latestState = state;
   const {settings, events, domains, cooldown} = state;
+  const blocked = settings.enabled && settings.mode === 'block' && domains.includes(target?.site);
+  showCheckin(blocked);
 
   $('#popup-actions').hidden = !target;
   $('#popup-activity-text').textContent = settings.activity;
@@ -54,20 +58,21 @@ async function load() {
   configured = settings.configured;
   setButtonLabel($('#options'), configured ? 'Open my plan & activity' : 'Set up my personal plan');
 
-  const active = settings.enabled && Boolean(cooldown);
+  const active = settings.enabled && settings.mode === 'cooldown' && Boolean(cooldown);
   $('.popup-cooling').classList.toggle('has-countdown', active);
-  $('.stats').hidden = active;
+  $('.stats').hidden = active || blocked;
   const protection = $('#protection');
   protection.textContent = domains.length === 1 ? '1 listed site' : domains.length + ' listed sites';
-  protection.hidden = active || !settings.enabled;
+  protection.hidden = active || blocked || !settings.enabled;
   $('#status').textContent = '';
   if (active) dial.update(cooldown.until, settings.minutes * 60000);
   else {
     dial.stop();
     $('#cooldown-heading').textContent = !settings.enabled ? 'Protection is off' :
-      settings.mode === 'block' ? 'Stop gambling plan' : 'No active cooling-off period';
+      blocked ? 'This site is blocked' : settings.mode === 'block' ? 'Stop gambling plan' : 'No active cooling-off period';
     $('#cooldown-message').textContent = !settings.enabled ? 'Open your plan to turn protection back on.' :
-      settings.mode === 'block' ? 'Listed sites stay blocked. Your timer starts when you visit one.' :
+      blocked ? 'Your plan keeps this site blocked. You can step away now.' :
+      settings.mode === 'block' ? 'Listed sites stay blocked.' :
       'Your timer starts when you visit a listed site.';
   }
 }

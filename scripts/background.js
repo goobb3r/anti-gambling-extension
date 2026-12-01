@@ -10,11 +10,14 @@ function serial(work) {
 async function readState() {
   const stored = await chrome.storage.local.get(['settings', 'events', 'cooldown']);
   const settings = {...DEFAULTS, ...stored.settings};
-  // Existing reduction plans already had a 30-minute ceiling.
+  // Older plans may predate personal limits or use the previous ceiling.
   if (settings.mode === 'cooldown' && !Object.hasOwn(stored.settings, 'maxAccessMinutes')) {
     settings.maxAccessMinutes = MAX_ACCESS_MINUTES;
+  } else if (Number.isInteger(settings.maxAccessMinutes) && settings.maxAccessMinutes > MAX_ACCESS_MINUTES) {
+    settings.maxAccessMinutes = MAX_ACCESS_MINUTES;
   }
-  return {settings, events: stored.events || [], cooldown: stored.cooldown || null};
+  const cooldown = settings.mode === 'cooldown' ? stored.cooldown ?? null : null;
+  return {settings, events: stored.events || [], cooldown};
 }
 async function grants() {
   return (await chrome.storage.session.get('grants')).grants || {};
@@ -63,10 +66,9 @@ async function handle(message, sender) {
     case 'visit': {
       if (!settings.enabled || !domainsFor(settings).includes(message.site)) return {...state, inactive: true};
       const episode = beginEpisode(state.events, message.site, Date.now());
-      if (!state.cooldown || (settings.mode === 'block' && state.cooldown.until <= Date.now() && !episode.pauseComplete)) {
+      if (settings.mode === 'cooldown' && !state.cooldown) {
         state.cooldown = {until: Date.now() + settings.minutes * 60000};
       }
-      if (settings.mode === 'block') episode.pauseComplete = true;
       await chrome.storage.local.set({events: state.events, cooldown: state.cooldown});
       return {...state, episodeId: episode.id};
     }

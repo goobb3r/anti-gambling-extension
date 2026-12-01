@@ -95,16 +95,22 @@ test('worker enforces protection across concurrent tabs, expiry, settings and re
   assert.equal(dynamicRules.length, 0);
   assert.equal(sessionRules.length, 0);
   await send('save', {settings: {...settings, mode: 'block'}});
+  local.cooldown = {until: Date.now() + 60000}; // An old Stop plan may still have a deadline.
+  assert.equal((await send('state')).cooldown, null);
   const stopVisit = await send('visit', {site: 'example.com'});
-  assert.ok(stopVisit.cooldown.until > Date.now());
-  local.cooldown.until = Date.now() - 1;
-  const completedDeadline = local.cooldown.until;
+  assert.equal(stopVisit.cooldown, null);
+  assert.equal(local.cooldown, null);
   const reopened = await send('visit', {site: 'example.com'});
-  assert.equal(reopened.cooldown.until, completedDeadline, 'reopening preserves the completed check-in');
+  assert.equal(reopened.cooldown, null);
+  assert.equal(reopened.episodeId, stopVisit.episodeId, 'Stop still groups repeat visits');
   await assert.rejects(send('continue', {site: 'example.com', minutes: 10}), /not complete/);
-  assert.equal(sessionRules.length, 0, 'stop mode cannot grant access even after its timer ends');
+  assert.equal(sessionRules.length, 0, 'Stop cannot grant access');
   local.settings = {mode: 'cooldown'};
-  assert.equal((await send('state')).settings.maxAccessMinutes, 30);
+  assert.equal((await send('state')).settings.maxAccessMinutes, 15);
+  local.settings = {...settings, maxAccessMinutes: 30};
+  assert.equal((await send('state')).settings.maxAccessMinutes, 15);
+  local.cooldown = {until: Date.now() - 1};
+  await assert.rejects(send('continue', {site: 'example.com', minutes: 16}), /up to 15 minutes/);
   await send('reset');
   assert.deepEqual(local, {});
   assert.ok(dynamicRules.length > 0);

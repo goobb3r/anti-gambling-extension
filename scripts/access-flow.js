@@ -10,23 +10,7 @@ export function createAccessFlow(container, timerElement, {getTarget, continueAc
   const menu = document.createElement('form'); menu.className = 'access-menu'; menu.hidden = true;
   menu.innerHTML = '<p class="access-destination"></p><label>How long would you like access?<span class="select-field"><select class="access-duration"><option value="" disabled selected>Choose a duration</option></select><svg class="ui-icon select-chevron" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#chevron"></use></svg></span></label><p class="muted">The site will be blocked again when your time ends.</p><button class="confirm-access" type="submit" disabled><span class="button-label">Continue</span><svg class="ui-icon icon-directional" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#arrow"></use></svg></button><p class="access-error" role="alert"></p><a class="access-settings" href="settings.html#boundaries" target="_blank" rel="noopener" hidden>Open Settings</a>';
   const announcement = document.createElement('p'); announcement.className = 'sr-only'; announcement.setAttribute('role', 'status');
-  const checkin = document.createElement('section'); checkin.className = 'access-menu urge-checkin'; checkin.hidden = true;
-  checkin.innerHTML = '<h2>How is the urge now?</h2><p class="muted">This check-in is optional. Your site stays blocked.</p><div class="actions"><button type="button" class="secondary">Less intense</button><button type="button" class="secondary">About the same</button><button type="button" class="secondary">More intense</button></div><p class="checkin-response" role="status">You can leave, try your next step, or draft an email to your support person below.</p>';
-  for (const button of checkin.querySelectorAll('button')) {
-    const selectedIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    selectedIcon.setAttribute('class', 'ui-icon choice-check');
-    selectedIcon.setAttribute('aria-hidden', 'true');
-    selectedIcon.innerHTML = '<use href="../assets/ui-icons.svg#check"></use>';
-    button.append(selectedIcon);
-    button.setAttribute('aria-pressed', 'false');
-    button.addEventListener('click', () => {
-      for (const choice of checkin.querySelectorAll('button')) choice.setAttribute('aria-pressed', String(choice === button));
-      checkin.querySelector('.checkin-response').textContent = button.textContent === 'Less intense'
-        ? 'Take this moment to step away. You can leave this site whenever you are ready.'
-        : 'You can try your next step again or reach out to someone. You do not have to wait here.';
-    });
-  }
-  stage.append(check, menu, checkin); container.append(announcement);
+  stage.append(check, menu); container.append(announcement);
   const duration = menu.querySelector('.access-duration');
   // Native selects may match :focus-visible on pointer clicks. Keep the
   // keyboard ring without drawing an extra box for mouse/touch interaction.
@@ -75,11 +59,6 @@ export function createAccessFlow(container, timerElement, {getTarget, continueAc
     await animate(check, [{opacity:1}, {opacity:0}], exitMs, {onFinish: () => { check.hidden = true; }});
     if (version !== generation) return;
     stage.dataset.phase = 'content';
-    if (getMode() === 'block') {
-      checkin.hidden = false; stage.classList.add('menu-ready');
-      reveal(checkin);
-      return;
-    }
     menu.hidden = false; stage.classList.add('menu-ready');
     reveal(menu);
     const maximum = getMaxAccessMinutes();
@@ -119,8 +98,7 @@ export function createAccessFlow(container, timerElement, {getTarget, continueAc
     stage.dataset.phase = 'transition';
     check.toggleAttribute('data-tracing', previewCompletionMotion || !reduced());
     check.hidden = false;
-    const stop = getMode() === 'block';
-    announcement.textContent = stop ? 'You took a moment. An optional check-in is available. This site stays blocked.' : 'Your pause is complete. Choose an access time or leave this site.';
+    announcement.textContent = 'Your pause is complete. Choose an access time or leave this site.';
     await Promise.all([
       animate(timerElement, [{opacity:1}, {opacity:0}], enterMs, {onFinish: () => { timerElement.hidden = true; }}),
       animate(check, [{opacity:0}, {opacity:1}], enterMs)
@@ -176,7 +154,7 @@ export function createAccessFlow(container, timerElement, {getTarget, continueAc
   function reset() {
     generation++; clearTimeout(timeout); completed = false; target = null; dial.stop();
     for (const settle of [...animations.values()]) settle();
-    check.hidden = true; menu.hidden = true; checkin.hidden = true; timerElement.hidden = false;
+    check.hidden = true; menu.hidden = true; timerElement.hidden = false;
     stage.classList.remove('menu-ready'); stage.dataset.phase = 'timer'; announcement.textContent = '';
   }
   return {

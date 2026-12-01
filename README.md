@@ -16,7 +16,7 @@ A dependency-free Chrome Manifest V3 extension for interrupting visits to listed
 
 **Settings** is a separate page accessible from the sidebar and dashboard edit links. It contains protection controls, reminders, support contact, domain management, and privacy/data deletion. Existing saved settings and activity are preserved. The toolbar opens setup for an unconfigured installation and the dashboard after setup.
 
-The interruption screen and toolbar popup share an animated countdown dial. In Stop gambling mode, completion shows a checkmark and optional urge check-in; websites stay blocked and no access menu is offered. Check-in answers are only used for immediate on-screen feedback and are not saved. In Reduce gambling mode, completion offers optional timed access. Existing block/cooldown preferences map to these respective goals. Its ring shows the fraction of the cooling-off period remaining, with exact time in the center. Reopening the popup does not reset the deadline. Reduced-motion preferences disable the smooth ring animation while keeping the time current. The popup shows an idle explanation when no cooling-off period is active and includes a larger reminder card.
+In Stop gambling, listed sites stay blocked. The interruption screen and popup offer the saved reminder, leaving, a next step, support, and an optional check-in without a countdown. Check-in answers only affect on-screen feedback. In Reduce gambling, the interruption screen and popup share an animated countdown before optional timed access. Reopening the popup preserves the deadline. Reduced motion disables the smooth ring animation while keeping the time current.
 
 After editing source files, click **Reload** on the extension card and refresh any open extension pages.
 
@@ -24,10 +24,10 @@ After editing source files, click **Reload** on the extension card and refresh a
 
 Use `example.com` as a custom blocked domain so testing does not require opening a gambling website.
 
-- Save Stop gambling with `example.com` added. Opening it should redirect to Steady before the site loads.
+- Save Stop gambling with `example.com` added. Opening it should redirect to Steady before the site loads. Confirm that Leave this site, the saved next step, and support are available immediately, and the check-in opens only when selected.
 - Select Reduce gambling and the 10-second prototype test setting. Refresh and open a second tab: the deadline must remain the same. Restart Chrome during the pause: its deadline persists.
 - Try the coping action, support link, and optional email draft. Messages are never sent automatically.
-- In Reduce gambling mode, Continue must be unavailable before the deadline; afterward the dial becomes a checkmark and shows a menu with no duration selected. Set a maximum of 1 to 30 minutes in Settings. The menu offers every whole-minute duration up to that maximum. Only the final confirmation opens the site's homepage. The popup applies to the currently active paused website only; there is no website selector or fallback to another tab. Other listed domains remain blocked. At access expiry, open tabs on that site return to Steady. Browser restart revokes temporary access.
+- In Reduce gambling mode, Continue must be unavailable before the deadline; afterward the dial becomes a checkmark and shows a menu with no duration selected. Set a maximum of 1 to 15 minutes in Settings. The menu offers every whole-minute duration up to that maximum. Only the final confirmation opens the site's homepage. The popup applies to the currently active paused website only; there is no website selector or fallback to another tab. Other listed domains remain blocked. At access expiry, open tabs on that site return to Steady. Browser restart revokes temporary access.
 - Repeated attempts on the same domain within 30 minutes count once. Activity records button choices, not verified prevention.
 - Save block mode during temporary access: site tabs should return to Steady.
 - Exclude the test domain and save: it should load normally. Restore it and save to block again.

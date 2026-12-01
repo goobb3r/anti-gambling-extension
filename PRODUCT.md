@@ -38,8 +38,8 @@ The current MVP does not establish a unique market position. More gambling-speci
 ### Current protection flow
 
 - Redirect top-level navigation to listed HTTP(S) gambling domains, including their subdomains. A starter domain list and user-added domains define coverage; users can exclude incorrect matches.
-- Stop Gambling keeps listed sites blocked. Its coping timer ends with a checkmark, a two-second hold after the check is fully visible, and an optional urge check-in. Completing that timer never grants access.
-- Reduce Gambling provides a cooling-off period, followed by an explicit choice of 5, 10, 15, or 30 minutes of access to the site currently being attempted. The default access selection is 10 minutes. Nothing opens automatically.
+- Stop Gambling keeps listed sites blocked. The reminder, exit, next step, and support are available immediately. The user can open the optional urge check-in at any time on the interruption screen or from the popup on the blocked tab.
+- Reduce Gambling provides a cooling-off period followed by an explicit choice of access time for the site currently being attempted. The user can choose any whole-minute duration up to the maximum they set in Settings, with a ceiling of 15 minutes and no preselected duration.
 - The full-page interruption and popup share a stored deadline. Reopening or refreshing does not restart an active pause. A 10-second prototype option exists for testing; it is not an evidence-based recommended delay.
 - Leaving and trying the user's coping action remain available during the interruption. The next-step card appears directly below its action buttons.
 - The optional support-person action opens an email draft for the user to review and send. External support resources are available by selected region. Steady never sends messages automatically.

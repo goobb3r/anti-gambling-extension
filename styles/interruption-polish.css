@@ -67,7 +67,16 @@
     margin-top: 16px;
 }
 
-.urge-checkin h2 {
+.stop-checkin summary {
+    padding-block: 10px;
+    min-height: 44px;
+}
+
+.blocking-screen .stop-checkin {
+    margin-top: 16px;
+}
+
+.stop-checkin .urge-checkin h2 {
     margin-bottom: 12px;
 }
 
@@ -79,14 +88,10 @@
 }
 
 .urge-checkin button {
-    justify-content: space-between;
+    justify-content: flex-start;
     text-align: start;
     min-height: 44px;
     border: 1px solid transparent;
-}
-
-.urge-checkin button .choice-check {
-    opacity: 0;
 }
 
 .urge-checkin button[aria-pressed="true"] {
@@ -96,9 +101,7 @@
     box-shadow: none;
 }
 
-.urge-checkin button[aria-pressed="true"] .choice-check {
-    opacity: 1;
-}
+.checkin-response:empty { display: none; }
 
 .checkin-response {
     font-size: 0.875rem;
