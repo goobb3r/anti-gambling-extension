@@ -92,13 +92,13 @@ try {
   await until(`document.querySelector('#left')?.textContent === '1'`);
   assert.equal(await evaluate(`document.querySelector('#left').textContent`), '1');
   assert.equal(await evaluate(`document.querySelector('#reason').textContent`), 'More time for the people I care about.');
-  assert.equal(await evaluate(`document.querySelectorAll('#chart .chart-column').length`), 7);
+  assert.equal(await evaluate(`document.querySelectorAll('#chart .chart-day').length`), 7);
   assert.equal(await evaluate(`document.querySelectorAll('#recent tr').length`), 1);
   // A fixture outside the seven-day range verifies date filtering in this disposable profile.
   await evaluate(`(async()=>{const {events}=await chrome.storage.local.get('events');events.push({id:'older-fixture',site:'example.org',startedAt:Date.now()-10*86400000,actions:['left']});await chrome.storage.local.set({events});})()`);
   await evaluate(`document.querySelector('#period').value='30';document.querySelector('#period').dispatchEvent(new Event('change'))`);
   await until(`document.querySelector('#left')?.textContent === '2'`);
-  assert.equal(await evaluate(`document.querySelectorAll('#chart .chart-column').length`), 30);
+  assert.equal(await evaluate(`document.querySelectorAll('#chart .chart-day').length`), 30);
   await evaluate(`document.querySelector('#period').value='7';document.querySelector('#period').dispatchEvent(new Event('change'))`);
   await until(`document.querySelector('#left')?.textContent === '1'`);
   await cdp('Emulation.setDeviceMetricsOverride', {width:1440,height:1100,deviceScaleFactor:1,mobile:false});

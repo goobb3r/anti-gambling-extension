@@ -1,5 +1,6 @@
 import {$, request, report, setContactButton, SUPPORT, setButtonLabel} from './ui.js';
 import {CHECKIN_QUESTIONS} from './checkin-questions.js';
+import {renderActivityChart} from './activity-chart.js';
 let state;
 const dateKey = date => `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
 function renderActivity() {
@@ -13,24 +14,7 @@ function renderActivity() {
   $('#continued').textContent = events.filter(e => e.actions.includes('continued')).length;
   const counts = new Map();
   for (const e of events) {const key = dateKey(new Date(e.startedAt)); counts.set(key, (counts.get(key) || 0) + 1);}
-  const maximum = Math.max(1, ...counts.values());
-  $('#chart').classList.toggle('compact-chart', days === 30);
-  $('#chart').replaceChildren();
-  const description = [];
-  for (const [index, date] of dates.entries()) {
-    const count = counts.get(dateKey(date)) || 0;
-    const label = date.toLocaleDateString(undefined, {month:'short', day:'numeric'});
-    description.push(`${label}: ${count}`);
-    const column = document.createElement('div'); column.className = 'chart-column';
-    const plot = document.createElement('div'); plot.className = 'bar-track';
-    const bar = document.createElement('div'); bar.className = `bar${count ? '' : ' zero'}`; bar.style.height = count ? `${count / maximum * 100}%` : '2px';
-    const steppedIn = count === 1 ? '1 time Steady stepped in' : `${count} times Steady stepped in`;
-    column.title = `${label}: ${steppedIn}`;
-    const value = document.createElement('span'); value.className = 'bar-value'; value.textContent = count || ''; bar.append(value); plot.append(bar);
-    const day = document.createElement('span'); day.className = 'day-label'; day.textContent = days === 7 ? date.toLocaleDateString(undefined, {weekday:'short'}) : (index % 5 === 0 || index === days-1 ? date.getDate() : '');
-    column.append(plot, day); $('#chart').append(column);
-  }
-  $('#chart').setAttribute('aria-label', `Times Steady stepped in by day. ${description.join('; ')}`);
+  renderActivityChart($('#chart'), dates.map(date => ({date, count: counts.get(dateKey(date)) || 0})));
   $('#chart-description').textContent = `${dates[0].toLocaleDateString(undefined, {month:'short', day:'numeric'})} – ${today.toLocaleDateString(undefined, {month:'short', day:'numeric'})}`;
   $('#chart-empty').hidden = events.length > 0;
   $('#recent-empty').hidden = events.length > 0; $('#recent-table').hidden = !events.length;

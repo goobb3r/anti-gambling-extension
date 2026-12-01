@@ -88,10 +88,11 @@
                             </section>
                             <section class="panel chart-panel">
                                 <div class="panel-heading">
-                                    <h2>When Steady stepped in</h2>
+                                    <h2 id="chart-heading">When Steady stepped in</h2>
                                 </div>
                                 <p class="caption" id="chart-description"></p>
-                                <div id="chart" class="chart" role="img" aria-label="Loading activity chart"></div>
+                                <p class="sr-only" id="chart-instructions">Use the left and right arrow keys to explore daily interruption counts.</p>
+                                <div id="chart" class="activity-chart" role="group" aria-labelledby="chart-heading" aria-describedby="chart-description chart-instructions"></div>
                                 <p class="chart-empty" id="chart-empty">No interruptions in this period.</p>
                             </section>
                         </section>
