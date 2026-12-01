@@ -1,6 +1,7 @@
 export const STARTER_DOMAINS = [
   'bet365.com', 'betfair.com', 'betmgm.com', 'betrivers.com', 'bovada.lv',
-  'draftkings.com', 'fanduel.com', 'paddypower.com', 'pokerstars.com',
+  'draftkings.com', 'fanduel.com', 'kalshi.com', 'packdraw.com',
+  'paddypower.com', 'pokerstars.com', 'polymarket.com', 'rainbet.com',
   'skybet.com', 'sportsbook.caesars.com', 'stake.com', 'stake.us',
   'unibet.com', 'williamhill.com', '888casino.com'
 ];
