@@ -4,8 +4,7 @@ import {bindUrgeCheckin} from './urge-checkin.js';
 const site = new URLSearchParams(location.search).get('site');
 let state;
 const showCheckin = bindUrgeCheckin($('#stop-checkin'));
-const dial = createAccessFlow($('#cooling'), $('#timer'), {
-  previewCompletionMotion: document.body.hasAttribute('data-preview-completion-motion'),
+const dial = createAccessFlow($('#timer'), {
   getMode: () => state?.settings.mode,
   getMaxAccessMinutes: () => state?.settings.maxAccessMinutes,
   getTarget: async () => ({site, episodeId: state.episodeId}),
@@ -13,7 +12,9 @@ const dial = createAccessFlow($('#cooling'), $('#timer'), {
   onTick: remaining => { if (remaining === 0) updateExplanation(); }
 });
 async function action(name) {
-  if (state?.episodeId) await request('action', {episodeId: state.episodeId, action: name});
+  if (name === 'left' || state?.episodeId) {
+    await request('action', {episodeId: state?.episodeId, action: name, site});
+  }
 }
 function updateExplanation() {
   const {inactive, settings, cooldown} = state;
@@ -24,6 +25,7 @@ function updateExplanation() {
   explanation.dataset.waitingCopy = inactive || blocking ? '' : waitingCopy;
   explanation.querySelector('span').textContent = inactive ? 'Review your plan to see which sites it covers.' :
     blocking ? 'Your plan keeps this site blocked. You can step away now.' :
+    !cooldown ? 'Open this site again to start a new cooling-off period, or leave anytime.' :
     waiting ? waitingCopy : 'Choose how long to access the site, or leave anytime.';
 }
 function tick() {

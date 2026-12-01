@@ -24,13 +24,14 @@ try {
   let worker;
   for (let i = 0; i < 50; i++) {
     targets = await (await fetch(`${endpoint}/json/list`)).json();
-    worker = targets.find(t => t.type === 'service_worker' && t.url.endsWith('/background.js'));
+    worker = targets.find(t => t.type === 'service_worker' && new URL(t.url).pathname === '/scripts/background.js');
     if (worker) break;
     await wait(200);
   }
   if (!worker) throw new Error('The browser did not load the unpacked extension. Use README manual checks.');
-  const extensionRoot = worker.url.replace(/scripts\/background\.js$/, '');
-  const target = targets.find(t => t.type === 'page') || await (await fetch(`${endpoint}/json/new?about:blank`, {method:'PUT'})).json();
+  const extensionRoot = new URL('/', worker.url).href;
+  const target = targets.find(t => t.type === 'page' && t.url === 'about:blank') ||
+    await (await fetch(`${endpoint}/json/new?about:blank`, {method:'PUT'})).json();
   socket = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((resolve, reject) => { socket.addEventListener('open', resolve, {once:true}); socket.addEventListener('error', reject, {once:true}); });
   let nextId = 0;
@@ -121,6 +122,18 @@ try {
   const savedDelay = await evaluate(`chrome.storage.local.get('settings').then(s=>s.settings.minutes*60000)`);
   assert.equal(savedDelay, 10000);
   await until(`document.querySelector('#timer .dial-time')?.textContent === '00:10' || document.querySelector('#timer .dial-time')?.textContent === '00:09'`);
+  assert.equal(await evaluate(`document.querySelector('#timer').getBoundingClientRect().width`), 112);
+  assert.ok(await evaluate(`['#leave', '#activity-button'].every(selector => {
+    const button = document.querySelector(selector);
+    return button.checkVisibility() && button.getBoundingClientRect().height >= 48;
+  })`));
+  await evaluate(`chrome.storage.local.set({cooldown:{until:Date.now()+4000}})`);
+  await evaluate(`document.querySelector('#leave').click()`);
+  await until(`location.pathname.endsWith('/left.html')`);
+  assert.equal(await evaluate(`chrome.storage.local.get('cooldown').then(s=>s.cooldown)`), null);
+  await cdp('Page.navigate', {url:'https://example.com/'});
+  await until(`document.querySelector('#cooling')?.hidden === false`);
+  assert.ok(await evaluate(`chrome.storage.local.get('cooldown').then(s=>s.cooldown.until-Date.now() > 8000)`));
   await wait(10500);
   await until(`document.querySelector('form.access-menu')?.checkVisibility() === true`);
   // Render a half-finished clock in both surfaces from one authoritative deadline.
@@ -134,9 +147,9 @@ try {
   // Start narrow to catch the toolbar's intrinsic-size regression, then emulate its expanded viewport.
   await cdp('Emulation.setDeviceMetricsOverride', {width:240,height:600,deviceScaleFactor:1,mobile:false});
   await until(`document.querySelector('#popup-timer')?.hidden === false`);
-  assert.equal(await evaluate(`document.body.getBoundingClientRect().width`), 520);
-  assert.equal(await evaluate(`document.documentElement.getBoundingClientRect().width`), 520);
-  await cdp('Emulation.setDeviceMetricsOverride', {width:520,height:600,deviceScaleFactor:1,mobile:false});
+  assert.equal(await evaluate(`document.documentElement.getBoundingClientRect().width`), 384);
+  await cdp('Emulation.setDeviceMetricsOverride', {width:384,height:600,deviceScaleFactor:1,mobile:false});
+  assert.equal(await evaluate(`document.querySelector('#popup-timer').getBoundingClientRect().width`), 96);
   assert.equal(await evaluate(`chrome.storage.local.get('cooldown').then(s=>s.cooldown.until)`), deadline);
   assert.equal(await evaluate(`document.querySelector('#popup-timer .dial-progress').getAnimations().length`), 1);
   assert.equal(await evaluate(`document.documentElement.scrollWidth <= innerWidth`), true);
@@ -150,12 +163,9 @@ try {
   await until(`document.querySelector('#popup-timer')?.hidden === false`);
   await until(`document.querySelector('#popup-timer .dial-progress')?.getAnimations().length === 0`);
   await evaluate(`chrome.storage.local.set({cooldown:{until:Date.now()-1000}})`);
-  await until(`document.querySelector('#cooldown-heading')?.textContent === 'You took a moment'`);
-  await until(`document.querySelector('.completion-stage')?.dataset.phase === 'check'`);
-  assert.ok(await evaluate(`document.querySelector('.completion-check').getBoundingClientRect().width > 0`));
-  await wait(1600);
-  assert.equal(await evaluate(`document.querySelector('form.access-menu').hidden`), true, 'reduced motion preserves the two-second hold');
-  await until(`document.querySelector('.access-menu')?.hidden === false`);
+  await until(`document.querySelector('.completion-message')?.textContent === 'Cooling-off period complete'`);
+  assert.equal(await evaluate(`document.querySelector('#popup-timer').hidden`), true);
+  assert.equal(await evaluate(`document.querySelector('form.access-menu').hidden`), false);
   await snapshot('popup-access-preview');
   assert.equal(await evaluate(`document.querySelector('.access-duration').value`), '');
   assert.deepEqual(await evaluate(`Array.from(document.querySelector('.access-duration').options,o=>o.value)`), ['', ...Array.from({length:12}, (_, i) => String(i + 1))]);
@@ -171,11 +181,10 @@ try {
   await until(`document.querySelector('#cooling')?.hidden === false`);
   // Advance the stored deadline to exercise the post-deadline path without a minute-long wait.
   await evaluate(`chrome.storage.local.set({cooldown:{until:Date.now()-1000}})`);
-  await until(`document.querySelector('.completion-stage')?.dataset.phase === 'check'`);
+  await until(`document.querySelector('.completion-message')?.textContent === 'Cooling-off period complete'`);
   assert.equal(await evaluate(`document.querySelector('#timer').hidden`), true);
-  assert.ok(await evaluate(`document.querySelector('.completion-check').getBoundingClientRect().width > 0`));
-  await snapshot('completion-check-preview');
-  await until(`document.querySelector('.access-menu')?.hidden === false`);
+  assert.equal(await evaluate(`document.querySelector('form.access-menu').hidden`), false);
+  await until(`document.querySelector('.access-duration')?.disabled === false`);
   await snapshot('access-preview');
   await evaluate(`document.querySelector('.access-duration').value='5';document.querySelector('.access-duration').dispatchEvent(new Event('change'))`);
   assert.equal(await evaluate(`document.querySelector('.access-destination').textContent`), 'Access to example.com');
@@ -187,6 +196,13 @@ try {
   await until(`document.querySelector('#options')?.textContent === 'Open my plan & activity'`);
   const pausedTabId = await evaluate(`chrome.tabs.create({url:chrome.runtime.getURL('pages/pause.html?site=example.com'),active:true}).then(t=>t.id)`);
   await until(`chrome.storage.local.get('cooldown').then(s=>!!s.cooldown)`);
+  await evaluate(`chrome.storage.local.set({cooldown:{until:Date.now()-1000}})`);
+  await until(`document.querySelector('.access-duration')?.disabled === false && !document.querySelector('form.access-menu').hidden`);
+  await evaluate(`window.close=()=>{};document.querySelector('#popup-leave').click()`);
+  await until(`chrome.tabs.query({}).then(tabs=>tabs.some(t=>t.id===${pausedTabId} && t.url.endsWith('/left.html')))`);
+  assert.equal(await evaluate(`chrome.storage.local.get('cooldown').then(s=>s.cooldown)`), null);
+  await evaluate(`chrome.tabs.update(${pausedTabId},{url:chrome.runtime.getURL('pages/pause.html?site=example.com')})`);
+  await until(`chrome.storage.local.get('cooldown').then(s=>s.cooldown?.until>Date.now())`);
   await evaluate(`chrome.storage.local.set({cooldown:{until:Date.now()-1000}})`);
   await until(`document.querySelector('.access-duration')?.disabled === false && !document.querySelector('form.access-menu').hidden`);
   assert.equal(await evaluate(`document.querySelector('.confirm-access').disabled`), true);

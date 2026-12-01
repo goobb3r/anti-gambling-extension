@@ -53,6 +53,12 @@ test('worker enforces protection across concurrent tabs, expiry, settings and re
   const c = await send('visit', {site: 'example.com'});
   await Promise.all([send('action', {episodeId: c.episodeId, action: 'left'}), send('action', {episodeId: c.episodeId, action: 'left'})]);
   assert.deepEqual(local.events[0].actions, ['left']);
+  assert.equal(local.cooldown, null);
+  await assert.rejects(send('continue', {site: 'example.com', minutes: 5}), /not complete/);
+  const retryTime = Date.now();
+  const retry = await send('visit', {site: 'example.com'});
+  assert.ok(retry.cooldown.until >= retryTime + 60000);
+  assert.equal(retry.episodeId, c.episodeId, 'resetting the timer still groups repeat visits');
 
   local.cooldown.until = Date.now() - 1;
   for (const minutes of [undefined, 0, 2.5, 13]) {
@@ -78,6 +84,11 @@ test('worker enforces protection across concurrent tabs, expiry, settings and re
 
   // Toolbar messages have no sender.tab: use only the explicitly selected paused tab.
   const popupSender = {id:'test', url:'chrome-extension://test/pages/popup.html'};
+  await send('visit', {site:'example.com'});
+  local.cooldown.until = Date.now()-1;
+  await send('clear');
+  await send('action', {site:'example.com', action:'left'}, popupSender);
+  assert.equal(local.cooldown, null, 'the popup can reset a completed timer after activity was cleared');
   for (const minutes of [1, 7, 12]) {
     await send('visit', {site:'example.com'});
     local.cooldown.until = Date.now()-1;

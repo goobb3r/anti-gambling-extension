@@ -76,7 +76,13 @@ async function handle(message, sender) {
       if (!['left', 'activity', 'contact', 'support'].includes(message.action)) throw new Error('Unknown action.');
       const episode = state.events.find(e => e.id === message.episodeId);
       if (episode && !episode.actions.includes(message.action)) episode.actions.push(message.action);
-      await chrome.storage.local.set({events: state.events});
+      const site = message.site ?? episode?.site;
+      const resetCooldown = message.action === 'left' && state.cooldown &&
+        settings.enabled && domainsFor(settings).includes(site);
+      await chrome.storage.local.set({
+        events: state.events,
+        ...(resetCooldown ? {cooldown: null} : {})
+      });
       return {ok: true};
     }
     case 'continue': {

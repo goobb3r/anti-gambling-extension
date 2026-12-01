@@ -2,15 +2,15 @@ import {createCountdown} from './countdown.js';
 import {isAccessDuration} from './core.js';
 import {setButtonLabel} from './ui.js';
 
-export function createAccessFlow(container, timerElement, {getTarget, continueAccess, getMode = () => 'cooldown', getMaxAccessMinutes, onTick = () => {}, previewCompletionMotion = false}) {
-  const stage = document.createElement('div'); stage.className = 'completion-stage'; stage.dataset.phase = 'timer';
+export function createAccessFlow(timerElement, {getTarget, continueAccess, getMode = () => 'cooldown', getMaxAccessMinutes, onTick = () => {}}) {
+  const stage = document.createElement('div'); stage.className = 'completion-stage';
   timerElement.before(stage); stage.append(timerElement);
-  const check = document.createElement('div'); check.className = 'completion-check'; check.hidden = true;
-  check.innerHTML = '<svg class="completion-icon" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="m4 10 4 4 8-8"/></svg>';
+  const status = document.createElement('p');
+  status.className = 'completion-message';
+  status.setAttribute('role', 'status');
   const menu = document.createElement('form'); menu.className = 'access-menu'; menu.hidden = true;
   menu.innerHTML = '<p class="access-destination"></p><label>How long would you like access?<span class="select-field"><select class="access-duration"><option value="" disabled selected>Choose a duration</option></select><svg class="ui-icon select-chevron" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#chevron"></use></svg></span></label><p class="muted">The site will be blocked again when your time ends.</p><button class="confirm-access" type="submit" disabled><span class="button-label">Continue</span><svg class="ui-icon icon-directional" aria-hidden="true" width="20" height="20"><use href="../assets/ui-icons.svg#arrow"></use></svg></button><p class="access-error" role="alert"></p><a class="access-settings" href="settings.html#boundaries" target="_blank" rel="noopener" hidden>Open Settings</a>';
-  const announcement = document.createElement('p'); announcement.className = 'sr-only'; announcement.setAttribute('role', 'status');
-  stage.append(check, menu); container.append(announcement);
+  stage.append(status, menu);
   const duration = menu.querySelector('.access-duration');
   // Native selects may match :focus-visible on pointer clicks. Keep the
   // keyboard ring without drawing an extra box for mouse/touch interaction.
@@ -20,47 +20,14 @@ export function createAccessFlow(container, timerElement, {getTarget, continueAc
   const confirm = menu.querySelector('.confirm-access');
   const error = menu.querySelector('.access-error');
   const settingsLink = menu.querySelector('.access-settings');
-  let completed = false, timeout, target = null, generation = 0;
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const reduced = () => motion.matches;
-  const animations = new Map();
-  const tokens = getComputedStyle(container);
-  const easing = tokens.getPropertyValue('--ease-out').trim() || 'cubic-bezier(0.23, 1, 0.32, 1)';
-  const enterMs = parseFloat(tokens.getPropertyValue('--motion-duration-enter')) || 250;
-  const exitMs = parseFloat(tokens.getPropertyValue('--motion-duration-exit')) || 150;
-  const contentMs = parseFloat(tokens.getPropertyValue('--motion-duration-content')) || 200;
-  function animate(element, frames, duration, {curve = easing, onFinish} = {}) {
-    return new Promise(resolve => {
-      const animation = element.animate(frames, {duration, easing:curve, fill:'both'});
-      // A wall-clock fallback keeps hidden/background tabs from waiting on paint.
-      const settle = () => {
-        if (!animations.delete(animation)) return;
-        clearTimeout(end);
-        // Hide an outgoing view before canceling its filled frames.
-        onFinish?.();
-        animation.cancel();
-        resolve();
-      };
-      const end = setTimeout(settle, duration + 50);
-      animations.set(animation, settle);
-      animation.finished.then(settle, settle);
-    });
-  }
-  function reveal(element) {
-    animate(element, [{opacity:0}, {opacity:1}], contentMs);
-  }
-  motion.addEventListener('change', () => {
-    if (!reduced() || previewCompletionMotion) return;
-    check.removeAttribute('data-tracing');
-    for (const settle of [...animations.values()]) settle();
-  });
-  async function showMenu(version) {
-    if (version !== generation) return;
-    await animate(check, [{opacity:1}, {opacity:0}], exitMs, {onFinish: () => { check.hidden = true; }});
-    if (version !== generation) return;
-    stage.dataset.phase = 'content';
-    menu.hidden = false; stage.classList.add('menu-ready');
-    reveal(menu);
+  let completed = false, target = null, generation = 0;
+  async function finish() {
+    if (completed) return;
+    completed = true;
+    const version = generation;
+    dial.stop();
+    timerElement.hidden = true;
+    status.textContent = 'Cooling-off period complete';
     const maximum = getMaxAccessMinutes();
     const hasMaximum = isAccessDuration(maximum);
     settingsLink.hidden = hasMaximum;
@@ -73,6 +40,7 @@ export function createAccessFlow(container, timerElement, {getTarget, continueAc
     duration.value = '';
     duration.disabled = true;
     updateChoice();
+    menu.hidden = false;
     error.textContent = ''; menu.querySelector('.access-destination').textContent = '';
     try {
       const current = await getTarget();
@@ -89,35 +57,6 @@ export function createAccessFlow(container, timerElement, {getTarget, continueAc
         error.textContent = 'Switch to the paused website and reopen Steady to continue.';
       }
     } catch (err) {if (version === generation) error.textContent = err.message;}
-  }
-  async function finish() {
-    if (completed) return;
-    completed = true;
-    const version = generation;
-    dial.stop();
-    stage.dataset.phase = 'transition';
-    check.toggleAttribute('data-tracing', previewCompletionMotion || !reduced());
-    check.hidden = false;
-    announcement.textContent = 'Your pause is complete. Choose an access time or leave this site.';
-    await Promise.all([
-      animate(timerElement, [{opacity:1}, {opacity:0}], enterMs, {onFinish: () => { timerElement.hidden = true; }}),
-      animate(check, [{opacity:0}, {opacity:1}], enterMs)
-    ]);
-    if (version !== generation) return;
-    stage.dataset.phase = 'check';
-    if (check.hasAttribute('data-tracing')) {
-      // Match the reference's draw, hold, wipe, and blank interval.
-      await animate(check.querySelector('.completion-icon path'), [
-        {strokeDashoffset:1.06, offset:0},
-        {strokeDashoffset:0, offset:0.28},
-        {strokeDashoffset:0, offset:0.54},
-        {strokeDashoffset:-1.06, offset:0.78},
-        {strokeDashoffset:-1.06, offset:1}
-      ], 1175, {curve:'linear'});
-      await showMenu(version);
-      return;
-    }
-    timeout = setTimeout(() => showMenu(version), 2000);
   }
   const dial = createCountdown(timerElement, ms => {onTick(ms); if (ms === 0) finish();});
   function formatDuration(minutes) {
@@ -152,10 +91,8 @@ export function createAccessFlow(container, timerElement, {getTarget, continueAc
     }
   });
   function reset() {
-    generation++; clearTimeout(timeout); completed = false; target = null; dial.stop();
-    for (const settle of [...animations.values()]) settle();
-    check.hidden = true; menu.hidden = true; timerElement.hidden = false;
-    stage.classList.remove('menu-ready'); stage.dataset.phase = 'timer'; announcement.textContent = '';
+    generation++; completed = false; target = null; dial.stop();
+    menu.hidden = true; status.textContent = '';
   }
   return {
     update(until, durationMs) {

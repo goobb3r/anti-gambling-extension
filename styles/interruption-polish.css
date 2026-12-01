@@ -112,43 +112,26 @@
 
 .completion-stage {
     display: grid;
-    place-items: center;
+    justify-items: center;
 }
 
-.completion-stage > * {
-    grid-area: 1 / 1;
-    min-width: 0;
-}
-
-.completion-check {
-    position: relative;
-    display: grid;
-    place-items: center;
-}
-
-.completion-check::before {
-    content: "";
-    position: absolute;
-    /* Match the dial's outer edge: 97 units across its 112-unit SVG. */
-    inset: calc((112 - 97) / 224 * 100%);
-    border: 1px solid var(--line);
-    border-radius: 50%;
-    background: color-mix(in srgb, var(--soft) 35%, transparent);
-}
-
-.completion-icon {
-    position: relative;
-    display: block;
-    width: 64%;
+.completion-stage .countdown-dial {
+    width: min(100%, 7rem);
     height: auto;
-    color: var(--ink);
-    stroke-width: 1.875;
+    aspect-ratio: 1;
+    margin: 0;
 }
 
-.completion-check[data-tracing] .completion-icon path {
-    stroke-dasharray: 1.04 1.08;
-    stroke-dashoffset: 1.06;
+.completion-stage .dial-time { font-size: 1.5rem; }
+.completion-stage .dial-label { margin-top: 3px; }
+.completion-stage .completion-message {
+    justify-self: start;
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.875rem;
+    line-height: 1.4;
 }
+.completion-stage .completion-message:not(:empty) { margin-bottom: 10px; }
 
 /* Toolbar popup. Size the root so Chrome opens the popup at its intended width. */
 .popup-document {
@@ -240,27 +223,9 @@
     line-height: 1.35;
 }
 
-.popup .completion-stage {
-    grid-template-columns: minmax(0, 1fr);
-    min-height: 144px;
-}
-
 .popup-cooling:not(.has-countdown) .completion-stage { display: none; }
 
-.popup .completion-stage.menu-ready {
-    min-height: 0;
-    padding: 0;
-}
-
-.popup .countdown-dial,
-.popup .completion-check {
-    width: 144px;
-    height: 144px;
-    margin: 0;
-}
-
-.popup .dial-time { font-size: 1.875rem; }
-.popup .dial-label { margin-top: 3px; }
+.popup .completion-stage .countdown-dial { width: min(100%, 6rem); }
 
 .popup .access-menu {
     max-width: 100%;
@@ -423,7 +388,7 @@
 .pause-explanation > span,
 .pause-explanation::after { grid-area: 1 / 1; }
 
-/* Reserve the countdown copy’s space so completion stays put on narrow screens. */
+/* Reserve the explanation's space so the actions stay put when the copy changes. */
 .pause-explanation::after {
     content: attr(data-waiting-copy);
     visibility: hidden;
@@ -438,27 +403,17 @@
 
 .blocking-screen .status:empty { display: none; }
 .blocking-screen .status:not(:empty) { margin: 12px 0 0; min-height: 0; }
-.blocking-screen .completion-stage {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    min-height: 0;
-}
-
-.blocking-screen .completion-stage.menu-ready { padding: 0; }
-.blocking-screen .completion-stage :is(.countdown-dial, .completion-check) {
-    width: min(100%, 200px);
-    height: auto;
-    aspect-ratio: 1;
-    margin: 0 auto;
-}
-
-.blocking-screen .dial-time {
-    font-size: clamp(2rem, 4vw, 2.5rem);
+:is(.pause-overview:has(#cooling:not([hidden])), .popup-cooling.has-countdown) .coping-actions > button {
+    min-height: 48px;
     font-weight: 650;
-    font-variant-numeric: tabular-nums;
 }
 
-.blocking-screen .dial-label { font-size: 0.875rem; letter-spacing: 0; }
+:is(.pause-overview:has(#cooling:not([hidden])), .popup-cooling.has-countdown) .coping-actions > button.secondary {
+    background: var(--soft);
+    border-color: var(--line);
+    box-shadow: none;
+}
+
 .blocking-screen .access-menu { max-width: 100%; padding: 16px; }
 
 .blocking-screen :is(.plan, .pause-reminder) {

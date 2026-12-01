@@ -10,14 +10,13 @@ async function currentTarget() {
   if (!tab?.url?.startsWith(chrome.runtime.getURL('pages/pause.html?'))) return null;
   return {site:new URL(tab.url).searchParams.get('site'), targetTabId:tab.id};
 }
-const dial = createAccessFlow($('.popup-cooling'), $('#popup-timer'), {
-  previewCompletionMotion: document.body.hasAttribute('data-preview-completion-motion'),
+const dial = createAccessFlow($('#popup-timer'), {
   getMode: () => latestState?.settings.mode,
   getMaxAccessMinutes: () => latestState?.settings.maxAccessMinutes,
   getTarget: currentTarget,
   continueAccess: async target => {await request('continue', target); window.close();},
   onTick: remaining => {
-    $('#cooldown-heading').textContent = remaining > 0 ? 'Take a moment' : 'You took a moment';
+    $('#cooldown-heading').textContent = 'Take a moment';
     $('#cooldown-message').textContent = remaining > 0 ? 'Your timer keeps running if you close this popup.' :
       'Choose an access time or leave the site.';
   }
@@ -82,7 +81,9 @@ chrome.storage.onChanged.addListener((changes, area) => {
 load().catch(report);
 async function recordAction(action, target) {
   const episode = latestState?.events.find(e => e.site === target?.site);
-  if (episode) await request('action', {episodeId:episode.id, action});
+  if (target && (action === 'left' || episode)) {
+    await request('action', {episodeId:episode?.id, action, site:target.site});
+  }
 }
 $('#popup-leave').addEventListener('click', async () => {
   try {
