@@ -25,22 +25,35 @@ export async function seedDemoData(syncRules) {
   const update = {devDemoSeeded: demo.version};
   // Refresh old samples only when they are still present. Clear Activity should stay cleared.
   if (!devDemoSeeded || recorded.length !== events.length) {
-    const visits = demo.events.slice(0, Math.max(0, 500 - recorded.length))
-      .map(({daysAgo, time, site, actions}, index) => ({
-        id: `demo-${index}`, site, actions, startedAt: sampleDate(daysAgo, time)
-      }));
-    update.events = [...recorded, ...visits].sort((a, b) => b.startedAt - a.startedAt);
-  }
-  if (!devDemoSeeded) {
-    const responses = demo.checkins.map(({daysAgo, time, ...answer}) => ({
+    const responses = devDemoSeeded ? [] : demo.checkins.map(({daysAgo, time, ...answer}) => ({
       ...answer, recordedAt: sampleDate(daysAgo, time)
     }));
+    const linked = new Set(checkins.map(({episodeId}) => episodeId));
+    const savedStarts = new Map(events.map(({id, startedAt}) => [id, startedAt]));
+    const visits = demo.events
+      .map(({daysAgo, time, site, actions, checkin = []}, index) => {
+        const id = `demo-${index}`;
+        // Keep the visit and its saved answers on the same date when refreshing demo data.
+        const startedAt = (linked.has(id) ? savedStarts.get(id) : undefined) ?? sampleDate(daysAgo, time);
+        return {id, site, actions, startedAt, checkin};
+      })
+      .sort((a, b) => b.startedAt - a.startedAt)
+      .slice(0, Math.max(0, 500 - recorded.length))
+      .map(({checkin, ...visit}) => {
+        if (!linked.has(visit.id)) {
+          for (const [questionIndex, answer] of checkin.entries()) {
+            responses.push({...answer, episodeId: visit.id, recordedAt: visit.startedAt + questionIndex * 60000});
+          }
+        }
+        return visit;
+      });
+    update.events = [...recorded, ...visits].sort((a, b) => b.startedAt - a.startedAt);
     update.checkins = [...checkins, ...responses.slice(0, Math.max(0, 500 - checkins.length))]
       .sort((a, b) => b.recordedAt - a.recordedAt);
-    if (!settings) {
-      update.settings = validateSettings(demo.settings);
-      await syncRules(update.settings);
-    }
+  }
+  if (!devDemoSeeded && !settings) {
+    update.settings = validateSettings(demo.settings);
+    await syncRules(update.settings);
   }
   await chrome.storage.local.set(update);
   checked = true;

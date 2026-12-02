@@ -1,5 +1,5 @@
 {
-    "version": 4,
+    "version": 7,
     "settings": {
         "enabled": true,
         "mode": "block",
@@ -13,31 +13,65 @@
         "excludedDomains": []
     },
     "checkins": [
-        {"daysAgo": 1, "time": "19:42", "question": "motivation", "answer": "escape"},
-        {"daysAgo": 1, "time": "19:41", "question": "confidence", "answer": "ready"},
-        {"daysAgo": 1, "time": "19:40", "rating": "mild"},
         {"daysAgo": 4, "time": "22:10", "rating": "moderate"},
         {"daysAgo": 10, "time": "18:30", "rating": "strong"}
     ],
     "events": [
-        {"daysAgo": 1, "time": "19:40", "site": "kalshi.com", "actions": ["checkin-completed", "left"]},
+        {
+            "daysAgo": 1, "time": "19:40", "site": "kalshi.com", "actions": ["checkin-completed", "left"],
+            "checkin": [
+                {"rating": "mild"},
+                {"question": "confidence", "answer": "ready"},
+                {"question": "motivation", "answer": "escape"}
+            ]
+        },
         {"daysAgo": 2, "time": "20:05", "site": "packdraw.com", "actions": ["left"]},
         {"daysAgo": 3, "time": "22:10", "site": "polymarket.com", "actions": ["checkin", "support", "left"]},
         {"daysAgo": 5, "time": "18:25", "site": "stake.com", "actions": ["left"]},
         {"daysAgo": 6, "time": "21:15", "site": "packdraw.com", "actions": ["continued"]},
         {"daysAgo": 6, "time": "18:30", "site": "fanduel.com", "actions": ["left"]},
         {"daysAgo": 7, "time": "21:15", "site": "packdraw.com", "actions": ["continued"]},
-        {"daysAgo": 7, "time": "12:05", "site": "fanduel.com", "actions": ["left"]},
+        {
+            "daysAgo": 7, "time": "12:05", "site": "fanduel.com", "actions": ["checkin-completed", "left"],
+            "checkin": [
+                {"rating": "strong"},
+                {"question": "confidence", "answer": "unsure"},
+                {"question": "motivation", "answer": "escape"}
+            ]
+        },
         {"daysAgo": 8, "time": "19:10", "site": "kalshi.com", "actions": ["continued"]},
-        {"daysAgo": 8, "time": "15:50", "site": "stake.com", "actions": ["left"]},
+        {
+            "daysAgo": 8, "time": "15:50", "site": "stake.com", "actions": ["checkin-completed", "left"],
+            "checkin": [
+                {"rating": "moderate"},
+                {"question": "confidence", "answer": "ready"},
+                {"question": "motivation", "answer": "excitement"}
+            ]
+        },
         {"daysAgo": 9, "time": "20:10", "site": "draftkings.com", "actions": ["continued"]},
         {"daysAgo": 9, "time": "16:25", "site": "polymarket.com", "actions": ["left"]},
         {"daysAgo": 10, "time": "21:25", "site": "rainbet.com", "actions": ["left"]},
-        {"daysAgo": 10, "time": "18:30", "site": "packdraw.com", "actions": ["checkin", "continued"]},
-        {"daysAgo": 11, "time": "17:20", "site": "stake.com", "actions": ["support", "left"]},
+        {
+            "daysAgo": 10, "time": "18:30", "site": "packdraw.com", "actions": ["checkin-completed", "continued"],
+            "checkin": [
+                {"rating": "strong"},
+                {"question": "confidence", "answer": "unsure"}
+            ]
+        },
+        {
+            "daysAgo": 11, "time": "17:20", "site": "stake.com", "actions": ["checkin-completed", "support", "left"],
+            "checkin": [
+                {"rating": "strong"},
+                {"question": "confidence", "answer": "support"},
+                {"question": "motivation", "answer": "money"}
+            ]
+        },
         {"daysAgo": 12, "time": "18:30", "site": "polymarket.com", "actions": ["continued"]},
         {"daysAgo": 12, "time": "11:15", "site": "bet365.com", "actions": []},
-        {"daysAgo": 13, "time": "20:35", "site": "stake.com", "actions": ["left"]},
+        {
+            "daysAgo": 13, "time": "20:35", "site": "stake.com", "actions": ["checkin-completed", "left"],
+            "checkin": [{"rating": "mild"}]
+        },
         {"daysAgo": 15, "time": "16:55", "site": "packdraw.com", "actions": ["continued"]},
         {"daysAgo": 17, "time": "20:05", "site": "bet365.com", "actions": ["left"]},
         {"daysAgo": 18, "time": "17:40", "site": "rainbet.com", "actions": ["support"]},
@@ -45,6 +79,41 @@
         {"daysAgo": 20, "time": "16:10", "site": "draftkings.com", "actions": ["left"]},
         {"daysAgo": 23, "time": "19:30", "site": "rainbet.com", "actions": ["continued"]},
         {"daysAgo": 25, "time": "20:45", "site": "fanduel.com", "actions": ["continued"]},
-        {"daysAgo": 28, "time": "17:25", "site": "packdraw.com", "actions": ["left"]}
+        {"daysAgo": 28, "time": "17:25", "site": "packdraw.com", "actions": ["left"]},
+        {
+            "daysAgo": 1, "time": "21:30", "site": "example.com", "actions": ["checkin-completed", "left"],
+            "checkin": [
+                {"rating": "strong"},
+                {"question": "confidence", "answer": "ready"},
+                {"question": "motivation", "answer": "escape"}
+            ]
+        },
+        {
+            "daysAgo": 2, "time": "21:00", "site": "fanduel.com", "actions": ["checkin-completed", "support", "left"],
+            "checkin": [
+                {"rating": "moderate"},
+                {"question": "confidence", "answer": "support"},
+                {"question": "motivation", "answer": "excitement"}
+            ]
+        },
+        {
+            "daysAgo": 3, "time": "23:05", "site": "draftkings.com", "actions": ["checkin-completed", "left"],
+            "checkin": [{"rating": "mild"}]
+        },
+        {
+            "daysAgo": 5, "time": "20:10", "site": "rainbet.com", "actions": ["checkin-completed", "contact", "left"],
+            "checkin": [
+                {"rating": "strong"},
+                {"question": "confidence", "answer": "support"}
+            ]
+        },
+        {
+            "daysAgo": 6, "time": "18:10", "site": "polymarket.com", "actions": ["checkin-completed", "continued"],
+            "checkin": [
+                {"rating": "moderate"},
+                {"question": "confidence", "answer": "unsure"},
+                {"question": "motivation", "answer": "money"}
+            ]
+        }
     ]
 }
