@@ -4,6 +4,18 @@ import {renderActivityChart} from './activity-chart.js';
 import {activityPeriodBounds, bindActivityPeriod} from './activity-period.js';
 import {bindCheckinRadar} from './checkin-radar.js';
 import {bindDashboardDropdown} from './dashboard-dropdown.js';
+
+if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
+  const scrollRestoration = history.scrollRestoration;
+  history.scrollRestoration = 'manual';
+  window.addEventListener('pageshow', () => {
+    requestAnimationFrame(() => {
+      window.scrollTo({top: 0, left: 0, behavior: 'instant'});
+      history.scrollRestoration = scrollRestoration;
+    });
+  }, {once: true});
+}
+
 let state;
 let recentEvents = [];
 let checkinsByEpisode = new Map();
@@ -196,7 +208,7 @@ function renderRecent(revealMore = false) {
     const revealIndex = index - previouslyShown;
     if (revealIndex >= 0 && revealIndex < 5) {
       row.setAttribute('data-recent-reveal', '');
-      row.style.setProperty('--recent-reveal-delay', `${revealIndex * 40}ms`);
+      row.style.setProperty('--recent-reveal-index', revealIndex);
     }
     const site = document.createElement('td'); site.className = 'site-cell'; site.textContent = event.site;
     const when = document.createElement('td'); when.textContent = new Date(event.startedAt).toLocaleString(undefined, {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'});
