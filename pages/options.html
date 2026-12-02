@@ -209,22 +209,34 @@
                         <div class="checkin-history-header">
                             <div>
                                 <h2 id="checkin-history-heading">Check-in history</h2>
-                                <p class="caption">Share of answers by response. Uses the activity date range.</p>
+                                <p class="caption">Compares the activity date range with the period before it.</p>
                             </div>
-                            <div class="checkin-question">
-                                <label class="sr-only" for="checkin-question">Check-in question</label>
-                                <select id="checkin-question"></select>
+                            <div class="checkin-question dashboard-dropdown">
+                                <span id="checkin-question-caption" class="checkin-question-caption">Question</span>
+                                <button id="checkin-question" class="dashboard-dropdown-trigger static" type="button" aria-labelledby="checkin-question-caption checkin-question-label" aria-expanded="false" aria-controls="checkin-question-options">
+                                    <span id="checkin-question-label"></span>
+                                    <svg class="ui-icon dashboard-dropdown-chevron" aria-hidden="true"><use href="../assets/ui-icons.svg#chevron"></use></svg>
+                                </button>
+                                <div id="checkin-question-options" class="dashboard-dropdown-options" role="group" aria-label="Check-in questions" inert></div>
                             </div>
                         </div>
                         <p id="checkin-chart-status" class="caption" role="status">Loading check-ins…</p>
                         <div id="checkin-chart" class="checkin-chart" hidden>
-                            <svg id="checkin-radar" class="checkin-radar" viewBox="0 0 360 284" aria-hidden="true"></svg>
+                            <div class="checkin-plot">
+                                <svg id="checkin-radar" class="checkin-radar" viewBox="0 0 360 284" aria-hidden="true"></svg>
+                            </div>
                             <table class="checkin-comparison" aria-label="Check-in answer counts and percentages">
                                 <thead>
                                     <tr>
                                         <th scope="col">Response</th>
-                                        <th scope="col" class="checkin-current">Selected period</th>
-                                        <th scope="col" class="checkin-previous">Previous period</th>
+                                        <th scope="col" class="checkin-current">
+                                            <span class="checkin-period-label">Selected period</span>
+                                            <span class="checkin-period-dates" id="checkin-selected-dates"></span>
+                                        </th>
+                                        <th scope="col" class="checkin-previous">
+                                            <span class="checkin-period-label">Previous period</span>
+                                            <span class="checkin-period-dates" id="checkin-previous-dates"></span>
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody id="checkin-comparison"></tbody>
@@ -233,8 +245,11 @@
                         </div>
                         <details class="activity-help checkin-entries">
                             <summary id="individual-checkin-responses">
-                                Individual responses
-                                <svg class="ui-icon" aria-hidden="true"><use href="../assets/ui-icons.svg#chevron"></use></svg>
+                                <span>Individual responses</span>
+                                <span class="checkin-entries-meta">
+                                    <span id="checkin-saved-count" hidden></span>
+                                    <svg class="ui-icon" aria-hidden="true"><use href="../assets/ui-icons.svg#chevron"></use></svg>
+                                </span>
                             </summary>
                             <div class="checkin-entries-content">
                                 <p id="checkin-history-status" role="status">Loading check-ins…</p>

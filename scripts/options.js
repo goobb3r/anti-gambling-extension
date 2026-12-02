@@ -239,6 +239,7 @@ async function load() {
 async function loadCheckins() {
   const status = $('#checkin-history-status');
   const list = $('#checkin-history-list');
+  const savedCount = $('#checkin-saved-count');
   try {
     const checkins = await request('checkin-history');
     const dateFormat = new Intl.DateTimeFormat(undefined, {dateStyle: 'medium'});
@@ -257,12 +258,15 @@ async function loadCheckins() {
       return row;
     }));
     list.hidden = checkins.length === 0;
+    savedCount.textContent = `${number.format(checkins.length)} saved`;
+    savedCount.hidden = checkins.length === 0;
     status.textContent = checkins.length ? 'All saved responses, latest first.' : 'No check-ins recorded yet.';
     checkinRadar.update(checkins);
     checkinsByEpisode = Map.groupBy(checkins.filter(checkin => checkin.episodeId), checkin => checkin.episodeId);
     if (state) renderRecent();
   } catch {
     list.hidden = true;
+    savedCount.hidden = true;
     status.textContent = 'Check-in history couldn’t load. Refresh the page to try again.';
     checkinRadar.update(null);
     checkinsByEpisode.clear();

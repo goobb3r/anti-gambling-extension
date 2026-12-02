@@ -1,9 +1,12 @@
 import {activityPeriodBounds} from './activity-period.js';
 import {CHECKIN_QUESTIONS} from './checkin-questions.js';
+import {bindDashboardDropdown} from './dashboard-dropdown.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const RADIUS = 94;
 const percent = new Intl.NumberFormat(undefined, {style: 'percent', maximumFractionDigits: 1});
+const dateFormat = new Intl.DateTimeFormat(undefined, {month: 'short', day: 'numeric'});
+const dateFormatWithYear = new Intl.DateTimeFormat(undefined, {month: 'short', day: 'numeric', year: 'numeric'});
 
 function svg(tag, attributes, text) {
   const node = document.createElementNS(SVG_NS, tag);
@@ -13,10 +16,12 @@ function svg(tag, attributes, text) {
 }
 
 function drawRadar(graphic, axes, series) {
-  graphic.setAttribute('viewBox', axes.length === 3 ? '0 0 360 228' : '0 0 360 284');
-  function point(index, proportion) {
+  const fourAxes = axes.length === 4;
+  const radius = fourAxes ? 74 : RADIUS;
+  graphic.setAttribute('viewBox', fourAxes ? '0 -8 360 292' : '0 -8 360 236');
+  function point(index, proportion, distance = radius) {
     const angle = index * 2 * Math.PI / axes.length;
-    return [180 + Math.sin(angle) * proportion * RADIUS, 141 - Math.cos(angle) * proportion * RADIUS];
+    return [180 + Math.sin(angle) * proportion * distance, 141 - Math.cos(angle) * proportion * distance];
   }
   const rings = [0.25, 0.5, 0.75, 1].map(proportion => svg('polygon', {
     class: 'radar-grid', points: axes.map((_, index) => point(index, proportion).join(',')).join(' ')
@@ -26,16 +31,20 @@ function drawRadar(graphic, axes, series) {
     return svg('line', {class: 'radar-grid', x1: 180, y1: 141, x2: x, y2: y});
   });
   const labels = axes.map(([_, label], index) => {
-    const [x, y] = point(index, 1.24);
+    const sideLabel = fourAxes && index % 2 === 1;
+    const [x, y] = point(index, 1, radius + (sideLabel ? 10 : 24));
+    const wrapAt = sideLabel ? 9 : 12;
     const words = label.split(' ');
     const lines = [''];
     for (const word of words) {
       const last = lines.at(-1);
-      if (last && last.length + word.length >= 15) lines.push(word);
+      if (last && last.length + word.length + 1 > wrapAt) lines.push(word);
       else lines[lines.length - 1] = last ? `${last} ${word}` : word;
     }
-    const text = svg('text', {class: 'radar-label', x, y: y - (lines.length - 1) * 7, 'text-anchor': 'middle', 'dominant-baseline': 'middle'});
-    lines.forEach((line, lineIndex) => text.append(svg('tspan', {x, dy: lineIndex ? 14 : 0}, line)));
+    const lineHeight = 18;
+    const anchor = sideLabel ? (index === 1 ? 'start' : 'end') : 'middle';
+    const text = svg('text', {class: 'radar-label', x, y: y - (lines.length - 1) * lineHeight / 2, 'text-anchor': anchor, 'dominant-baseline': 'middle'});
+    lines.forEach((line, lineIndex) => text.append(svg('tspan', {x, dy: lineIndex ? lineHeight : 0}, line)));
     return text;
   });
   const plots = series.filter(({total}) => total).map(({name, total, counts}) => {
@@ -51,17 +60,34 @@ function drawRadar(graphic, axes, series) {
 }
 
 export function bindCheckinRadar(getRange) {
-  const question = document.querySelector('#checkin-question');
+  const questionTrigger = document.querySelector('#checkin-question');
+  const questionLabel = document.querySelector('#checkin-question-label');
+  const questionMenu = document.querySelector('#checkin-question-options');
   const status = document.querySelector('#checkin-chart-status');
   const chart = document.querySelector('#checkin-chart');
   const graphic = document.querySelector('#checkin-radar');
   const table = document.querySelector('#checkin-comparison');
   const totals = document.querySelector('#checkin-totals');
+  const selectedDates = document.querySelector('#checkin-selected-dates');
+  const previousDates = document.querySelector('#checkin-previous-dates');
   let responses;
 
-  for (const [key, definition] of Object.entries(CHECKIN_QUESTIONS)) {
-    question.add(new Option(definition.label, key));
+  for (const [key, {label}] of Object.entries(CHECKIN_QUESTIONS)) {
+    const choice = document.createElement('button');
+    choice.type = 'button';
+    choice.className = 'static';
+    choice.dataset.question = key;
+    choice.setAttribute('aria-pressed', String(key === 'urge'));
+    choice.textContent = label;
+    questionMenu.append(choice);
   }
+  const questionDropdown = bindDashboardDropdown(questionTrigger, questionMenu, choice => {
+    const changed = choice !== questionDropdown.selected;
+    questionLabel.textContent = choice.textContent;
+    questionDropdown.select(choice);
+    if (changed) render();
+  });
+  questionLabel.textContent = questionDropdown.selected.textContent;
 
   function render() {
     if (responses === undefined) return;
@@ -71,7 +97,8 @@ export function bindCheckinRadar(getRange) {
       status.textContent = 'Check-in chart couldn’t load. Refresh the page to try again.';
       return;
     }
-    const axes = Object.entries(CHECKIN_QUESTIONS[question.value].options);
+    const question = questionDropdown.selected.dataset.question;
+    const axes = Object.entries(CHECKIN_QUESTIONS[question].options);
     const range = getRange();
     const {previousStart, endExclusive} = activityPeriodBounds(range);
     const now = Date.now();
@@ -81,7 +108,7 @@ export function bindCheckinRadar(getRange) {
     for (const response of responses) {
       const {question: key = 'urge', answer, rating, recordedAt} = response;
       const value = answer ?? rating;
-      if (key !== question.value || !Object.hasOwn(current.counts, value) ||
+      if (key !== question || !Object.hasOwn(current.counts, value) ||
           !Number.isFinite(recordedAt) || recordedAt < previousStart || recordedAt >= endExclusive || recordedAt > now) continue;
       const period = recordedAt < range.start ? previous : current;
       period.counts[value]++;
@@ -94,7 +121,12 @@ export function bindCheckinRadar(getRange) {
     }
     status.hidden = true;
     chart.hidden = false;
-    drawRadar(graphic, axes, [previous, current]);
+    const priorEnd = new Date(range.start);
+    priorEnd.setDate(priorEnd.getDate() - 1);
+    const format = previousStart.getFullYear() === new Date(now).getFullYear() ? dateFormat : dateFormatWithYear;
+    selectedDates.textContent = format.formatRange(range.start, range.end);
+    previousDates.textContent = format.formatRange(previousStart, priorEnd);
+    drawRadar(graphic, axes, [current, previous]);
     table.replaceChildren();
     for (const [key, label] of axes) {
       const row = table.insertRow();
@@ -103,8 +135,18 @@ export function bindCheckinRadar(getRange) {
       heading.textContent = label;
       row.append(heading);
       for (const period of [current, previous]) {
+        const cell = row.insertCell();
+        if (!period.total) {
+          cell.textContent = '—';
+          continue;
+        }
         const count = period.counts[key];
-        row.insertCell().textContent = period.total ? `${count} (${percent.format(count / period.total)})` : '—';
+        const countLabel = document.createElement('strong');
+        countLabel.textContent = count;
+        const share = document.createElement('span');
+        share.className = 'checkin-share';
+        share.textContent = `(${percent.format(count / period.total)})`;
+        cell.append(countLabel, ' ', share);
       }
     }
     totals.replaceChildren();
@@ -116,6 +158,5 @@ export function bindCheckinRadar(getRange) {
     for (const period of [current, previous]) row.insertCell().textContent = period.total;
   }
 
-  question.addEventListener('change', render);
   return {render, update(records) {responses = records; render();}};
 }
