@@ -70,11 +70,7 @@ export function bindUrgeCheckin(disclosure, saveAnswer, {allowExtra = false, onO
   doneHeading.setAttribute('aria-describedby', confirmation.id);
   const nextStep = document.createElement('p');
   nextStep.className = 'checkin-response';
-  const restart = document.createElement('button');
-  restart.type = 'button';
-  restart.className = 'secondary';
-  restart.textContent = 'Check in again';
-  done.append(doneHeading, confirmation, nextStep, restart);
+  done.append(doneHeading, confirmation, nextStep);
   panel.append(privacy, ...questions.map(({section}) => section), done);
   disclosure.append(panel);
 
@@ -156,11 +152,6 @@ export function bindUrgeCheckin(disclosure, saveAnswer, {allowExtra = false, onO
     display(index);
   }
 
-  restart.addEventListener('click', () => {
-    if (busy) return;
-    reset();
-    questions[0].heading.focus({preventScroll: true});
-  });
   disclosure.querySelector('summary').addEventListener('click', () => {
     if (!disclosure.open && !disclosure.hidden) onOpen?.();
   });
