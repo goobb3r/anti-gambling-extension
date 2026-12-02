@@ -37,7 +37,7 @@ export function bindActivityCalendar(panel, onApply) {
     weekdays.append(day);
   }
 
-  function render(focusDay = false) {
+  function render(focusDay = false, monthDirection = '') {
     const visibleYear = cursor.getFullYear();
     const visibleMonth = cursor.getMonth();
     const first = new Date(visibleYear, visibleMonth, 1);
@@ -84,21 +84,27 @@ export function bindActivityCalendar(panel, onApply) {
       }
       rows.push(row);
     }
+    if (monthDirection) grid.dataset.monthMotion = monthDirection;
+    else grid.removeAttribute('data-month-motion');
     grid.replaceChildren(...rows);
     if (focusDay) activeDay.focus({preventScroll: true});
   }
 
-  function moveTo(date, focusDay = false) {
+  function moveTo(date, focusDay = false, monthDirection = '') {
     cursor = date < earliest ? earliest : date > today ? today : date;
-    render(focusDay);
+    render(focusDay, monthDirection);
   }
 
-  function moveMonth(offset) {
-    moveTo(new Date(cursor.getFullYear(), cursor.getMonth() + offset, 1));
+  function moveMonth(offset, event) {
+    const button = event.currentTarget;
+    const hadFocus = button === document.activeElement;
+    const direction = event.detail > 0 ? (offset < 0 ? 'previous' : 'next') : '';
+    moveTo(new Date(cursor.getFullYear(), cursor.getMonth() + offset, 1), false, direction);
+    if (hadFocus && button.disabled) (offset < 0 ? next : previous).focus({preventScroll: true});
   }
 
-  previous.addEventListener('click', () => moveMonth(-1));
-  next.addEventListener('click', () => moveMonth(1));
+  previous.addEventListener('click', event => moveMonth(-1, event));
+  next.addEventListener('click', event => moveMonth(1, event));
   for (const control of [year, month]) {
     control.addEventListener('change', () => {
       moveTo(new Date(Number(year.value), Number(month.value), 1));
@@ -128,8 +134,8 @@ export function bindActivityCalendar(panel, onApply) {
     start = end = null;
     render(true);
   });
-  apply.addEventListener('click', () => {
-    if (end) onApply({start, end, days: dayNumber(end) - dayNumber(start) + 1});
+  apply.addEventListener('click', event => {
+    if (end) onApply({start, end, days: dayNumber(end) - dayNumber(start) + 1}, event);
   });
 
   return function open(appliedRange) {

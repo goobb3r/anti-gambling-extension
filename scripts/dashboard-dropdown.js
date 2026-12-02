@@ -19,14 +19,21 @@ export function bindDashboardDropdown(trigger, menu, onChoose, secondPanel = nul
   }
 
   const isOpen = () => trigger.getAttribute('aria-expanded') === 'true';
+  picker.addEventListener('click', event => {
+    picker.toggleAttribute('data-dropdown-motion', event.detail > 0);
+  }, {capture: true});
   trigger.addEventListener('click', () => show(isOpen() ? null : menu));
   picker.addEventListener('focusout', event => {
     if (isOpen() && event.relatedTarget && !picker.contains(event.relatedTarget)) show(null);
   });
   document.addEventListener('pointerdown', event => {
-    if (isOpen() && !picker.contains(event.target)) show(null);
+    if (isOpen() && !picker.contains(event.target)) {
+      picker.setAttribute('data-dropdown-motion', '');
+      show(null);
+    }
   });
   picker.addEventListener('keydown', event => {
+    picker.removeAttribute('data-dropdown-motion');
     if (event.defaultPrevented) return;
     if (event.key === 'Escape' && isOpen()) {
       event.preventDefault();
@@ -48,7 +55,7 @@ export function bindDashboardDropdown(trigger, menu, onChoose, secondPanel = nul
   });
   menu.addEventListener('click', event => {
     const choice = event.target.closest('button');
-    if (choice) onChoose(choice);
+    if (choice) onChoose(choice, event);
   });
 
   return {show, select, get selected() {return selected;}};

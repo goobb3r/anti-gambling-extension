@@ -17,14 +17,10 @@ export function bindActivityPeriod(onChange) {
   const menu = document.querySelector('#period-options');
   const calendar = document.querySelector('#custom-period');
   let custom = null;
-  const openCalendar = bindActivityCalendar(calendar, range => {
-    custom = range;
-    apply(menu.lastElementChild);
-  });
-  const dropdown = bindDashboardDropdown(trigger, menu, choice => {
+  const openCalendar = bindActivityCalendar(calendar, (range, event) => apply(menu.lastElementChild, event, range));
+  const dropdown = bindDashboardDropdown(trigger, menu, (choice, event) => {
     if (choice.dataset.days) {
-      custom = null;
-      apply(choice);
+      apply(choice, event);
     } else {
       dropdown.show(calendar);
       openCalendar(custom);
@@ -41,13 +37,17 @@ export function bindActivityPeriod(onChange) {
     return {start, end, days};
   }
 
-  function apply(choice) {
+  function apply(choice, event, selectedRange = null) {
+    const before = range();
+    custom = selectedRange;
     dropdown.select(choice);
     label.textContent = custom ? dateFormat.formatRange(custom.start, custom.end) : choice.textContent;
     const fullLabel = custom ? new Intl.DateTimeFormat(undefined, {dateStyle: 'medium'}).formatRange(custom.start, custom.end) : '';
     if (custom) trigger.setAttribute('aria-label', `Activity period, ${fullLabel}`);
     else trigger.removeAttribute('aria-label');
-    onChange();
+    const after = range();
+    const changed = before.start.getTime() !== after.start.getTime() || before.end.getTime() !== after.end.getTime();
+    onChange(changed && event.detail > 0);
   }
 
   return range;

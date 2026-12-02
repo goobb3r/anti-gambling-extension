@@ -42,7 +42,7 @@ function smoothLine(points) {
   return line;
 }
 
-export function renderActivityChart(chart, days, metrics, pinnedDay, onDaySelect) {
+export function renderActivityChart(chart, days, metrics, pinnedDay, onDaySelect, revealSeries = false) {
   const activeIndex = chart.contains(document.activeElement) ? Number(document.activeElement.dataset.day) : -1;
   const maximum = Math.max(1, ...days.map(({counts}) => counts.interruptions));
   const step = axisStep(maximum);
@@ -86,6 +86,15 @@ export function renderActivityChart(chart, days, metrics, pinnedDay, onDaySelect
   mask.append(svg('rect', {...maskBounds, fill: `url(#${fadeId})`}));
   defs.append(fade, mask);
   const series = svg('g', {class: 'chart-series', mask: `url(#${maskId})`});
+  const selection = `${+days[0].date}/${+days.at(-1).date}/${metrics.join(',')}`;
+  const previousSeries = chart.querySelector('.chart-series');
+  series.dataset.selection = selection;
+  if (revealSeries && previousSeries && previousSeries.dataset.selection !== selection) {
+    series.setAttribute('data-reveal', '');
+    if (previousSeries.getAnimations().some(animation => animation.transitionProperty === 'opacity')) {
+      series.style.setProperty('--chart-series-start', getComputedStyle(previousSeries).opacity);
+    }
+  }
   const trends = [];
   const revealAreas = !chart.hasAttribute('data-area-revealed') && days.some(({counts}) => counts.interruptions > 0);
   if (revealAreas) chart.setAttribute('data-area-revealed', '');
@@ -122,8 +131,9 @@ export function renderActivityChart(chart, days, metrics, pinnedDay, onDaySelect
   const sweep = element('div', 'chart-sweep');
   sweep.setAttribute('aria-hidden', 'true');
   sweep.hidden = true;
+  const sweepGuide = element('span', 'chart-sweep-guide');
   const sweepCard = element('div', 'chart-sweep-card');
-  sweep.append(element('span', 'chart-sweep-guide'), sweepCard);
+  sweep.append(sweepGuide, sweepCard);
   const last = points.at(-1);
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let sweepX = last.x;
@@ -153,10 +163,11 @@ export function renderActivityChart(chart, days, metrics, pinnedDay, onDaySelect
   }
 
   function drawSweep() {
-    const split = `${sweepX / PLOT_WIDTH * 100}%`;
-    fullStop.setAttribute('offset', split);
-    dimStop.setAttribute('offset', split);
-    sweep.style.setProperty('--sweep-x', split);
+    const split = sweepX / PLOT_WIDTH * 100;
+    fullStop.setAttribute('offset', `${split}%`);
+    dimStop.setAttribute('offset', `${split}%`);
+    sweepGuide.style.transform = `translateX(${split}cqw)`;
+    sweepCard.style.setProperty('--card-x', `${split}cqw`);
     const nextDot = points.findIndex(({x}) => x > sweepX);
     const boundary = nextDot === -1 ? points.length : nextDot;
     for (let index = Math.min(firstDimmed, boundary); index < Math.max(firstDimmed, boundary); index++) {
@@ -173,6 +184,7 @@ export function renderActivityChart(chart, days, metrics, pinnedDay, onDaySelect
 
   function animateSweep(time) {
     frame = 0;
+    if (!plot.isConnected) return;
     const remaining = targetX - sweepX;
     const elapsed = previousTime ? time - previousTime : 1000 / 60;
     const settled = reducedMotion.matches || Math.abs(remaining) < 2;

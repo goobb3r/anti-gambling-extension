@@ -15,7 +15,7 @@ function svg(tag, attributes, text) {
   return node;
 }
 
-function drawRadar(graphic, axes, series) {
+function drawRadar(graphic, axes, series, revealSeries) {
   const fourAxes = axes.length === 4;
   const radius = fourAxes ? 74 : RADIUS;
   graphic.setAttribute('viewBox', fourAxes ? '0 -8 360 292' : '0 -8 360 236');
@@ -50,6 +50,7 @@ function drawRadar(graphic, axes, series) {
   const plots = series.filter(({total}) => total).map(({name, total, counts}) => {
     const vertices = axes.map(([key], index) => point(index, counts[key] / total));
     const group = svg('g', {class: `radar-series checkin-${name}`});
+    group.toggleAttribute('data-reveal', revealSeries);
     group.append(svg('polygon', {points: vertices.map(vertex => vertex.join(',')).join(' ')}));
     for (const [index, [x, y]] of vertices.entries()) {
       if (counts[axes[index][0]]) group.append(svg('circle', {cx: x, cy: y, r: 3.5}));
@@ -81,15 +82,15 @@ export function bindCheckinRadar(getRange) {
     choice.textContent = label;
     questionMenu.append(choice);
   }
-  const questionDropdown = bindDashboardDropdown(questionTrigger, questionMenu, choice => {
+  const questionDropdown = bindDashboardDropdown(questionTrigger, questionMenu, (choice, event) => {
     const changed = choice !== questionDropdown.selected;
     questionLabel.textContent = choice.textContent;
     questionDropdown.select(choice);
-    if (changed) render();
+    if (changed) render(event.detail > 0);
   });
   questionLabel.textContent = questionDropdown.selected.textContent;
 
-  function render() {
+  function render(revealSeries = false) {
     if (responses === undefined) return;
     chart.hidden = true;
     status.hidden = false;
@@ -126,7 +127,7 @@ export function bindCheckinRadar(getRange) {
     const format = previousStart.getFullYear() === new Date(now).getFullYear() ? dateFormat : dateFormatWithYear;
     selectedDates.textContent = format.formatRange(range.start, range.end);
     previousDates.textContent = format.formatRange(previousStart, priorEnd);
-    drawRadar(graphic, axes, [current, previous]);
+    drawRadar(graphic, axes, [current, previous], revealSeries);
     table.replaceChildren();
     for (const [key, label] of axes) {
       const row = table.insertRow();

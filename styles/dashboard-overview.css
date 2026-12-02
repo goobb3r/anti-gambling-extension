@@ -1,10 +1,16 @@
 /* Approved Option A composition, using the existing slate/lavender theme. */
+.dashboard {
+    --motion-duration-reveal: 420ms;
+    --motion-duration-emphasis: 450ms;
+}
 .dashboard main { max-width: var(--workspace-width); padding: var(--workspace-top) var(--workspace-gutter) 24px; }
 .dashboard .page-heading h1 { margin: 0; }
 .dashboard .button { border-radius: var(--radius-control); font-weight: 600; min-height: 44px; padding: 11px 18px; box-shadow: none; }
 .dashboard .button.secondary { color: var(--ink); border: 1px solid var(--line); background: var(--surface); }
-.dashboard .button:hover { filter: none; background: #30364e; color: white; }
-.dashboard .button.secondary:hover { background: var(--soft); color: var(--ink); }
+@media (hover: hover) and (pointer: fine) {
+    .dashboard .button:hover { filter: none; background: #30364e; color: white; }
+    .dashboard .button.secondary:hover { background: var(--soft); color: var(--ink); }
+}
 .dashboard .setup-notice { background: var(--soft); border-color: var(--line); border-radius: var(--radius-surface); }
 .dashboard .plan-overview {
     display: grid;
@@ -80,34 +86,46 @@
     border-radius: var(--radius-control);
     background: var(--surface);
     box-shadow: var(--shadow-surface);
-    transform-origin: top center;
+    transform-origin: top right;
     opacity: 0;
     visibility: hidden;
-    transform: translateY(-10px) scale(0.95);
 }
 .dashboard-dropdown-options:not([inert]),
-.period-calendar:not([inert]) { opacity: 1; visibility: visible; transform: none; }
+.period-calendar:not([inert]) { opacity: 1; visibility: visible; }
 .dashboard-dropdown .dashboard-dropdown-options button {
     border-color: transparent;
     text-align: start;
     white-space: nowrap;
+    transition: none;
 }
 .dashboard-dropdown .dashboard-dropdown-options button:focus-visible { outline-offset: -3px; }
+[data-dropdown-motion] :is(.dashboard-dropdown-options, .period-calendar) {
+    transition: opacity var(--motion-duration-exit) var(--ease-out),
+        transform var(--motion-duration-exit) var(--ease-out),
+        visibility 0s var(--motion-duration-exit);
+}
+[data-dropdown-motion] :is(.dashboard-dropdown-options, .period-calendar):not([inert]) {
+    transition-duration: var(--motion-duration-enter), var(--motion-duration-enter), 0s;
+    transition-delay: 0s;
+}
 @media (prefers-reduced-motion: no-preference) {
-    .dashboard-dropdown-chevron { transition: transform 200ms ease-in-out; }
-    .dashboard-dropdown-options, .period-calendar { transition: opacity 200ms ease-out, transform 200ms ease-out, visibility 0s 200ms; }
-    .dashboard-dropdown-options:not([inert]), .period-calendar:not([inert]) { transition-delay: 0s; }
-    .dashboard-dropdown-options:not([inert]) button { animation: dashboard-option-enter 200ms ease-out backwards; }
-    .dashboard-dropdown-options:not([inert]) button:nth-child(2) { animation-delay: 30ms; }
-    .dashboard-dropdown-options:not([inert]) button:nth-child(3) { animation-delay: 60ms; }
-    .dashboard-dropdown-options:not([inert]) button:nth-child(4) { animation-delay: 90ms; }
-    .dashboard-dropdown-options:not([inert]) button:nth-child(5) { animation-delay: 120ms; }
-    .dashboard-dropdown-options:not([inert]) button:nth-child(6) { animation-delay: 150ms; }
-
-    @keyframes dashboard-option-enter {
-        from { opacity: 0; transform: translateX(-20px); }
-        to { opacity: 1; transform: none; }
+    .dashboard-dropdown { --dropdown-option-stagger: 120ms; }
+    [data-dropdown-motion] .dashboard-dropdown-chevron {
+        transition: transform var(--motion-duration-content) ease-in-out;
     }
+    :is(.dashboard-dropdown-options, .period-calendar)[inert] { transform: translateY(-10px) scale(0.95); }
+    .dashboard-dropdown-options[inert] > button { opacity: 0; transform: translateX(-12px); }
+    [data-dropdown-motion] .dashboard-dropdown-options > button {
+        transition: opacity var(--motion-duration-exit) var(--ease-out), transform var(--motion-duration-exit) var(--ease-out);
+    }
+    [data-dropdown-motion] .dashboard-dropdown-options:not([inert]) > button {
+        transition-duration: var(--motion-duration-enter);
+        transition-delay: calc(var(--dropdown-option-index, 0) * var(--dropdown-option-stagger));
+    }
+    .dashboard-dropdown-options > :nth-child(2) { --dropdown-option-index: 1; }
+    .dashboard-dropdown-options > :nth-child(3) { --dropdown-option-index: 2; }
+    .dashboard-dropdown-options > :nth-child(4) { --dropdown-option-index: 3; }
+    .dashboard-dropdown-options > :nth-child(5) { --dropdown-option-index: 4; }
 }
 .period-calendar {
     z-index: 6;
@@ -178,6 +196,7 @@
 .dashboard :is([data-metric="continued"], [data-series="continued"]) { --series-color: #a04050; }
 .dashboard button.metric {
     position: relative;
+    isolation: isolate;
     display: flex;
     flex-direction: column;
     align-items: start;
@@ -193,27 +212,35 @@
     transition: none;
 }
 .dashboard .metric[aria-pressed="true"] { border-color: var(--series-color, var(--bar)); }
+.dashboard .metric::before,
+.dashboard .metric::after {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--motion-duration-emphasis) var(--ease-out);
+}
+.dashboard .metric::after {
+    content: '';
+    background: color-mix(in srgb, var(--series-color, var(--bar)) 14%, transparent);
+}
+.dashboard .metric[aria-pressed="true"]::after { opacity: 1; }
+.dashboard .metric:not(:disabled):not(:focus-visible):active::after { opacity: 0.55; transition-duration: var(--motion-duration-exit); }
+.dashboard .metric:focus-visible::after { transition: none; }
 @media (hover: hover) and (pointer: fine) {
-    .dashboard .metric::after {
+    .dashboard .metric::before {
         content: '';
-        position: absolute;
-        inset: 0;
-        border-radius: inherit;
-        box-shadow: var(--shadow-control-hover);
-        opacity: 0;
-        pointer-events: none;
-        transition: opacity var(--motion-duration-exit) var(--ease-out);
-    }
-    .dashboard .metric:not(:disabled):hover {
-        z-index: 1;
         background: var(--surface);
+        box-shadow: var(--shadow-control-hover);
     }
+    .dashboard .metric:not(:disabled):hover { z-index: 1; }
     .dashboard .metric:not(:disabled):not([aria-pressed="true"]):hover { border-color: var(--line); }
-    .dashboard .metric:not(:disabled):hover::after { opacity: 1; }
+    .dashboard .metric:not(:disabled):hover::before { opacity: 1; }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .dashboard button.metric { transition: transform var(--motion-duration-exit) var(--ease-out); }
-    .dashboard .metric:not(:disabled):hover { transform: scale(1.02); }
+    .dashboard .metric:not(:disabled):not(:focus-visible):hover { transform: scale(1.03); }
 }
 .dashboard .metric-label { color: var(--ink); font-size: 0.875rem; font-weight: 600; line-height: 1.4; }
 .dashboard .metric-label::before {
@@ -325,6 +352,11 @@
     vector-effect: non-scaling-stroke;
 }
 .chart-plot[data-multiple] .chart-area { opacity: 0.48; }
+.chart-series[data-reveal] { transition: opacity var(--motion-duration-emphasis) var(--ease-out); }
+
+@starting-style {
+    .chart-series[data-reveal] { opacity: var(--chart-series-start, 0.45); }
+}
 
 @media (prefers-reduced-motion: no-preference) {
     .chart-area-enter { animation: chart-area-reveal 420ms var(--ease-out); }
@@ -332,6 +364,11 @@
     @keyframes chart-area-reveal {
         from { clip-path: inset(0 100% 0 0); }
         to { clip-path: inset(0); }
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    @starting-style {
+        .chart-series[data-reveal] { opacity: var(--chart-series-start, 0.8); }
     }
 }
 
@@ -389,14 +426,14 @@
 .chart-plot[data-multiple] .chart-sweep { --sweep-card-bottom: 2.25rem; }
 .chart-sweep-guide {
     position: absolute;
-    inset: var(--sweep-card-bottom) auto 0 var(--sweep-x);
+    inset: var(--sweep-card-bottom) auto 0 0;
     border-left: 1px dotted color-mix(in srgb, var(--bar) 45%, transparent);
 }
 .chart-sweep-card {
     position: absolute;
     bottom: calc(100% - var(--sweep-card-bottom));
-    left: clamp(var(--tooltip-half), var(--sweep-x), 100% - var(--tooltip-half));
-    transform: translateX(-50%);
+    left: 0;
+    transform: translateX(calc(clamp(var(--tooltip-half), var(--card-x, 0cqw), 100cqw - var(--tooltip-half)) - 50%));
     opacity: 0;
 }
 .chart-sweep-card.is-visible { opacity: 1; }
@@ -489,6 +526,7 @@
     .chart-trend[data-series="left"] { stroke-dasharray: 6 3; }
     .chart-trend[data-series="continued"] { stroke-dasharray: 2 4; }
     .dashboard .metric[aria-pressed="true"] { border-color: Highlight; }
+    .dashboard .metric::after { content: none; }
     .chart-series { mask: none; }
     .chart-area { display: none; }
 }
@@ -502,6 +540,19 @@
 .dashboard .support-links #add-contact { padding: 9px 12px; border: 1px solid var(--line); border-radius: var(--radius-control); }
 .dashboard .recent-panel { margin-bottom: 20px; }
 .dashboard .recent-panel .panel-heading { margin-bottom: 16px; flex-wrap: wrap; }
+.recent-visit[data-recent-reveal] { transition: opacity var(--motion-duration-exit) var(--ease-out); }
+@starting-style {
+    .recent-visit[data-recent-reveal] { opacity: 0.8; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .recent-visit[data-recent-reveal] {
+        transition: opacity var(--motion-duration-enter) var(--ease-out), transform var(--motion-duration-enter) var(--ease-out);
+        transition-delay: var(--recent-reveal-delay);
+    }
+    @starting-style {
+        .recent-visit[data-recent-reveal] { opacity: 0.5; transform: translateY(8px); }
+    }
+}
 .dashboard .recent-day-filter {
     display: flex;
     flex-wrap: wrap;
@@ -552,6 +603,13 @@
 }
 .dashboard .recent-visit:has(.recent-checkin-toggle[aria-expanded="true"]) td { border-bottom: 0; }
 .dashboard .recent-checkin-details td { padding-block-start: 0; }
+.recent-checkin-details[data-disclosure-motion] {
+    transition: opacity var(--motion-duration-enter) var(--ease-out), display var(--motion-duration-enter) allow-discrete;
+}
+.recent-checkin-details[hidden] { opacity: 0; }
+@starting-style {
+    .recent-checkin-details[data-disclosure-motion]:not([hidden]) { opacity: 0; }
+}
 .recent-checkin-answers,
 .recent-checkin-note {
     margin: 0;
@@ -571,6 +629,33 @@
 .dashboard .activity-help-content { max-width: 78ch; padding: 0 20px 20px; color: var(--muted); line-height: 1.65; }
 .dashboard .activity-help p { margin: 0; }
 .dashboard .activity-help p + p { margin-top: 10px; }
+@supports (interpolate-size: allow-keywords) and (interactivity: inert) and selector(details::details-content) {
+    .dashboard .activity-help::details-content {
+        block-size: 0;
+        overflow: clip;
+        opacity: 0;
+    }
+    .dashboard .activity-help[open]::details-content { block-size: auto; opacity: 1; }
+    .dashboard .activity-help:not([open])::details-content { interactivity: inert; }
+    .dashboard .activity-help[data-disclosure-motion]::details-content {
+        transition: opacity var(--motion-duration-enter) var(--ease-out);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .dashboard .activity-help::details-content { interpolate-size: allow-keywords; }
+        .dashboard .activity-help[data-disclosure-motion]::details-content {
+            transition: block-size var(--motion-duration-enter) var(--ease-out),
+                opacity var(--motion-duration-enter) var(--ease-out),
+                content-visibility var(--motion-duration-enter) allow-discrete;
+        }
+        .activity-help[data-disclosure-motion] > :is(.activity-help-content, .checkin-entries-content) {
+            transition: transform var(--motion-duration-enter) var(--ease-out);
+        }
+        .activity-help:not([open]) > :is(.activity-help-content, .checkin-entries-content) {
+            transform: translateY(-8px);
+        }
+    }
+}
 .dashboard .checkin-history { margin-bottom: 12px; container-type: inline-size; }
 .checkin-history-header {
     display: flex;
@@ -618,6 +703,17 @@
 .radar-series.checkin-previous polygon { fill: none; stroke-dasharray: 5 4; }
 .radar-series circle { fill: var(--surface); stroke: var(--radar-series); stroke-width: 2; }
 .radar-series circle, .radar-series polygon, .radar-grid { vector-effect: non-scaling-stroke; }
+.radar-series[data-reveal] { transition: opacity var(--motion-duration-reveal) var(--ease-out); }
+@starting-style {
+    .radar-series[data-reveal] { opacity: 0.45; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .radar-series[data-reveal] { transition-duration: var(--motion-duration-exit); }
+
+    @starting-style {
+        .radar-series[data-reveal] { opacity: 0.8; }
+    }
+}
 .dashboard .checkin-comparison th, .dashboard .checkin-comparison td { padding: 10px; }
 .dashboard .checkin-comparison tbody th { background: transparent; border-bottom: 1px solid var(--line); }
 .checkin-comparison th:not(:first-child), .checkin-comparison td { text-align: end; }
@@ -667,8 +763,21 @@
     .checkin-comparison thead th:first-child { width: 37%; }
 }
 @media (prefers-reduced-motion: no-preference) {
-    .radar-series { transform-origin: 180px 141px; animation: checkin-radar-enter 320ms var(--ease-out) both; }
-    @keyframes checkin-radar-enter { from { opacity: 0; transform: scale(0.84); } }
+    .recent-checkin-toggle[data-disclosure-motion] svg,
+    .checkin-entries[data-disclosure-motion] .checkin-entries-meta .ui-icon {
+        transition: transform var(--motion-duration-exit) var(--ease-out);
+    }
+    .recent-checkin-details[data-disclosure-motion] :is(.recent-checkin-answers, .recent-checkin-note) {
+        transition: transform var(--motion-duration-enter) var(--ease-out);
+    }
+    .recent-checkin-details[data-disclosure-motion][hidden] :is(.recent-checkin-answers, .recent-checkin-note) {
+        transform: translateY(-8px);
+    }
+    @starting-style {
+        .recent-checkin-details[data-disclosure-motion]:not([hidden]) :is(.recent-checkin-answers, .recent-checkin-note) {
+            transform: translateY(-8px);
+        }
+    }
 }
 @media (forced-colors: active) {
     .radar-grid { stroke: GrayText; }
@@ -723,9 +832,74 @@
 .dashboard .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .dashboard .skip-link { position: fixed; top: 12px; left: 12px; transform: translateY(-200%); z-index: 10; padding: 12px; background: var(--ink); color: white; }
 .dashboard .skip-link:focus { transform: none; }
+
+.dashboard :is(.page-heading, .plan-overview > *, .activity-overview) {
+    opacity: 1;
+    transition: opacity var(--motion-duration-exit) var(--ease-out);
+}
+.dashboard main:focus-within :is(.page-heading, .plan-overview > *, .activity-overview) { transition: none; }
+@starting-style {
+    .dashboard :is(.page-heading, .plan-overview > *, .activity-overview) { opacity: 0.85; }
+}
+
+.dashboard :is(.setup-notice, .recent-day-filter, .empty-state, #recent-day-empty, #calendar-days[data-month-motion] > tr) {
+    opacity: 1;
+    transition: opacity var(--motion-duration-exit) var(--ease-out);
+}
+.dashboard:has(:focus-visible) :is(.recent-day-filter, .empty-state, #recent-day-empty) { transition: none; }
+@starting-style {
+    .dashboard :is(.setup-notice, .recent-day-filter, .empty-state, #recent-day-empty, #calendar-days[data-month-motion] > tr) { opacity: 0.8; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .dashboard .app-shell .nav-item:not(.selected) { position: relative; isolation: isolate; }
+    .dashboard .app-shell .nav-item:not(.selected):hover { background-color: transparent; }
+    .dashboard .nav-item:not(.selected)::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: inherit;
+        background: var(--soft);
+        opacity: 0;
+        transition: opacity var(--motion-duration-content) var(--ease-out);
+    }
+    .dashboard .nav-item:hover::before { opacity: 1; }
+    .dashboard .nav-item:focus-visible::before { transition: none; }
+}
 @media (prefers-reduced-motion: no-preference) {
-    .dashboard main { animation: overview-enter 250ms ease-out both; }
-    @keyframes overview-enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .dashboard :is(.page-heading, .plan-overview > *, .activity-overview) {
+        transform: none;
+        transition: opacity var(--motion-duration-reveal) var(--ease-out), transform var(--motion-duration-reveal) var(--ease-out);
+        transition-delay: var(--overview-enter-delay, 0ms);
+    }
+    .dashboard .plan-overview > :first-child { --overview-enter-delay: 55ms; }
+    .dashboard .plan-overview > :nth-child(2) { --overview-enter-delay: 110ms; }
+    .dashboard .plan-overview > :last-child { --overview-enter-delay: 165ms; }
+    .dashboard .activity-overview { --overview-enter-delay: 220ms; }
+    @starting-style {
+        .dashboard :is(.page-heading, .plan-overview > *, .activity-overview) { opacity: 0; transform: translateY(14px); }
+    }
+
+    .dashboard :is(.setup-notice, .recent-day-filter, .empty-state, #recent-day-empty, #calendar-days[data-month-motion] > tr) {
+        transform: none;
+        transition: opacity var(--motion-duration-enter) var(--ease-out), transform var(--motion-duration-enter) var(--ease-out);
+    }
+    @starting-style {
+        .dashboard :is(.setup-notice, .recent-day-filter, .empty-state, #recent-day-empty) { opacity: 0; transform: translateY(8px); }
+        .dashboard #calendar-days[data-month-motion="previous"] > tr { opacity: 0; transform: translateX(-12px); }
+        .dashboard #calendar-days[data-month-motion="next"] > tr { opacity: 0; transform: translateX(12px); }
+    }
+
+    .dashboard .button:not(.static) {
+        transition: scale var(--motion-duration-exit) var(--ease-out), background-color var(--motion-duration-exit) ease,
+            opacity var(--motion-duration-exit) ease;
+    }
+    .dashboard .button:not(.static):not(:disabled):not([aria-disabled="true"]):not(:focus-visible):active { scale: 0.95; }
+    .dashboard .button:focus-visible { transition: none; }
+    .dashboard button.metric { transition: transform var(--motion-duration-emphasis) var(--ease-out); }
+    .dashboard .metric:not(:disabled):not(:focus-visible):active { transform: scale(0.97); transition-duration: var(--motion-duration-exit); }
+    .dashboard .metric:focus-visible { transition: none; }
 }
 @media (max-width: 1200px) {
     .dashboard .plan-overview { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); }
