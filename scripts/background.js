@@ -23,6 +23,15 @@ async function readState() {
 async function grants() {
   return (await chrome.storage.session.get('grants')).grants || {};
 }
+const pausedVisitKey = tabId => `paused-visit:${tabId}`;
+async function checkinEpisode(events, {site, episodeId, targetTabId}) {
+  // The popup needs the paused tab's visit, even if the same site has a newer visit.
+  if (!episodeId && Number.isInteger(targetTabId)) {
+    const key = pausedVisitKey(targetTabId);
+    episodeId = (await chrome.storage.session.get(key))[key];
+  }
+  return events.find(event => event.id === episodeId && event.site === site);
+}
 async function syncGrants(settings) {
   const active = await grants();
   for (const [site, until] of Object.entries(active)) {
@@ -62,7 +71,7 @@ async function handle(message, sender) {
       return checkins;
     }
     case 'checkin': {
-      const {site, episodeId, question = 'urge', answer = message.rating, completed} = message;
+      const {site, question = 'urge', answer = message.rating, completed} = message;
       const skippedFinal = completed === true && question === 'motivation' && answer === null;
       if (typeof question !== 'string' || !Object.hasOwn(CHECKIN_QUESTIONS, question) ||
           (!skippedFinal && (typeof answer !== 'string' || !Object.hasOwn(CHECKIN_QUESTIONS[question].options, answer)))) {
@@ -74,19 +83,19 @@ async function handle(message, sender) {
       if (question !== 'urge' && (!settings.extendedCheckin || new URL(sender.url).pathname !== '/pages/pause.html')) {
         throw new Error('Extra check-in questions are unavailable here.');
       }
+      const episode = await checkinEpisode(state.events, message);
       const changes = {};
       if (!skippedFinal) {
         const {checkins = []} = await chrome.storage.local.get('checkins');
         const recordedAt = Date.now();
-        checkins.unshift(question === 'urge' ? {rating: answer, recordedAt} : {question, answer, recordedAt});
+        const response = question === 'urge' ? {rating: answer, recordedAt} : {question, answer, recordedAt};
+        if (episode) response.episodeId = episode.id;
+        checkins.unshift(response);
         changes.checkins = checkins.slice(0, 500);
       }
-      if (completed === true) {
-        const episode = state.events.find(event => event.site === site && (!episodeId || event.id === episodeId));
-        if (episode && !episode.actions.includes('checkin-completed')) {
-          episode.actions.push('checkin-completed');
-          changes.events = state.events;
-        }
+      if (completed === true && episode && !episode.actions.includes('checkin-completed')) {
+        episode.actions.push('checkin-completed');
+        changes.events = state.events;
       }
       if (Object.keys(changes).length) await chrome.storage.local.set(changes);
       return {ok: true};
@@ -105,11 +114,15 @@ async function handle(message, sender) {
         state.cooldown = {until: Date.now() + settings.minutes * 60000};
       }
       await chrome.storage.local.set({events: state.events, cooldown: state.cooldown});
+      if (Number.isInteger(sender.tab?.id)) {
+        await chrome.storage.session.set({[pausedVisitKey(sender.tab.id)]: episode.id});
+      }
       return {...state, episodeId: episode.id};
     }
     case 'action': {
       if (!['left', 'checkin', 'contact', 'support'].includes(message.action)) throw new Error('Unknown action.');
-      const episode = state.events.find(e => e.id === message.episodeId);
+      const episode = message.action === 'checkin' ? await checkinEpisode(state.events, message) :
+        state.events.find(e => e.id === message.episodeId);
       if (episode && !episode.actions.includes(message.action)) episode.actions.push(message.action);
       const site = message.site ?? episode?.site;
       const resetCooldown = message.action === 'left' && state.cooldown &&
@@ -174,6 +187,7 @@ chrome.runtime.onStartup.addListener(() => serial(async () => {
   await chrome.storage.session.set({grants: {}});
   await syncRules((await readState()).settings);
 }));
+chrome.tabs.onRemoved.addListener(tabId => serial(() => chrome.storage.session.remove(pausedVisitKey(tabId))));
 chrome.alarms.onAlarm.addListener(alarm => {
   if (alarm.name === 'access-expiry') serial(async () => {
     const {settings} = await readState();

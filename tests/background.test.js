@@ -11,6 +11,7 @@ function storage(data) {
   return {
     async get(keys) { return Object.fromEntries((Array.isArray(keys) ? keys : [keys]).filter(k => data[k] !== undefined).map(k => [k, clone(data[k])])); },
     async set(values) { Object.assign(data, clone(values)); },
+    async remove(key) { delete data[key]; },
     async clear() { for (const key of Object.keys(data)) delete data[key]; },
     async setAccessLevel() {}
   };
@@ -23,7 +24,8 @@ globalThis.chrome = {
     async getDynamicRules() { return clone(dynamicRules); }, async updateDynamicRules({addRules}) { dynamicRules = clone(addRules); },
     async getSessionRules() { return clone(sessionRules); }, async updateSessionRules({addRules}) { sessionRules = clone(addRules); }
   },
-  tabs: {async create(value) { tabs.push({id: tabs.length + 1, ...value}); }, async query() { return clone(tabs); }, async update(id, value) { updates.push({id, ...value}); const tab = tabs.find(t => t.id === id); if (tab) Object.assign(tab, value); }},
+  tabs: {async create(value) { tabs.push({id: tabs.length + 1, ...value}); }, async query() { return clone(tabs); }, async update(id, value) { updates.push({id, ...value}); const tab = tabs.find(t => t.id === id); if (tab) Object.assign(tab, value); },
+    onRemoved: {addListener: f => listeners.tabRemoved = f}},
   alarms: {async clear(name) { return alarms.delete(name); }, async create(name, value) { alarms.set(name, value); }, onAlarm: {addListener: f => listeners.alarm = f}}
 };
 await import('../scripts/background.js');
@@ -143,12 +145,13 @@ test('check-in opens, answers and completion leave protection state intact', asy
   await assert.rejects(send('action', {episodeId, site, action: 'activity'}), /Unknown action/);
   const started = Date.now();
   await Promise.all([
-    send('checkin', {site, rating: 'mild'}),
+    send('checkin', {site, episodeId, rating: 'mild'}),
     send('checkin', {site, episodeId, answer: 'strong', completed: true}),
-    send('checkin', {site, answer: 'strong', completed: true}, popup)
+    send('checkin', {site, targetTabId: sender.tab.id, answer: 'strong', completed: true}, popup)
   ]);
   assert.deepEqual(local.events[0].actions, ['checkin', 'checkin-completed']);
   assert.deepEqual(local.checkins.map(entry => entry.rating), ['strong', 'strong', 'mild']);
+  assert.ok(local.checkins.every(entry => entry.episodeId === episodeId));
   assert.ok(local.checkins.every(({recordedAt}) => recordedAt >= started && recordedAt <= Date.now()));
   assert.deepEqual(local.cooldown, cooldown);
   await assert.rejects(send('checkin', {site, rating: 'invalid'}), /Choose a valid check-in answer/);
@@ -159,21 +162,45 @@ test('check-in opens, answers and completion leave protection state intact', asy
   await send('save', {settings: {...DEFAULTS, customDomains: [site]}});
   await send('checkin', {site, rating: 'moderate'});
   assert.equal(local.checkins[0].rating, 'moderate');
+  assert.equal(local.checkins[0].episodeId, undefined);
   assert.equal(local.cooldown, null);
   const extra = {site, question: 'confidence', answer: 'unsure'};
   await assert.rejects(send('checkin', extra), /unavailable here/);
   await send('save', {settings: {...DEFAULTS, customDomains: [site], extendedCheckin: true}});
   const extendedVisit = await send('visit', {site});
   await assert.rejects(send('checkin', extra, popup), /unavailable here/);
-  await send('checkin', extra);
+  await send('checkin', {...extra, episodeId: extendedVisit.episodeId});
   assert.deepEqual(local.events[0].actions, []);
   await send('checkin', {site, episodeId: extendedVisit.episodeId, question: 'motivation', answer: null, completed: true});
   assert.deepEqual(local.events[0].actions, ['checkin-completed']);
-  await send('checkin', {site, question: 'motivation', answer: 'escape'});
+  await send('checkin', {site, episodeId: extendedVisit.episodeId, question: 'motivation', answer: 'escape'});
   const history = await send('checkin-history');
   assert.deepEqual(history.map(({question, answer, rating}) => [question, answer ?? rating]), [
     ['motivation', 'escape'], ['confidence', 'unsure'], [undefined, 'moderate']
   ]);
+  assert.deepEqual(history.map(({episodeId}) => episodeId), [extendedVisit.episodeId, extendedVisit.episodeId, undefined]);
   await send('reset');
   assert.equal(local.checkins, undefined);
+});
+
+test('a popup check-in is linked to its paused tab even when the same site has a newer visit', async t => {
+  const site = 'example.com';
+  await send('save', {settings: {...DEFAULTS, customDomains: [site]}});
+  const earlier = Date.now() - 31 * 60000;
+  const clock = t.mock.method(Date, 'now', () => earlier);
+  const oldVisit = await send('visit', {site});
+  clock.mock.restore();
+  const newVisit = await send('visit', {site}, {...sender, tab: {id: 2}});
+  assert.notEqual(oldVisit.episodeId, newVisit.episodeId);
+
+  const popup = {id: 'test', url: 'chrome-extension://test/pages/popup.html'};
+  await send('action', {site, targetTabId: sender.tab.id, action: 'checkin'}, popup);
+  await send('checkin', {site, targetTabId: sender.tab.id, answer: 'strong', completed: true}, popup);
+  assert.deepEqual(local.events.map(({actions}) => actions), [[], ['checkin', 'checkin-completed']]);
+  assert.equal(local.checkins[0].episodeId, oldVisit.episodeId);
+
+  listeners.tabRemoved(sender.tab.id);
+  await send('state');
+  assert.equal(session[`paused-visit:${sender.tab.id}`], undefined);
+  await send('reset');
 });

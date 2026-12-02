@@ -6,6 +6,8 @@ import {bindCheckinRadar} from './checkin-radar.js';
 import {bindDashboardDropdown} from './dashboard-dropdown.js';
 let state;
 let recentEvents = [];
+let checkinsByEpisode = new Map();
+const expandedCheckins = new Set();
 let recentDay = null;
 let clearChartDay;
 let selectedMetric = null;
@@ -76,6 +78,78 @@ function renderActivity() {
   renderRecent();
 }
 
+function renderCheckinAnswer({question = 'urge', answer, rating}) {
+  const definition = CHECKIN_QUESTIONS[question];
+  const entry = document.createElement('div');
+  entry.className = 'checkin-history-entry';
+  const questionLabel = document.createElement('span');
+  questionLabel.className = 'checkin-history-question';
+  questionLabel.textContent = definition.label;
+  const label = document.createElement('strong');
+  label.className = 'checkin-history-answer';
+  label.textContent = definition.options[answer ?? rating];
+  entry.append(questionLabel, label);
+  return entry;
+}
+
+function renderVisitCheckin(episodeId, label, answers = []) {
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'choice recent-checkin-toggle static';
+  toggle.dataset.action = 'checkin-completed';
+  toggle.id = `recent-checkin-${episodeId}`;
+  const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  const glyph = document.createElementNS(icon.namespaceURI, 'use');
+  icon.setAttribute('aria-hidden', 'true');
+  glyph.setAttribute('href', '../assets/ui-icons.svg#chevron');
+  icon.append(glyph);
+  toggle.append(label, icon);
+
+  const details = document.createElement('tr');
+  details.className = 'recent-checkin-details';
+  details.id = `recent-answers-${episodeId}`;
+  const cell = document.createElement('td');
+  cell.colSpan = 3;
+  if (answers.length) {
+    const list = document.createElement('ul');
+    list.className = 'recent-checkin-answers';
+    list.setAttribute('aria-label', 'Saved check-in answers');
+    for (const answer of answers.toReversed()) {
+      const item = document.createElement('li');
+      item.append(renderCheckinAnswer(answer));
+      list.append(item);
+    }
+    cell.append(list);
+  } else {
+    const note = document.createElement('p');
+    note.className = 'caption recent-checkin-note';
+    const historyLink = document.createElement('a');
+    historyLink.href = '#individual-checkin-responses';
+    historyLink.textContent = 'View saved responses in Check-in history';
+    historyLink.addEventListener('click', () => {
+      const history = $('#individual-checkin-responses').closest('details');
+      history.open = true;
+    });
+    note.append('Linked answers are unavailable for this visit. ', historyLink);
+    cell.append(note);
+  }
+  details.append(cell);
+  toggle.setAttribute('aria-controls', details.id);
+  function setExpanded(expanded) {
+    details.inert = !expanded;
+    details.hidden = !expanded;
+    toggle.setAttribute('aria-expanded', String(expanded));
+  }
+  setExpanded(expandedCheckins.has(episodeId));
+  toggle.addEventListener('click', () => {
+    const expanded = details.hidden;
+    if (expanded) expandedCheckins.add(episodeId);
+    else expandedCheckins.delete(episodeId);
+    setExpanded(expanded);
+  });
+  return {toggle, details};
+}
+
 function renderRecent() {
   const selectedDay = recentDay ? dateKey(recentDay) : null;
   const entries = selectedDay ? recentEvents.filter(event => dateKey(new Date(event.startedAt)) === selectedDay) : recentEvents;
@@ -93,7 +167,9 @@ function renderRecent() {
     shown < total ? `Latest ${number.format(shown)} of ${number.format(total)}` : `Latest ${number.format(shown)}`;
   const count = $('#recent-count');
   if (count.textContent !== text) count.textContent = text;
-  $('#recent').replaceChildren();
+  const body = $('#recent');
+  const focusedId = body.contains(document.activeElement) ? document.activeElement.id : null;
+  body.replaceChildren();
   const labels = {
     left: 'Left the site',
     checkin: 'Opened check-in',
@@ -101,24 +177,36 @@ function renderRecent() {
     contact: 'Opened an email draft',
     support: 'Opened a support page',
     continued: 'Continued onto the site',
-    paused: 'No choice recorded'
+    paused: 'No action recorded'
   };
   for (const event of entries.slice(0, shown)) {
     const row = document.createElement('tr');
+    row.className = 'recent-visit';
     const site = document.createElement('td'); site.className = 'site-cell'; site.textContent = event.site;
     const when = document.createElement('td'); when.textContent = new Date(event.startedAt).toLocaleString(undefined, {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'});
     const choices = document.createElement('td');
     const completedCheckin = event.actions.includes('checkin-completed');
     const actions = event.actions.filter(name => name !== 'activity' && !(completedCheckin && name === 'checkin'));
+    const answers = checkinsByEpisode.get(event.id);
+    let details;
     for (const name of actions.length ? actions : ['paused']) {
+      if (name === 'checkin-completed') {
+        const disclosure = renderVisitCheckin(event.id, labels[name], answers);
+        choices.append(disclosure.toggle);
+        details = disclosure.details;
+        continue;
+      }
       const chip = document.createElement('span');
       chip.className = 'choice';
       chip.dataset.action = name;
-      chip.textContent = Object.hasOwn(labels, name) ? labels[name] : 'Recorded choice';
+      chip.textContent = Object.hasOwn(labels, name) ? labels[name] : 'Recorded action';
       choices.append(chip);
     }
-    row.append(site, when, choices); $('#recent').append(row);
+    row.append(site, when, choices);
+    body.append(row);
+    if (details) body.append(details);
   }
+  if (focusedId) (document.getElementById(focusedId) ?? $('#recent-heading')).focus({preventScroll: true});
 }
 
 function clearRecentDay() {
@@ -155,18 +243,9 @@ async function loadCheckins() {
     const checkins = await request('checkin-history');
     const dateFormat = new Intl.DateTimeFormat(undefined, {dateStyle: 'medium'});
     const timeFormat = new Intl.DateTimeFormat(undefined, {timeStyle: 'short'});
-    list.replaceChildren(...checkins.map(({question = 'urge', answer, rating, recordedAt}) => {
-      const definition = CHECKIN_QUESTIONS[question];
+    list.replaceChildren(...checkins.map(checkin => {
+      const {recordedAt} = checkin;
       const row = document.createElement('li');
-      const entry = document.createElement('div');
-      entry.className = 'checkin-history-entry';
-      const questionLabel = document.createElement('span');
-      questionLabel.className = 'checkin-history-question';
-      questionLabel.textContent = definition.label;
-      const label = document.createElement('strong');
-      label.className = 'checkin-history-answer';
-      label.textContent = definition.options[answer ?? rating];
-      entry.append(questionLabel, label);
       const time = document.createElement('time');
       time.dateTime = new Date(recordedAt).toISOString();
       const dateLabel = document.createElement('span');
@@ -174,16 +253,20 @@ async function loadCheckins() {
       const timeLabel = document.createElement('span');
       timeLabel.textContent = timeFormat.format(recordedAt);
       time.append(dateLabel, ' ', timeLabel);
-      row.append(entry, time);
+      row.append(renderCheckinAnswer(checkin), time);
       return row;
     }));
     list.hidden = checkins.length === 0;
     status.textContent = checkins.length ? 'All saved responses, latest first.' : 'No check-ins recorded yet.';
     checkinRadar.update(checkins);
+    checkinsByEpisode = Map.groupBy(checkins.filter(checkin => checkin.episodeId), checkin => checkin.episodeId);
+    if (state) renderRecent();
   } catch {
     list.hidden = true;
     status.textContent = 'Check-in history couldn’t load. Refresh the page to try again.';
     checkinRadar.update(null);
+    checkinsByEpisode.clear();
+    if (state) renderRecent();
   }
 }
 const activityRange = bindActivityPeriod(() => {
