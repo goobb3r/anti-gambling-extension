@@ -142,8 +142,9 @@
                                     <h2 id="chart-heading">When Steady stepped in</h2>
                                 </div>
                                 <p class="caption" id="chart-description"></p>
-                                <p class="sr-only" id="chart-instructions">Use the left and right arrow keys to explore daily interruption counts.</p>
+                                <p class="sr-only" id="chart-instructions">Use the left and right arrow keys to explore daily counts. Press Enter or Space to select a day. Press Escape to clear it.</p>
                                 <div id="chart" class="activity-chart" role="group" aria-labelledby="chart-heading" aria-describedby="chart-description chart-instructions"></div>
+                                <p class="caption chart-selection-help">Select a day to filter Recent activity.</p>
                                 <p class="chart-empty" id="chart-empty">No interruptions in this period.</p>
                             </section>
                         </section>
@@ -155,9 +156,9 @@
                             <a id="add-contact" class="resource-link" href="settings.html#support-settings">Add a support person's email</a>
                         </section>
                     </div>
-                    <section class="panel recent-panel">
+                    <section class="panel recent-panel" id="recent-activity" aria-labelledby="recent-heading">
                         <div class="panel-heading">
-                            <h2>Recent activity</h2>
+                            <h2 id="recent-heading" tabindex="-1">Recent activity</h2>
                             <div id="recent-limit-picker" class="dashboard-dropdown" hidden>
                                 <button id="recent-limit" class="dashboard-dropdown-trigger static" type="button" aria-expanded="false" aria-controls="recent-limit-options">
                                     <span class="sr-only">Recent activity rows </span><span id="recent-count" aria-live="polite"></span>
@@ -172,11 +173,16 @@
                                 </div>
                             </div>
                         </div>
+                        <div id="recent-day-filter" class="recent-day-filter" hidden>
+                            <p class="caption" id="recent-day-label" role="status"></p>
+                            <button class="button secondary" id="clear-recent-day" type="button">Clear day filter</button>
+                        </div>
                         <div id="recent-empty" class="empty-state">
                             <h3>No recent activity</h3>
                             <p>You can set up protection without visiting a gambling site.</p>
                             <a href="settings.html">Review your protection settings</a>
                         </div>
+                        <p class="caption" id="recent-day-empty" hidden>No interruptions recorded on this day.</p>
                         <div class="table-wrap" id="recent-table" hidden>
                             <table>
                                 <thead>

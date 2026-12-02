@@ -6,7 +6,10 @@ import {bindCheckinRadar} from './checkin-radar.js';
 import {bindDashboardDropdown} from './dashboard-dropdown.js';
 let state;
 let recentEvents = [];
+let recentDay = null;
+let clearChartDay;
 const dateKey = date => `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+const recentDateFormat = new Intl.DateTimeFormat(undefined, {dateStyle: 'medium'});
 const percentage = new Intl.NumberFormat(undefined, {
   style: 'percent', minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: 'exceptZero'
 });
@@ -52,7 +55,12 @@ function renderActivity() {
   renderMetrics(events, previousEvents, days);
   const counts = new Map();
   for (const e of events) {const key = dateKey(new Date(e.startedAt)); counts.set(key, (counts.get(key) || 0) + 1);}
-  renderActivityChart($('#chart'), dates.map(date => ({date, count: counts.get(dateKey(date)) || 0})));
+  if (recentDay && (recentDay < start || recentDay > end)) recentDay = null;
+  clearChartDay = renderActivityChart($('#chart'), dates.map(date => ({date, count: counts.get(dateKey(date)) || 0})),
+    recentDay, date => {
+      recentDay = date;
+      renderRecent();
+    });
   const year = start.getFullYear() === new Date(now).getFullYear() ? undefined : 'numeric';
   const format = new Intl.DateTimeFormat(undefined, {month: 'short', day: 'numeric', year});
   $('#chart-description').textContent = format.formatRange(start, end);
@@ -62,20 +70,25 @@ function renderActivity() {
 }
 
 function renderRecent() {
-  const total = recentEvents.length;
+  const selectedDay = recentDay ? dateKey(recentDay) : null;
+  const entries = selectedDay ? recentEvents.filter(event => dateKey(new Date(event.startedAt)) === selectedDay) : recentEvents;
+  const total = entries.length;
   const limit = recentLimit.selected.dataset.limit;
-  const shown = limit === 'all' ? total : Math.min(Number(limit), total);
-  $('#recent-empty').hidden = total > 0;
+  const shown = selectedDay || limit === 'all' ? total : Math.min(Number(limit), total);
+  $('#recent-empty').hidden = total > 0 || Boolean(selectedDay);
+  $('#recent-day-empty').hidden = total > 0 || !selectedDay;
+  $('#recent-day-filter').hidden = !selectedDay;
+  if (selectedDay) $('#recent-day-label').textContent = `Showing ${recentDateFormat.format(recentDay)}`;
   $('#recent-table').hidden = !total;
-  $('#recent-limit-picker').hidden = !total;
-  if (!total) recentLimit.show(null);
+  $('#recent-limit-picker').hidden = !total || Boolean(selectedDay);
+  if (!total || selectedDay) recentLimit.show(null);
   const text = limit === 'all' ? `All ${number.format(total)}` :
     shown < total ? `Latest ${number.format(shown)} of ${number.format(total)}` : `Latest ${number.format(shown)}`;
   const count = $('#recent-count');
   if (count.textContent !== text) count.textContent = text;
   $('#recent').replaceChildren();
   const actions = {left:'Left the site', activity:'Tried your next step', contact:'Opened an email draft', support:'Opened a support page', continued:'Continued onto the site'};
-  for (const event of recentEvents.slice(0, shown)) {
+  for (const event of entries.slice(0, shown)) {
     const row = document.createElement('tr');
     const site = document.createElement('td'); site.className = 'site-cell'; site.textContent = event.site;
     const when = document.createElement('td'); when.textContent = new Date(event.startedAt).toLocaleString(undefined, {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'});
@@ -83,6 +96,12 @@ function renderRecent() {
     for (const name of event.actions.length ? event.actions : ['paused']) {const chip = document.createElement('span'); chip.className = 'choice'; chip.textContent = actions[name] || (name === 'paused' ? 'No choice recorded' : 'Recorded choice'); choices.append(chip);}
     row.append(site, when, choices); $('#recent').append(row);
   }
+}
+
+function clearRecentDay() {
+  recentDay = null;
+  clearChartDay();
+  renderRecent();
 }
 async function load() {
   state = await request('state');
@@ -145,6 +164,7 @@ async function loadCheckins() {
   }
 }
 const activityRange = bindActivityPeriod(() => {
+  recentDay = null;
   if (state) renderActivity();
   checkinRadar.render();
 });
@@ -152,6 +172,13 @@ const checkinRadar = bindCheckinRadar(activityRange);
 const recentLimit = bindDashboardDropdown($('#recent-limit'), $('#recent-limit-options'), choice => {
   recentLimit.select(choice);
   renderRecent();
+});
+$('#clear-recent-day').addEventListener('click', () => {
+  clearRecentDay();
+  $('#recent-heading').focus({preventScroll: true});
+});
+document.addEventListener('click', event => {
+  if (recentDay && !event.target.closest('#chart, #recent-activity')) clearRecentDay();
 });
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local') return;

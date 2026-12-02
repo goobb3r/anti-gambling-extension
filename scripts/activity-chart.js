@@ -40,20 +40,23 @@ function smoothLine(points) {
   return line;
 }
 
-export function renderActivityChart(chart, days) {
+export function renderActivityChart(chart, days, pinnedDay, onDaySelect) {
   const activeIndex = chart.contains(document.activeElement) ? Number(document.activeElement.dataset.day) : -1;
   const maximum = Math.max(1, ...days.map(({count}) => count));
   const step = axisStep(maximum);
   const ceiling = Math.ceil(maximum / step) * step;
   const yFor = count => PLOT_HEIGHT - count / ceiling * SCALE_HEIGHT;
+  const today = new Date().toDateString();
   const points = days.map((day, index) => ({
     ...day,
+    isToday: day.date.toDateString() === today,
     x: (index + 0.5) / days.length * PLOT_WIDTH,
     y: yFor(day.count)
   }));
 
   const axis = element('div', 'chart-axis');
   axis.setAttribute('aria-hidden', 'true');
+  axis.append(element('span', 'chart-axis-title', 'Interruptions'));
   const plot = element('div', 'chart-plot');
   const graphic = svg('svg', {viewBox: `0 0 ${PLOT_WIDTH} ${PLOT_HEIGHT}`, preserveAspectRatio: 'none', 'aria-hidden': 'true'});
   for (let value = 0; value <= ceiling; value += step) {
@@ -123,16 +126,24 @@ export function renderActivityChart(chart, days) {
   let labelIndex = -1;
   let snappedIndex = -1;
   let cardRange = 0;
+  let firstDimmed = points.length;
+  let pinnedIndex = -1;
 
   function drawSweep() {
     const split = `${sweepX / PLOT_WIDTH * 100}%`;
     fullStop.setAttribute('offset', split);
     dimStop.setAttribute('offset', split);
     sweep.style.setProperty('--sweep-x', split);
+    const nextDot = points.findIndex(({x}) => x > sweepX);
+    const boundary = nextDot === -1 ? points.length : nextDot;
+    for (let index = Math.min(firstDimmed, boundary); index < Math.max(firstDimmed, boundary); index++) {
+      buttons[index].toggleAttribute('data-after-sweep', index >= boundary);
+    }
+    firstDimmed = boundary;
     const showCard = snappedIndex !== -1 && Math.abs(targetX - sweepX) <= cardRange;
     if (showCard && snappedIndex !== labelIndex) {
-      const {date, count} = points[snappedIndex];
-      sweepDate.textContent = dateFormat.format(date);
+      const {date, count, isToday} = points[snappedIndex];
+      sweepDate.textContent = isToday ? 'Today · so far' : dateFormat.format(date);
       sweepCount.textContent = `${count} ${count === 1 ? 'interruption' : 'interruptions'}`;
       labelIndex = snappedIndex;
     }
@@ -160,12 +171,11 @@ export function renderActivityChart(chart, days) {
     sweepCard.classList.remove('is-visible');
     sweep.hidden = true;
     plot.removeAttribute('data-sweeping');
-    plot.removeAttribute('data-hovering');
   }
-  const tooltips = points.map(({date, count, x, y}) => {
+  const tooltips = points.map(({date, count, isToday, x, y}) => {
     const tooltip = element('div', 'chart-tooltip');
     tooltip.append(
-      element('span', 'chart-tooltip-date', dateFormat.format(date)),
+      element('span', 'chart-tooltip-date', isToday ? 'Today · so far' : dateFormat.format(date)),
       element('strong', 'chart-tooltip-count', `${count} ${count === 1 ? 'interruption' : 'interruptions'}`)
     );
     tooltip.setAttribute('aria-hidden', 'true');
@@ -185,17 +195,24 @@ export function renderActivityChart(chart, days) {
   }
 
   let tabIndex = activeIndex >= 0 ? Math.min(activeIndex, points.length - 1) : points.length - 1;
-  const buttons = points.map(({date, count, x, y}, index) => {
+  const buttons = points.map(({date, count, isToday, x, y}, index) => {
     const button = element('button', 'chart-day static');
     button.type = 'button';
     button.dataset.day = index;
     button.toggleAttribute('data-empty', count === 0);
     button.tabIndex = index === tabIndex ? 0 : -1;
     button.style.setProperty('--point-y', `${y / PLOT_HEIGHT * 100}%`);
-    button.setAttribute('aria-label', `${dateFormat.format(date)}, ${count} ${count === 1 ? 'interruption' : 'interruptions'}`);
+    const countLabel = `${count} ${count === 1 ? 'interruption' : 'interruptions'}`;
+    const dateLabel = dateFormat.format(date);
+    button.setAttribute('aria-label', isToday ? `Today, ${dateLabel}, ${countLabel} so far` : `${dateLabel}, ${countLabel}`);
+    button.setAttribute('aria-pressed', 'false');
     button.append(element('span', 'chart-marker'));
     if (showEveryDay || labelIndices.has(index)) {
-      const label = element('span', 'chart-date', showEveryDay ? weekdayFormat.format(date) : dateFormat.format(date));
+      const label = element('span', 'chart-date', isToday ? 'Today' : showEveryDay ? weekdayFormat.format(date) : dateLabel);
+      if (isToday) {
+        label.classList.add('chart-date-today');
+        label.append(element('span', 'chart-date-partial', 'so far'));
+      }
       const position = `${x / PLOT_WIDTH * 100}%`;
       label.style.left = showEveryDay ? position : `clamp(1.5rem, ${position}, 100% - 1.5rem)`;
       labels.append(label);
@@ -208,34 +225,58 @@ export function renderActivityChart(chart, days) {
     tabIndex = index;
     buttons[tabIndex].tabIndex = 0;
   }
+
+  function pin(index) {
+    hideSweep();
+    highlight(-1);
+    buttons[pinnedIndex]?.setAttribute('aria-pressed', 'false');
+    pinnedIndex = index;
+    plot.toggleAttribute('data-pinned', index !== -1);
+    if (index === -1) return;
+    buttons[index].setAttribute('aria-pressed', 'true');
+    snappedIndex = index;
+    sweepX = targetX = points[index].x;
+    drawSweep();
+    sweep.hidden = false;
+    plot.setAttribute('data-sweeping', '');
+  }
+
+  function togglePin(index) {
+    pin(pinnedIndex === index ? -1 : index);
+    onDaySelect(points[pinnedIndex]?.date ?? null);
+  }
+
   for (const [index, button] of buttons.entries()) {
     button.addEventListener('focus', () => {
       select(index);
+      if (pinnedIndex !== -1) return;
       if (button.matches(':focus-visible')) hideSweep();
       highlight(index);
     });
-    button.addEventListener('click', event => {
-      if (event.pointerType !== 'mouse') hideSweep();
-      highlight(index);
-    });
+    button.addEventListener('click', () => togglePin(index));
     button.addEventListener('keydown', event => {
       const next = {
         ArrowLeft: Math.max(0, index - 1), ArrowRight: Math.min(points.length - 1, index + 1),
         Home: 0, End: points.length - 1
       }[event.key];
       if (event.key === 'Escape') {
+        if (pinnedIndex !== -1) {
+          event.preventDefault();
+          togglePin(pinnedIndex);
+          return;
+        }
         hideSweep();
         highlight(-1);
       }
       if (next === undefined) return;
       event.preventDefault();
-      hideSweep();
+      if (pinnedIndex === -1) hideSweep();
       buttons[next].focus();
     });
   }
   plot.addEventListener('pointermove', event => {
     if (event.pointerType !== 'mouse') return;
-    plot.toggleAttribute('data-hovering', true);
+    if (pinnedIndex !== -1) return;
     const {left, width} = plot.getBoundingClientRect();
     const unitsPerPixel = PLOT_WIDTH / width;
     const cursorX = (event.clientX - left) * unitsPerPixel;
@@ -255,7 +296,7 @@ export function renderActivityChart(chart, days) {
   });
   plot.addEventListener('pointerleave', event => {
     if (event.pointerType !== 'mouse' || sweep.hidden) return;
-    plot.removeAttribute('data-hovering');
+    if (pinnedIndex !== -1) return;
     if (targets.querySelector(':focus-visible')) {
       hideSweep();
       return;
@@ -271,5 +312,7 @@ export function renderActivityChart(chart, days) {
   targets.append(...buttons);
   plot.append(graphic, targets, sweep, ...tooltips);
   chart.replaceChildren(axis, plot, labels);
+  if (pinnedDay) pin(points.findIndex(({date}) => +date === +pinnedDay));
   if (activeIndex >= 0) buttons[tabIndex].focus({preventScroll: true});
+  return () => pin(-1);
 }
