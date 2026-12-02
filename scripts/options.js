@@ -87,6 +87,7 @@ function renderRecent() {
 async function load() {
   state = await request('state');
   const {settings, domains} = state;
+  $('[data-metric="continued"]').hidden = settings.mode !== 'cooldown';
   $('#setup-notice').hidden = settings.configured;
   const reminder = settings.reason?.trim() || '';
   $('#reason').textContent = reminder;

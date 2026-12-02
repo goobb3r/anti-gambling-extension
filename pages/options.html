@@ -78,8 +78,6 @@
                                         <button class="static" type="button" data-days="7" aria-pressed="true">Last 7 days</button>
                                         <button class="static" type="button" data-days="14" aria-pressed="false">Last 14 days</button>
                                         <button class="static" type="button" data-days="30" aria-pressed="false">Last 30 days</button>
-                                        <button class="static" type="button" data-days="60" aria-pressed="false">Last 60 days</button>
-                                        <button class="static" type="button" data-days="90" aria-pressed="false">Last 90 days</button>
                                         <button class="static" type="button" aria-controls="custom-period" aria-pressed="false">Custom range</button>
                                     </div>
                                     <div id="custom-period" class="period-calendar" role="group" aria-label="Custom date range" inert>
@@ -127,7 +125,7 @@
                                     </div>
                                     <p class="metric-baseline" hidden></p>
                                 </div>
-                                <div class="metric" data-metric="continued">
+                                <div class="metric" data-metric="continued" hidden>
                                     <span class="metric-label">Times you continued</span>
                                     <div class="metric-reading">
                                         <strong id="continued">0</strong>

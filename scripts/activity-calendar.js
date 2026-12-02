@@ -1,6 +1,5 @@
 const DAY_MS = 86_400_000;
-const MIN_YEAR = 1900;
-const MAX_RANGE_DAYS = 90;
+const ACTIVITY_WINDOW_DAYS = 30;
 const monthName = new Intl.DateTimeFormat(undefined, {month: 'long'});
 const monthHeading = new Intl.DateTimeFormat(undefined, {month: 'long', year: 'numeric'});
 const weekdayName = new Intl.DateTimeFormat(undefined, {weekday: 'short'});
@@ -26,8 +25,7 @@ export function bindActivityCalendar(panel, onApply) {
   const summary = panel.querySelector('#calendar-summary');
   const clear = panel.querySelector('#calendar-clear');
   const apply = panel.querySelector('#calendar-apply');
-  const earliest = new Date(MIN_YEAR, 0, 1);
-  let today, cursor, start, end, message;
+  let earliest, today, cursor, start, end;
 
   for (let index = 0; index < 12; index++) {
     month.add(new Option(monthName.format(new Date(2000, index)), index));
@@ -44,17 +42,21 @@ export function bindActivityCalendar(panel, onApply) {
     const visibleMonth = cursor.getMonth();
     const first = new Date(visibleYear, visibleMonth, 1);
     const firstCell = addDays(first, -first.getDay());
-    const currentMonth = visibleYear === today.getFullYear();
     year.value = visibleYear;
     month.value = visibleMonth;
-    for (const option of month.options) option.disabled = currentMonth && Number(option.value) > today.getMonth();
+    for (const option of month.options) {
+      const index = Number(option.value);
+      const monthStart = new Date(visibleYear, index, 1);
+      const nextMonth = new Date(visibleYear, index + 1, 1);
+      option.disabled = monthStart > today || nextMonth <= earliest;
+    }
     heading.textContent = monthHeading.format(first);
     previous.disabled = first <= earliest;
     next.disabled = new Date(visibleYear, visibleMonth + 1, 1) > today;
     clear.disabled = !start;
     apply.disabled = !end;
-    summary.textContent = message || (end ? shortDate.formatRange(start, end) :
-      start ? 'Choose an end date within 90 days.' : 'Choose a start date.');
+    summary.textContent = end ? shortDate.formatRange(start, end) :
+      start ? 'Choose an end date.' : `Choose a start date in the last ${ACTIVITY_WINDOW_DAYS} days.`;
 
     const rows = [];
     let activeDay;
@@ -106,12 +108,9 @@ export function bindActivityCalendar(panel, onApply) {
     const button = event.target.closest('[data-date]');
     if (!button || button.disabled) return;
     const date = new Date(Number(button.dataset.date));
-    message = '';
     if (!start || end) {
       start = date;
       end = null;
-    } else if (Math.abs(dayNumber(date) - dayNumber(start)) >= MAX_RANGE_DAYS) {
-      message = 'Choose a range of 90 days or fewer.';
     } else {
       end = date;
       if (start > end) [start, end] = [end, start];
@@ -127,7 +126,6 @@ export function bindActivityCalendar(panel, onApply) {
   });
   clear.addEventListener('click', () => {
     start = end = null;
-    message = '';
     render(true);
   });
   apply.addEventListener('click', () => {
@@ -137,12 +135,13 @@ export function bindActivityCalendar(panel, onApply) {
   return function open(appliedRange) {
     const now = new Date();
     today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    start = appliedRange?.start ?? null;
-    end = appliedRange?.end ?? null;
-    message = '';
+    earliest = addDays(today, 1 - ACTIVITY_WINDOW_DAYS);
+    const inWindow = appliedRange && appliedRange.start >= earliest && appliedRange.end <= today;
+    start = inWindow ? appliedRange.start : null;
+    end = inWindow ? appliedRange.end : null;
     cursor = start || today;
     year.replaceChildren();
-    for (let value = today.getFullYear(); value >= MIN_YEAR; value--) year.add(new Option(value, value));
+    for (let value = today.getFullYear(); value >= earliest.getFullYear(); value--) year.add(new Option(value, value));
     render(true);
   };
 }
