@@ -131,16 +131,23 @@ test('messages from ordinary webpages are rejected', () => {
   assert.equal(listeners.message({type: 'reset'}, {id: 'test', url: 'https://example.com/'}, () => assert.fail('must not respond')), false);
 });
 
-test('check-in submissions keep local timestamps and leave protection state intact', async () => {
+test('check-in opens, answers and completion leave protection state intact', async () => {
   const site = 'example.com';
   await send('save', {settings: {...DEFAULTS, mode: 'cooldown', minutes: 1, maxAccessMinutes: 10, customDomains: [site]}});
-  const {cooldown} = await send('visit', {site});
+  const {cooldown, episodeId} = await send('visit', {site});
+  const popup = {id: 'test', url: 'chrome-extension://test/pages/popup.html'};
+  await send('action', {episodeId, site, action: 'checkin'});
+  await send('action', {episodeId, site, action: 'checkin'}, popup);
+  assert.deepEqual(local.events[0].actions, ['checkin']);
+  assert.deepEqual(await send('checkin-history'), []);
+  await assert.rejects(send('action', {episodeId, site, action: 'activity'}), /Unknown action/);
   const started = Date.now();
   await Promise.all([
     send('checkin', {site, rating: 'mild'}),
-    send('checkin', {site, rating: 'strong'}),
-    send('checkin', {site, rating: 'strong'})
+    send('checkin', {site, episodeId, answer: 'strong', completed: true}),
+    send('checkin', {site, answer: 'strong', completed: true}, popup)
   ]);
+  assert.deepEqual(local.events[0].actions, ['checkin', 'checkin-completed']);
   assert.deepEqual(local.checkins.map(entry => entry.rating), ['strong', 'strong', 'mild']);
   assert.ok(local.checkins.every(({recordedAt}) => recordedAt >= started && recordedAt <= Date.now()));
   assert.deepEqual(local.cooldown, cooldown);
@@ -156,9 +163,12 @@ test('check-in submissions keep local timestamps and leave protection state inta
   const extra = {site, question: 'confidence', answer: 'unsure'};
   await assert.rejects(send('checkin', extra), /unavailable here/);
   await send('save', {settings: {...DEFAULTS, customDomains: [site], extendedCheckin: true}});
-  const popup = {id: 'test', url: 'chrome-extension://test/pages/popup.html'};
+  const extendedVisit = await send('visit', {site});
   await assert.rejects(send('checkin', extra, popup), /unavailable here/);
   await send('checkin', extra);
+  assert.deepEqual(local.events[0].actions, []);
+  await send('checkin', {site, episodeId: extendedVisit.episodeId, question: 'motivation', answer: null, completed: true});
+  assert.deepEqual(local.events[0].actions, ['checkin-completed']);
   await send('checkin', {site, question: 'motivation', answer: 'escape'});
   const history = await send('checkin-history');
   assert.deepEqual(history.map(({question, answer, rating}) => [question, answer ?? rating]), [

@@ -87,13 +87,29 @@ function renderRecent() {
   const count = $('#recent-count');
   if (count.textContent !== text) count.textContent = text;
   $('#recent').replaceChildren();
-  const actions = {left:'Left the site', activity:'Tried your next step', contact:'Opened an email draft', support:'Opened a support page', continued:'Continued onto the site'};
+  const labels = {
+    left: 'Left the site',
+    checkin: 'Opened check-in',
+    'checkin-completed': 'Completed check-in',
+    contact: 'Opened an email draft',
+    support: 'Opened a support page',
+    continued: 'Continued onto the site',
+    paused: 'No choice recorded'
+  };
   for (const event of entries.slice(0, shown)) {
     const row = document.createElement('tr');
     const site = document.createElement('td'); site.className = 'site-cell'; site.textContent = event.site;
     const when = document.createElement('td'); when.textContent = new Date(event.startedAt).toLocaleString(undefined, {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'});
     const choices = document.createElement('td');
-    for (const name of event.actions.length ? event.actions : ['paused']) {const chip = document.createElement('span'); chip.className = 'choice'; chip.textContent = actions[name] || (name === 'paused' ? 'No choice recorded' : 'Recorded choice'); choices.append(chip);}
+    const completedCheckin = event.actions.includes('checkin-completed');
+    const actions = event.actions.filter(name => name !== 'activity' && !(completedCheckin && name === 'checkin'));
+    for (const name of actions.length ? actions : ['paused']) {
+      const chip = document.createElement('span');
+      chip.className = 'choice';
+      chip.dataset.action = name;
+      chip.textContent = Object.hasOwn(labels, name) ? labels[name] : 'Recorded choice';
+      choices.append(chip);
+    }
     row.append(site, when, choices); $('#recent').append(row);
   }
 }

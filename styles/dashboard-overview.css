@@ -436,6 +436,18 @@
 .dashboard td { color: var(--ink); padding: 12px; border-color: var(--line); }
 .dashboard td:first-child { padding-left: 12px; }
 .dashboard .choice { color: var(--ink); background: var(--soft); border-radius: 6px; font-size: 0.75rem; padding: 5px 8px; }
+.dashboard .choice:is([data-action="support"], [data-action="contact"]) {
+    color: #36446f;
+    background: #e5eaf8;
+}
+.dashboard .choice[data-action="left"] {
+    color: #176044;
+    background: #e1f2e7;
+}
+.dashboard .choice[data-action="continued"] {
+    color: #9b3440;
+    background: #f8e6e9;
+}
 .dashboard .activity-help { padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-size: 0.875rem; }
 .dashboard .activity-help summary { padding: 14px 20px; min-height: 48px; cursor: pointer; color: var(--ink); font-weight: 500; }
 .dashboard .activity-help-content { max-width: 78ch; padding: 0 20px 20px; color: var(--muted); line-height: 1.65; }

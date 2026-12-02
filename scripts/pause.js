@@ -3,8 +3,11 @@ import {createAccessFlow} from './access-flow.js';
 import {bindUrgeCheckin} from './urge-checkin.js';
 const site = new URLSearchParams(location.search).get('site');
 let state;
-const showCheckin = bindUrgeCheckin($('#stop-checkin'), (question, answer) =>
-  request('checkin', {site, question, answer}), {allowExtra: true});
+const showCheckin = bindUrgeCheckin($('#stop-checkin'), (question, answer, completed) =>
+  request('checkin', {site, episodeId: state?.episodeId, question, answer, completed}), {
+  allowExtra: true,
+  onOpen: () => action('checkin').catch(report)
+});
 const dial = createAccessFlow($('#timer'), {
   getMode: () => state?.settings.mode,
   getMaxAccessMinutes: () => state?.settings.maxAccessMinutes,

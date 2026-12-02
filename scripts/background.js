@@ -62,9 +62,10 @@ async function handle(message, sender) {
       return checkins;
     }
     case 'checkin': {
-      const {site, question = 'urge', answer = message.rating} = message;
-      if (typeof question !== 'string' || typeof answer !== 'string' ||
-          !Object.hasOwn(CHECKIN_QUESTIONS, question) || !Object.hasOwn(CHECKIN_QUESTIONS[question].options, answer)) {
+      const {site, episodeId, question = 'urge', answer = message.rating, completed} = message;
+      const skippedFinal = completed === true && question === 'motivation' && answer === null;
+      if (typeof question !== 'string' || !Object.hasOwn(CHECKIN_QUESTIONS, question) ||
+          (!skippedFinal && (typeof answer !== 'string' || !Object.hasOwn(CHECKIN_QUESTIONS[question].options, answer)))) {
         throw new Error('Choose a valid check-in answer.');
       }
       if (!settings.enabled || !domainsFor(settings).includes(site)) {
@@ -73,10 +74,21 @@ async function handle(message, sender) {
       if (question !== 'urge' && (!settings.extendedCheckin || new URL(sender.url).pathname !== '/pages/pause.html')) {
         throw new Error('Extra check-in questions are unavailable here.');
       }
-      const {checkins = []} = await chrome.storage.local.get('checkins');
-      const recordedAt = Date.now();
-      checkins.unshift(question === 'urge' ? {rating: answer, recordedAt} : {question, answer, recordedAt});
-      await chrome.storage.local.set({checkins: checkins.slice(0, 500)});
+      const changes = {};
+      if (!skippedFinal) {
+        const {checkins = []} = await chrome.storage.local.get('checkins');
+        const recordedAt = Date.now();
+        checkins.unshift(question === 'urge' ? {rating: answer, recordedAt} : {question, answer, recordedAt});
+        changes.checkins = checkins.slice(0, 500);
+      }
+      if (completed === true) {
+        const episode = state.events.find(event => event.site === site && (!episodeId || event.id === episodeId));
+        if (episode && !episode.actions.includes('checkin-completed')) {
+          episode.actions.push('checkin-completed');
+          changes.events = state.events;
+        }
+      }
+      if (Object.keys(changes).length) await chrome.storage.local.set(changes);
       return {ok: true};
     }
     case 'save': {
@@ -96,7 +108,7 @@ async function handle(message, sender) {
       return {...state, episodeId: episode.id};
     }
     case 'action': {
-      if (!['left', 'activity', 'contact', 'support'].includes(message.action)) throw new Error('Unknown action.');
+      if (!['left', 'checkin', 'contact', 'support'].includes(message.action)) throw new Error('Unknown action.');
       const episode = state.events.find(e => e.id === message.episodeId);
       if (episode && !episode.actions.includes(message.action)) episode.actions.push(message.action);
       const site = message.site ?? episode?.site;

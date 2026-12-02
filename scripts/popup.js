@@ -9,9 +9,11 @@ const activityButton = $('#popup-activity-button');
 const activityPanel = $('#popup-activity');
 const activityText = $('#popup-activity-text');
 let activityTarget;
-const showCheckin = bindUrgeCheckin($('#stop-checkin'), async (question, answer) => {
+const showCheckin = bindUrgeCheckin($('#stop-checkin'), async (question, answer, completed) => {
   const target = await currentTarget();
-  await request('checkin', {site: target?.site, question, answer});
+  await request('checkin', {site: target?.site, question, answer, completed});
+}, {
+  onOpen: () => currentTarget().then(target => recordAction('checkin', target)).catch(report)
 });
 function setActivityExpanded(expanded) {
   activityButton.setAttribute('aria-expanded', String(expanded));
@@ -122,11 +124,8 @@ $('#popup-leave').addEventListener('click', async () => {
     button.disabled = false;
   }
 });
-activityButton.addEventListener('click', async () => {
+activityButton.addEventListener('click', () => {
   const expanded = activityPanel.hidden;
   activityPanel.hidden = !expanded;
   setActivityExpanded(expanded);
-  if (expanded) {
-    try {await recordAction('activity', await currentTarget());} catch(error) {report(error);}
-  }
 });

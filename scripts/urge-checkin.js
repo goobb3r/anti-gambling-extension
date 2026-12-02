@@ -51,7 +51,7 @@ function createQuestion(question, submit) {
   return {section, heading, response};
 }
 
-export function bindUrgeCheckin(disclosure, saveAnswer, {allowExtra = false} = {}) {
+export function bindUrgeCheckin(disclosure, saveAnswer, {allowExtra = false, onOpen} = {}) {
   const panel = document.createElement('div');
   panel.className = 'access-menu urge-checkin';
   const privacy = document.createElement('p');
@@ -120,20 +120,23 @@ export function bindUrgeCheckin(disclosure, saveAnswer, {allowExtra = false} = {
     const view = views[index];
     const control = event.currentTarget;
     const animate = event.detail > 0;
+    const next = extended && index + 1 < questions.length ? index + 1 : questions.length;
+    const completed = next === questions.length;
     busy = true;
     control.setAttribute('aria-disabled', 'true');
     view.response.textContent = '';
     try {
-      if (answer !== null) {
-        await saveAnswer(question, answer);
+      if (answer !== null || completed) {
+        await saveAnswer(question, answer, completed);
         if (version !== generation) return;
         guidance = guidanceByQuestion[question]?.[answer] ?? guidance;
       }
-      const next = extended && index + 1 < questions.length ? index + 1 : questions.length;
-      if (next === questions.length) nextStep.textContent = guidance;
+      if (completed) nextStep.textContent = guidance;
       await advance(next, animate, version);
     } catch {
-      if (version === generation) view.response.textContent = 'This answer couldn’t be saved. Try again.';
+      if (version === generation) {
+        view.response.textContent = answer === null ? 'This check-in couldn’t be completed. Try again.' : 'This answer couldn’t be saved. Try again.';
+      }
     } finally {
       if (version === generation) {
         control.removeAttribute('aria-disabled');
@@ -157,6 +160,9 @@ export function bindUrgeCheckin(disclosure, saveAnswer, {allowExtra = false} = {
     if (busy) return;
     reset();
     questions[0].heading.focus({preventScroll: true});
+  });
+  disclosure.querySelector('summary').addEventListener('click', () => {
+    if (!disclosure.open && !disclosure.hidden) onOpen?.();
   });
   disclosure.addEventListener('toggle', () => {
     if (!disclosure.open) animation?.cancel();

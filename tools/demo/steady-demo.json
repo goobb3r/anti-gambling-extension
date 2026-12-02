@@ -1,5 +1,5 @@
 {
-    "version": 2,
+    "version": 4,
     "settings": {
         "enabled": true,
         "mode": "block",
@@ -20,20 +20,20 @@
         {"daysAgo": 10, "time": "18:30", "rating": "strong"}
     ],
     "events": [
-        {"daysAgo": 1, "time": "19:40", "site": "kalshi.com", "actions": ["activity", "left"]},
+        {"daysAgo": 1, "time": "19:40", "site": "kalshi.com", "actions": ["checkin-completed", "left"]},
         {"daysAgo": 2, "time": "20:05", "site": "packdraw.com", "actions": ["left"]},
-        {"daysAgo": 3, "time": "22:10", "site": "polymarket.com", "actions": ["support", "left"]},
-        {"daysAgo": 5, "time": "18:25", "site": "stake.com", "actions": ["activity", "left"]},
+        {"daysAgo": 3, "time": "22:10", "site": "polymarket.com", "actions": ["checkin", "support", "left"]},
+        {"daysAgo": 5, "time": "18:25", "site": "stake.com", "actions": ["left"]},
         {"daysAgo": 6, "time": "21:15", "site": "packdraw.com", "actions": ["continued"]},
-        {"daysAgo": 6, "time": "18:30", "site": "fanduel.com", "actions": ["activity", "left"]},
+        {"daysAgo": 6, "time": "18:30", "site": "fanduel.com", "actions": ["left"]},
         {"daysAgo": 7, "time": "21:15", "site": "packdraw.com", "actions": ["continued"]},
         {"daysAgo": 7, "time": "12:05", "site": "fanduel.com", "actions": ["left"]},
         {"daysAgo": 8, "time": "19:10", "site": "kalshi.com", "actions": ["continued"]},
         {"daysAgo": 8, "time": "15:50", "site": "stake.com", "actions": ["left"]},
         {"daysAgo": 9, "time": "20:10", "site": "draftkings.com", "actions": ["continued"]},
         {"daysAgo": 9, "time": "16:25", "site": "polymarket.com", "actions": ["left"]},
-        {"daysAgo": 10, "time": "21:25", "site": "rainbet.com", "actions": ["activity", "left"]},
-        {"daysAgo": 10, "time": "18:30", "site": "packdraw.com", "actions": ["continued"]},
+        {"daysAgo": 10, "time": "21:25", "site": "rainbet.com", "actions": ["left"]},
+        {"daysAgo": 10, "time": "18:30", "site": "packdraw.com", "actions": ["checkin", "continued"]},
         {"daysAgo": 11, "time": "17:20", "site": "stake.com", "actions": ["support", "left"]},
         {"daysAgo": 12, "time": "18:30", "site": "polymarket.com", "actions": ["continued"]},
         {"daysAgo": 12, "time": "11:15", "site": "bet365.com", "actions": []},
