@@ -102,49 +102,50 @@
                                     </div>
                                 </div>
                             </div>
-                            <section class="metrics" aria-label="Activity summary">
-                                <div class="metric" data-metric="interruptions">
+                            <section class="metrics" aria-label="Activity metrics">
+                                <button class="metric static" type="button" data-metric="interruptions" aria-controls="chart" aria-pressed="false">
                                     <span class="metric-label">Times Steady stepped in</span>
-                                    <div class="metric-reading">
+                                    <span class="metric-reading">
                                         <strong id="interruptions">0</strong>
                                         <span class="metric-change" hidden>
                                             <svg class="metric-trend" aria-hidden="true" width="16" height="16"><use href="../assets/ui-icons.svg#trend"></use></svg>
                                             <span></span>
                                         </span>
-                                    </div>
-                                    <p class="metric-baseline" hidden></p>
-                                </div>
-                                <div class="metric" data-metric="left">
+                                    </span>
+                                    <span class="metric-baseline" hidden></span>
+                                </button>
+                                <button class="metric static" type="button" data-metric="left" aria-controls="chart" aria-pressed="false">
                                     <span class="metric-label">Times you left</span>
-                                    <div class="metric-reading">
+                                    <span class="metric-reading">
                                         <strong id="left">0</strong>
                                         <span class="metric-change" hidden>
                                             <svg class="metric-trend" aria-hidden="true" width="16" height="16"><use href="../assets/ui-icons.svg#trend"></use></svg>
                                             <span></span>
                                         </span>
-                                    </div>
-                                    <p class="metric-baseline" hidden></p>
-                                </div>
-                                <div class="metric" data-metric="continued" hidden>
+                                    </span>
+                                    <span class="metric-baseline" hidden></span>
+                                </button>
+                                <button class="metric static" type="button" data-metric="continued" aria-controls="chart" aria-pressed="false" hidden>
                                     <span class="metric-label">Times you continued</span>
-                                    <div class="metric-reading">
+                                    <span class="metric-reading">
                                         <strong id="continued">0</strong>
                                         <span class="metric-change" hidden>
                                             <svg class="metric-trend" aria-hidden="true" width="16" height="16"><use href="../assets/ui-icons.svg#trend"></use></svg>
                                             <span></span>
                                         </span>
-                                    </div>
-                                    <p class="metric-baseline" hidden></p>
-                                </div>
+                                    </span>
+                                    <span class="metric-baseline" hidden></span>
+                                </button>
                             </section>
                             <section class="panel chart-panel">
                                 <div class="panel-heading">
-                                    <h2 id="chart-heading">When Steady stepped in</h2>
+                                    <h2 id="chart-heading">Activity by day</h2>
+                                    <button class="button secondary static chart-show-all" id="chart-all" type="button" aria-controls="chart" aria-pressed="true">Show all lines</button>
                                 </div>
                                 <p class="caption" id="chart-description"></p>
                                 <p class="sr-only" id="chart-instructions">Use the left and right arrow keys to explore daily counts. Press Enter or Space to select a day. Press Escape to clear it.</p>
                                 <div id="chart" class="activity-chart" role="group" aria-labelledby="chart-heading" aria-describedby="chart-description chart-instructions"></div>
-                                <p class="caption chart-selection-help">Select a day to filter Recent activity.</p>
+                                <p class="caption chart-selection-help">Choose an activity card to show its line. Select a day to filter Recent activity.</p>
                                 <p class="chart-empty" id="chart-empty">No interruptions in this period.</p>
                             </section>
                         </section>

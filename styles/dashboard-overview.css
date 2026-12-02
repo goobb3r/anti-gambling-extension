@@ -169,19 +169,58 @@
     box-shadow: none;
 }
 .dashboard .metrics:has(> [data-metric="continued"]:not([hidden])) { --metric-columns: 3; }
-.dashboard .metric {
+.dashboard :is([data-metric="left"], [data-series="left"]) { --series-color: #216a57; }
+.dashboard :is([data-metric="continued"], [data-series="continued"]) { --series-color: #a04050; }
+.dashboard button.metric {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: start;
     gap: 8px;
     min-width: 0;
     padding: 14px 16px;
-    border: 0;
+    border: 1px solid transparent;
     border-radius: var(--radius-surface);
     background: var(--sheet);
     box-shadow: none;
+    cursor: pointer;
+    text-align: start;
+    transition: none;
+}
+.dashboard .metric[aria-pressed="true"] { border-color: var(--series-color, var(--bar)); }
+@media (hover: hover) and (pointer: fine) {
+    .dashboard .metric::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        box-shadow: var(--shadow-control-hover);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity var(--motion-duration-exit) var(--ease-out);
+    }
+    .dashboard .metric:not(:disabled):hover {
+        z-index: 1;
+        background: var(--surface);
+    }
+    .dashboard .metric:not(:disabled):not([aria-pressed="true"]):hover { border-color: var(--line); }
+    .dashboard .metric:not(:disabled):hover::after { opacity: 1; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .dashboard button.metric { transition: transform var(--motion-duration-exit) var(--ease-out); }
+    .dashboard .metric:not(:disabled):hover { transform: scale(1.02); }
 }
 .dashboard .metric-label { color: var(--ink); font-size: 0.875rem; font-weight: 600; line-height: 1.4; }
+.dashboard .metric-label::before {
+    content: '';
+    display: inline-block;
+    width: 12px;
+    height: 3px;
+    border-radius: 2px;
+    margin-inline-end: 6px;
+    vertical-align: 0.22em;
+    background: var(--series-color, var(--bar));
+}
 .metric-reading { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
 .dashboard .metric-reading strong {
     margin: 0;
@@ -221,8 +260,10 @@
 .metric-change[data-direction="down"] .metric-trend { transform: scaleY(-1); }
 .dashboard .metric-baseline { margin: auto 0 0; color: var(--muted); font-size: 0.8125rem; line-height: 1.4; }
 .dashboard .activity-panel .chart-panel { background: transparent; padding: 0; border: 0; border-radius: 0; margin: 24px 0 0; }
-.dashboard .chart-panel .panel-heading { margin-bottom: 6px; }
+.dashboard .chart-panel .panel-heading { margin-bottom: 6px; flex-wrap: wrap; gap: 8px 12px; }
 .dashboard .chart-panel h2 { font-size: 1.125rem; }
+.dashboard .chart-panel .chart-show-all { min-height: 36px; padding: 8px 12px; }
+.dashboard .chart-show-all[aria-pressed="true"] { background: var(--sheet); }
 .dashboard .chart-selection-help { margin: 8px 0 0; }
 .activity-chart {
     display: grid;
@@ -267,17 +308,18 @@
 .chart-plot > svg { overflow: visible; }
 .chart-gridline { stroke: var(--line); stroke-dasharray: 3 5; vector-effect: non-scaling-stroke; }
 .chart-baseline { stroke-dasharray: none; }
-.chart-fill-top { stop-color: var(--bar); stop-opacity: 0.32; }
-.chart-fill-middle { stop-color: var(--link); stop-opacity: 0.16; }
-.chart-fill-bottom { stop-color: var(--periwinkle); stop-opacity: 0.18; }
+.chart-fill-top { stop-color: var(--series-color, var(--bar)); stop-opacity: 0.32; }
+.chart-fill-middle { stop-color: var(--series-color, var(--link)); stop-opacity: 0.16; }
+.chart-fill-bottom { stop-color: var(--series-color, var(--periwinkle)); stop-opacity: 0.18; }
 .chart-plot[data-sweeping] .chart-dim-stop { stop-opacity: var(--chart-trailing-opacity); }
 .chart-trend {
     fill: none;
-    stroke: var(--bar);
+    stroke: var(--series-color, var(--bar));
     stroke-width: 2.5;
     stroke-linecap: round;
     vector-effect: non-scaling-stroke;
 }
+.chart-plot[data-multiple] .chart-area { opacity: 0.48; }
 
 @media (prefers-reduced-motion: no-preference) {
     .chart-area-enter { animation: chart-area-reveal 420ms var(--ease-out); }
@@ -301,11 +343,11 @@
 .activity-chart .chart-day:focus-visible { outline: none; }
 .chart-marker {
     position: absolute;
-    top: var(--point-y);
+    top: var(--marker-y);
     left: 50%;
     width: 7px;
     height: 7px;
-    border: 2px solid var(--bar);
+    border: 2px solid var(--series-color, var(--bar));
     border-radius: 50%;
     background: var(--surface);
     transform: translate(-50%, -50%);
@@ -322,13 +364,13 @@
     content: '';
     position: absolute;
     inset: -6px;
-    border: 2px solid var(--bar);
+    border: 2px solid var(--series-color, var(--bar));
     border-radius: 50%;
     opacity: 0;
 }
 .chart-day.is-highlighted::before { opacity: 1; }
 .chart-day:is(.is-highlighted, [aria-pressed="true"]) .chart-marker::after { opacity: 0.3; }
-.chart-day:is(.is-highlighted, [aria-pressed="true"]) .chart-marker { background: var(--bar); }
+.chart-day:is(.is-highlighted, [aria-pressed="true"]) .chart-marker { background: var(--series-color, var(--bar)); }
 .chart-day:focus-visible .chart-marker { outline: 2px solid var(--ink); outline-offset: 3px; }
 .chart-day:focus-visible .chart-marker::after { opacity: 0; }
 .chart-plot[data-sweeping] [data-after-sweep]:not(:focus-visible) .chart-marker { opacity: var(--chart-trailing-opacity); }
@@ -339,6 +381,7 @@
     z-index: 1;
     pointer-events: none;
 }
+.chart-plot[data-multiple] .chart-sweep { --sweep-card-bottom: 2.25rem; }
 .chart-sweep-guide {
     position: absolute;
     inset: var(--sweep-card-bottom) auto 0 var(--sweep-x);
@@ -360,6 +403,7 @@
 .chart-plot[data-sweeping] .chart-day::before,
 .chart-plot[data-sweeping] .chart-tooltip { visibility: hidden; }
 @media (max-width: 650px) {
+    .activity-chart:has(.chart-plot[data-multiple]) { margin-top: 28px; }
     .chart-dates.is-dense .chart-date:nth-child(even):not(:last-child) { display: none; }
     .chart-targets.is-dense .chart-day[data-empty][aria-pressed="false"]:not(.is-highlighted):not(:focus-visible) .chart-marker {
         visibility: hidden;
@@ -368,11 +412,12 @@
 
 .chart-sweep-card,
 .chart-tooltip {
-    --tooltip-half: min(4.5rem, 50cqw);
+    --tooltip-width: 9rem;
+    --tooltip-half: min(calc(var(--tooltip-width) / 2), 50cqw);
     display: grid;
     justify-items: center;
     gap: 2px;
-    width: min(9rem, 100%);
+    width: min(var(--tooltip-width), 100%);
     padding: 8px 12px;
     border: 1px solid var(--line);
     border-radius: var(--radius-control);
@@ -382,6 +427,41 @@
     line-height: 1.35;
     text-align: center;
 }
+.chart-sweep-card:has(.chart-tooltip-series),
+.chart-tooltip:has(.chart-tooltip-series) { --tooltip-width: 10.75rem; }
+.chart-tooltip-series {
+    display: grid;
+    grid-template-columns: 6px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    text-align: start;
+}
+.chart-tooltip-series::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--series-color, var(--bar));
+}
+.chart-plot[data-multiple] :is(.chart-sweep-card, .chart-tooltip) {
+    --tooltip-width: 14rem;
+    grid-template-columns: repeat(var(--series-count), minmax(0, 1fr));
+    gap: 3px 4px;
+    padding-inline: 8px;
+}
+.chart-plot[data-multiple] .chart-tooltip-date { grid-column: 1 / -1; }
+.chart-plot[data-multiple] .chart-tooltip-series {
+    grid-row: 2;
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    gap: 0;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+.chart-plot[data-multiple] .chart-tooltip-series::before { display: none; }
+.chart-plot[data-multiple] .chart-tooltip-count { color: var(--series-color, var(--bar)); }
 .chart-tooltip {
     position: absolute;
     z-index: 2;
@@ -401,6 +481,9 @@
 @media (forced-colors: active) {
     .chart-plot { --chart-trailing-opacity: 1; }
     .chart-trend, .chart-gridline { stroke: CanvasText; }
+    .chart-trend[data-series="left"] { stroke-dasharray: 6 3; }
+    .chart-trend[data-series="continued"] { stroke-dasharray: 2 4; }
+    .dashboard .metric[aria-pressed="true"] { border-color: Highlight; }
     .chart-series { mask: none; }
     .chart-area { display: none; }
 }

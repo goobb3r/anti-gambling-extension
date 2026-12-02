@@ -8,6 +8,9 @@ let state;
 let recentEvents = [];
 let recentDay = null;
 let clearChartDay;
+let selectedMetric = null;
+const metricCards = [...document.querySelectorAll('.metrics [data-metric]')];
+const showAllLines = $('#chart-all');
 const dateKey = date => `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
 const recentDateFormat = new Intl.DateTimeFormat(undefined, {dateStyle: 'medium'});
 const percentage = new Intl.NumberFormat(undefined, {
@@ -26,7 +29,7 @@ function activityTotals(events) {
 function renderMetrics(events, previousEvents, days) {
   const totals = activityTotals(events);
   const previousTotals = activityTotals(previousEvents);
-  for (const card of document.querySelectorAll('[data-metric]')) {
+  for (const card of metricCards) {
     const metric = card.dataset.metric;
     const current = totals[metric];
     const previous = previousTotals[metric];
@@ -53,10 +56,14 @@ function renderActivity() {
   const events = state.events.filter(e => e.startedAt >= start && e.startedAt < endExclusive && e.startedAt <= now).sort((a,b) => b.startedAt-a.startedAt);
   const previousEvents = state.events.filter(e => e.startedAt >= previousStart.getTime() && e.startedAt < start);
   renderMetrics(events, previousEvents, days);
-  const counts = new Map();
-  for (const e of events) {const key = dateKey(new Date(e.startedAt)); counts.set(key, (counts.get(key) || 0) + 1);}
+  const eventsByDay = Map.groupBy(events, event => dateKey(new Date(event.startedAt)));
+  const activityDays = dates.map(date => ({date, counts: activityTotals(eventsByDay.get(dateKey(date)) ?? [])}));
+  const visibleMetrics = metricCards.filter(card => !card.hidden).map(card => card.dataset.metric);
+  if (!visibleMetrics.includes(selectedMetric)) selectedMetric = null;
+  for (const card of metricCards) card.setAttribute('aria-pressed', String(card.dataset.metric === selectedMetric));
+  showAllLines.setAttribute('aria-pressed', String(selectedMetric === null));
   if (recentDay && (recentDay < start || recentDay > end)) recentDay = null;
-  clearChartDay = renderActivityChart($('#chart'), dates.map(date => ({date, count: counts.get(dateKey(date)) || 0})),
+  clearChartDay = renderActivityChart($('#chart'), activityDays, selectedMetric ? [selectedMetric] : visibleMetrics,
     recentDay, date => {
       recentDay = date;
       renderRecent();
@@ -189,12 +196,22 @@ const recentLimit = bindDashboardDropdown($('#recent-limit'), $('#recent-limit-o
   recentLimit.select(choice);
   renderRecent();
 });
+for (const card of metricCards) card.addEventListener('click', () => {
+  if (!state) return;
+  selectedMetric = selectedMetric === card.dataset.metric ? null : card.dataset.metric;
+  renderActivity();
+});
+showAllLines.addEventListener('click', () => {
+  if (!selectedMetric) return;
+  selectedMetric = null;
+  renderActivity();
+});
 $('#clear-recent-day').addEventListener('click', () => {
   clearRecentDay();
   $('#recent-heading').focus({preventScroll: true});
 });
 document.addEventListener('click', event => {
-  if (recentDay && !event.target.closest('#chart, #recent-activity')) clearRecentDay();
+  if (recentDay && !event.target.closest('#chart, #recent-activity, .metrics .metric, #chart-all')) clearRecentDay();
 });
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local') return;
