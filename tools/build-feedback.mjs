@@ -13,9 +13,21 @@ for (const entry of ['pages', 'scripts', 'styles', 'assets']) {
 const manifest = JSON.parse(await readFile(path.join(root, 'manifest.json'), 'utf8'));
 manifest.name += ' (Feedback development)';
 await writeFile(path.join(output, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
+
+// The generated worker seeds sample data before serving development state.
+const workerPath = path.join(output, manifest.background.service_worker);
+const worker = await readFile(workerPath, 'utf8');
+const stateReader = 'async function readState() {';
+if (!worker.includes(stateReader)) throw new Error('Could not locate the development worker state reader.');
+await writeFile(workerPath, "import {seedDemoData} from './seed-demo.js';\n" +
+    worker.replace(stateReader, stateReader + '\n  await seedDemoData(syncRules);'));
+
 await build({
-    entryPoints: [path.join(root, 'tools/feedback.jsx')],
-    outfile: path.join(output, 'scripts/feedback.js'),
+    entryPoints: {
+        feedback: path.join(root, 'tools/feedback.jsx'),
+        'seed-demo': path.join(root, 'tools/demo/seed.js'),
+    },
+    outdir: path.join(output, 'scripts'),
     bundle: true,
     format: 'esm',
     platform: 'browser',

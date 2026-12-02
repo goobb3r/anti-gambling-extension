@@ -36,7 +36,9 @@ Use `example.com` as a custom blocked domain so testing does not require opening
 
 ## Visual feedback during development
 
-Agentation is available in a separate development copy of Steady. Install development dependencies with `pnpm install`, then run `pnpm dev:feedback` (or `npm run dev:feedback`). Load the generated `.dev-extension` folder using **Load unpacked** at `chrome://extensions`. Disable the regular Steady extension while testing this copy to avoid overlapping blockers. This copy has its own settings and activity; add `example.com` and save your test plan there.
+Agentation is available in a separate development copy of Steady. Install development dependencies with `pnpm install`, then run `pnpm dev:feedback` (or `npm run dev:feedback`). Load the generated `.dev-extension` folder using **Load unpacked** at `chrome://extensions`. Disable the regular Steady extension while testing this copy to avoid overlapping blockers.
+
+The development copy loads built-in sample visits and check-ins once. It keeps existing development activity and only creates a sample plan if you haven't saved one. The sample plan includes `example.com` so you can test the pause screen. To start a fresh demo, use **Delete all data & reset** in the development copy, then reload it at `chrome://extensions`.
 
 Open a Steady screen, activate the Agentation toolbar, click an element, and add a note. Use its Copy action and paste the feedback into this chat. No server endpoint or live agent connection is configured. Annotations stay in the browser until you deliberately share them. The popup closes when it loses focus, so copy its feedback before switching back to this chat.
 

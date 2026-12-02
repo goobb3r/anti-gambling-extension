@@ -1,28 +1,81 @@
 import {$, request, report, setContactButton, SUPPORT, setButtonLabel} from './ui.js';
 import {CHECKIN_QUESTIONS} from './checkin-questions.js';
 import {renderActivityChart} from './activity-chart.js';
+import {activityPeriodBounds, bindActivityPeriod} from './activity-period.js';
+import {bindCheckinRadar} from './checkin-radar.js';
+import {bindDashboardDropdown} from './dashboard-dropdown.js';
 let state;
+let recentEvents = [];
 const dateKey = date => `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+const percentage = new Intl.NumberFormat(undefined, {
+  style: 'percent', minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: 'exceptZero'
+});
+const number = new Intl.NumberFormat();
+
+function activityTotals(events) {
+  return {
+    interruptions: events.length,
+    left: events.filter(event => event.actions.includes('left')).length,
+    continued: events.filter(event => event.actions.includes('continued')).length
+  };
+}
+
+function renderMetrics(events, previousEvents, days) {
+  const totals = activityTotals(events);
+  const previousTotals = activityTotals(previousEvents);
+  for (const card of document.querySelectorAll('[data-metric]')) {
+    const metric = card.dataset.metric;
+    const current = totals[metric];
+    const previous = previousTotals[metric];
+    const change = card.querySelector('.metric-change');
+    const icon = change.querySelector('svg');
+    const label = change.querySelector('span');
+    const difference = current - previous;
+    card.querySelector('strong').textContent = number.format(current);
+    change.dataset.direction = previous && difference ? (difference > 0 ? 'up' : 'down') : 'flat';
+    icon.toggleAttribute('hidden', change.dataset.direction === 'flat');
+    label.textContent = previous ? percentage.format(difference / previous) : current ? 'No baseline' : 'No change';
+    change.hidden = false;
+    const baseline = card.querySelector('.metric-baseline');
+    baseline.textContent = `${number.format(previous)} in previous ${days === 1 ? 'day' : `${days} days`}`;
+    baseline.hidden = false;
+  }
+}
+
 function renderActivity() {
-  const days = Number($('#period').value);
-  const today = new Date(); today.setHours(0, 0, 0, 0);
-  const dates = Array.from({length: days}, (_, i) => {const d = new Date(today); d.setDate(d.getDate() - days + 1 + i); return d;});
+  const {start, end, days} = activityRange();
+  const dates = Array.from({length: days}, (_, i) => {const d = new Date(start); d.setDate(d.getDate() + i); return d;});
   const now = Date.now();
-  const events = state.events.filter(e => e.startedAt >= dates[0].getTime() && e.startedAt <= now).sort((a,b) => b.startedAt-a.startedAt);
-  $('#interruptions').textContent = events.length;
-  $('#left').textContent = events.filter(e => e.actions.includes('left')).length;
-  $('#continued').textContent = events.filter(e => e.actions.includes('continued')).length;
+  const {previousStart, endExclusive} = activityPeriodBounds({start, end, days});
+  const events = state.events.filter(e => e.startedAt >= start && e.startedAt < endExclusive && e.startedAt <= now).sort((a,b) => b.startedAt-a.startedAt);
+  const previousEvents = state.events.filter(e => e.startedAt >= previousStart.getTime() && e.startedAt < start);
+  renderMetrics(events, previousEvents, days);
   const counts = new Map();
   for (const e of events) {const key = dateKey(new Date(e.startedAt)); counts.set(key, (counts.get(key) || 0) + 1);}
   renderActivityChart($('#chart'), dates.map(date => ({date, count: counts.get(dateKey(date)) || 0})));
-  $('#chart-description').textContent = `${dates[0].toLocaleDateString(undefined, {month:'short', day:'numeric'})} – ${today.toLocaleDateString(undefined, {month:'short', day:'numeric'})}`;
+  const year = start.getFullYear() === new Date(now).getFullYear() ? undefined : 'numeric';
+  const format = new Intl.DateTimeFormat(undefined, {month: 'short', day: 'numeric', year});
+  $('#chart-description').textContent = format.formatRange(start, end);
   $('#chart-empty').hidden = events.length > 0;
-  $('#recent-empty').hidden = events.length > 0; $('#recent-table').hidden = !events.length;
-  const shown = Math.min(5, events.length);
-  $('#recent-count').textContent = !events.length ? '' : events.length > shown ? `Latest ${shown} of ${events.length}` : `Latest ${shown}`;
+  recentEvents = events;
+  renderRecent();
+}
+
+function renderRecent() {
+  const total = recentEvents.length;
+  const limit = recentLimit.selected.dataset.limit;
+  const shown = limit === 'all' ? total : Math.min(Number(limit), total);
+  $('#recent-empty').hidden = total > 0;
+  $('#recent-table').hidden = !total;
+  $('#recent-limit-picker').hidden = !total;
+  if (!total) recentLimit.show(null);
+  const text = limit === 'all' ? `All ${number.format(total)}` :
+    shown < total ? `Latest ${number.format(shown)} of ${number.format(total)}` : `Latest ${number.format(shown)}`;
+  const count = $('#recent-count');
+  if (count.textContent !== text) count.textContent = text;
   $('#recent').replaceChildren();
   const actions = {left:'Left the site', activity:'Tried your next step', contact:'Opened an email draft', support:'Opened a support page', continued:'Continued onto the site'};
-  for (const event of events.slice(0,5)) {
+  for (const event of recentEvents.slice(0, shown)) {
     const row = document.createElement('tr');
     const site = document.createElement('td'); site.className = 'site-cell'; site.textContent = event.site;
     const when = document.createElement('td'); when.textContent = new Date(event.startedAt).toLocaleString(undefined, {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'});
@@ -38,7 +91,8 @@ async function load() {
   const reminder = settings.reason?.trim() || '';
   $('#reason').textContent = reminder;
   $('#reason').hidden = !reminder;
-  $('#add-reminder').hidden = Boolean(reminder);
+  $('#reminder-prompt').hidden = Boolean(reminder);
+  $('#reminder-link').textContent = reminder ? 'Edit reminder' : 'Add your reminder';
   $('#next-step').textContent = settings.activity;
   $('#protection-badge').textContent = settings.enabled ? 'On' : 'Off';
   $('#protection-badge').classList.toggle('off', !settings.enabled);
@@ -56,31 +110,48 @@ async function loadCheckins() {
   const list = $('#checkin-history-list');
   try {
     const checkins = await request('checkin-history');
-    const format = new Intl.DateTimeFormat(undefined, {dateStyle: 'medium', timeStyle: 'short'});
+    const dateFormat = new Intl.DateTimeFormat(undefined, {dateStyle: 'medium'});
+    const timeFormat = new Intl.DateTimeFormat(undefined, {timeStyle: 'short'});
     list.replaceChildren(...checkins.map(({question = 'urge', answer, rating, recordedAt}) => {
       const definition = CHECKIN_QUESTIONS[question];
       const row = document.createElement('li');
       const entry = document.createElement('div');
+      entry.className = 'checkin-history-entry';
       const questionLabel = document.createElement('span');
       questionLabel.className = 'checkin-history-question';
       questionLabel.textContent = definition.label;
       const label = document.createElement('strong');
+      label.className = 'checkin-history-answer';
       label.textContent = definition.options[answer ?? rating];
       entry.append(questionLabel, label);
       const time = document.createElement('time');
       time.dateTime = new Date(recordedAt).toISOString();
-      time.textContent = format.format(recordedAt);
+      const dateLabel = document.createElement('span');
+      dateLabel.textContent = dateFormat.format(recordedAt);
+      const timeLabel = document.createElement('span');
+      timeLabel.textContent = timeFormat.format(recordedAt);
+      time.append(dateLabel, ' ', timeLabel);
       row.append(entry, time);
       return row;
     }));
     list.hidden = checkins.length === 0;
-    status.textContent = checkins.length ? 'Latest first. Answers are saved in this browser.' : 'No check-ins recorded yet.';
+    status.textContent = checkins.length ? 'All saved responses, latest first.' : 'No check-ins recorded yet.';
+    checkinRadar.update(checkins);
   } catch {
     list.hidden = true;
     status.textContent = 'Check-in history couldn’t load. Refresh the page to try again.';
+    checkinRadar.update(null);
   }
 }
-$('#period').addEventListener('change', () => {if(state) renderActivity();});
+const activityRange = bindActivityPeriod(() => {
+  if (state) renderActivity();
+  checkinRadar.render();
+});
+const checkinRadar = bindCheckinRadar(activityRange);
+const recentLimit = bindDashboardDropdown($('#recent-limit'), $('#recent-limit-options'), choice => {
+  recentLimit.select(choice);
+  renderRecent();
+});
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local') return;
   if (changes.settings || changes.events) load().catch(report);

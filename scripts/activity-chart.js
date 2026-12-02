@@ -3,6 +3,9 @@ const PLOT_WIDTH = 1000;
 const PLOT_HEIGHT = 200;
 const SCALE_HEIGHT = 160;
 const SWEEP_RESPONSE_MS = 210;
+const SNAP_RESPONSE_MS = 65;
+const SNAP_ENTER_PX = 14;
+const SNAP_EXIT_PX = 20;
 const dateFormat = new Intl.DateTimeFormat(undefined, {month: 'short', day: 'numeric'});
 const weekdayFormat = new Intl.DateTimeFormat(undefined, {weekday: 'short'});
 
@@ -98,14 +101,19 @@ export function renderActivityChart(chart, days) {
   const labels = element('div', 'chart-dates');
   labels.setAttribute('aria-hidden', 'true');
   const targets = element('div', 'chart-targets');
-  const weekly = days.length === 7;
-  targets.classList.toggle('is-dense', !weekly);
+  const showEveryDay = days.length <= 7;
+  const labelIndices = new Set(Array.from({length: 6}, (_, index) => Math.round(index * (days.length - 1) / 5)));
+  targets.classList.toggle('is-dense', !showEveryDay);
+  labels.classList.toggle('is-dense', !showEveryDay);
   targets.style.setProperty('--chart-days', days.length);
   const sweep = element('div', 'chart-sweep');
   sweep.setAttribute('aria-hidden', 'true');
   sweep.hidden = true;
-  const sweepLabel = element('span', 'chart-sweep-label');
-  sweep.append(element('span', 'chart-sweep-guide'), sweepLabel);
+  const sweepCard = element('div', 'chart-sweep-card');
+  const sweepDate = element('span', 'chart-tooltip-date');
+  const sweepCount = element('strong', 'chart-tooltip-count');
+  sweepCard.append(sweepDate, sweepCount);
+  sweep.append(element('span', 'chart-sweep-guide'), sweepCard);
   const last = points.at(-1);
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let sweepX = last.x;
@@ -113,19 +121,22 @@ export function renderActivityChart(chart, days) {
   let frame = 0;
   let previousTime = 0;
   let labelIndex = -1;
-  let returning = false;
+  let snappedIndex = -1;
+  let cardRange = 0;
 
   function drawSweep() {
     const split = `${sweepX / PLOT_WIDTH * 100}%`;
     fullStop.setAttribute('offset', split);
     dimStop.setAttribute('offset', split);
     sweep.style.setProperty('--sweep-x', split);
-    const index = returning ? points.length - 1 : Math.floor(sweepX / PLOT_WIDTH * points.length);
-    if (index !== labelIndex) {
-      const {count} = points[index];
-      sweepLabel.textContent = `${count} ${count === 1 ? 'interruption' : 'interruptions'}`;
-      labelIndex = index;
+    const showCard = snappedIndex !== -1 && Math.abs(targetX - sweepX) <= cardRange;
+    if (showCard && snappedIndex !== labelIndex) {
+      const {date, count} = points[snappedIndex];
+      sweepDate.textContent = dateFormat.format(date);
+      sweepCount.textContent = `${count} ${count === 1 ? 'interruption' : 'interruptions'}`;
+      labelIndex = snappedIndex;
     }
+    sweepCard.classList.toggle('is-visible', showCard);
   }
 
   function animateSweep(time) {
@@ -133,7 +144,8 @@ export function renderActivityChart(chart, days) {
     const remaining = targetX - sweepX;
     const elapsed = previousTime ? time - previousTime : 1000 / 60;
     const settled = reducedMotion.matches || Math.abs(remaining) < 2;
-    sweepX = settled ? targetX : sweepX + remaining * (1 - Math.exp(-elapsed / SWEEP_RESPONSE_MS));
+    const response = snappedIndex === -1 ? SWEEP_RESPONSE_MS : SNAP_RESPONSE_MS;
+    sweepX = settled ? targetX : sweepX + remaining * (1 - Math.exp(-elapsed / response));
     drawSweep();
     previousTime = settled ? 0 : time;
     if (!settled) frame = requestAnimationFrame(animateSweep);
@@ -144,8 +156,11 @@ export function renderActivityChart(chart, days) {
     frame = 0;
     previousTime = 0;
     sweepX = last.x;
+    snappedIndex = -1;
+    sweepCard.classList.remove('is-visible');
     sweep.hidden = true;
     plot.removeAttribute('data-sweeping');
+    plot.removeAttribute('data-hovering');
   }
   const tooltips = points.map(({date, count, x, y}) => {
     const tooltip = element('div', 'chart-tooltip');
@@ -179,9 +194,10 @@ export function renderActivityChart(chart, days) {
     button.style.setProperty('--point-y', `${y / PLOT_HEIGHT * 100}%`);
     button.setAttribute('aria-label', `${dateFormat.format(date)}, ${count} ${count === 1 ? 'interruption' : 'interruptions'}`);
     button.append(element('span', 'chart-marker'));
-    if (weekly || index % 6 === 0 || index === points.length - 1) {
-      const label = element('span', 'chart-date', weekly ? weekdayFormat.format(date) : date.getDate());
-      label.style.left = `${x / PLOT_WIDTH * 100}%`;
+    if (showEveryDay || labelIndices.has(index)) {
+      const label = element('span', 'chart-date', showEveryDay ? weekdayFormat.format(date) : dateFormat.format(date));
+      const position = `${x / PLOT_WIDTH * 100}%`;
+      label.style.left = showEveryDay ? position : `clamp(1.5rem, ${position}, 100% - 1.5rem)`;
       labels.append(label);
     }
     return button;
@@ -219,9 +235,17 @@ export function renderActivityChart(chart, days) {
   }
   plot.addEventListener('pointermove', event => {
     if (event.pointerType !== 'mouse') return;
+    plot.toggleAttribute('data-hovering', true);
     const {left, width} = plot.getBoundingClientRect();
-    targetX = Math.max(points[0].x, Math.min(last.x, (event.clientX - left) / width * PLOT_WIDTH));
-    returning = false;
+    const unitsPerPixel = PLOT_WIDTH / width;
+    const cursorX = (event.clientX - left) * unitsPerPixel;
+    const spacing = PLOT_WIDTH / points.length;
+    const index = Math.max(0, Math.min(points.length - 1, Math.floor(cursorX / spacing)));
+    const point = points[index];
+    const radius = index === snappedIndex ? SNAP_EXIT_PX : SNAP_ENTER_PX;
+    snappedIndex = Math.abs(cursorX - point.x) <= Math.min(radius * unitsPerPixel, spacing * 0.42) ? index : -1;
+    cardRange = Math.min(8 * unitsPerPixel, spacing * 0.24);
+    targetX = snappedIndex === -1 ? Math.max(points[0].x, Math.min(last.x, cursorX)) : point.x;
     if (sweep.hidden) {
       drawSweep();
       sweep.hidden = false;
@@ -231,12 +255,14 @@ export function renderActivityChart(chart, days) {
   });
   plot.addEventListener('pointerleave', event => {
     if (event.pointerType !== 'mouse' || sweep.hidden) return;
+    plot.removeAttribute('data-hovering');
     if (targets.querySelector(':focus-visible')) {
       hideSweep();
       return;
     }
     targetX = last.x;
-    returning = true;
+    snappedIndex = -1;
+    sweepCard.classList.remove('is-visible');
     if (!frame) frame = requestAnimationFrame(animateSweep);
   });
   targets.addEventListener('focusout', event => {

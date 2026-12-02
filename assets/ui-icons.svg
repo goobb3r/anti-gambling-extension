@@ -9,4 +9,5 @@
     <symbol id="mail" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect vector-effect="non-scaling-stroke" x="3" y="4" width="14" height="12" rx="2"/><path vector-effect="non-scaling-stroke" d="m3 6 7 5 7-5"/></symbol>
     <symbol id="support" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path vector-effect="non-scaling-stroke" d="M5 12H4a2 2 0 0 1-2-2V9a8 8 0 0 1 16 0v1a2 2 0 0 1-2 2h-1M5 8v6M15 8v6a3 3 0 0 1-3 3h-2"/></symbol>
     <symbol id="check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path vector-effect="non-scaling-stroke" d="m4 10 4 4 8-8"/></symbol>
+    <symbol id="trend" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path vector-effect="non-scaling-stroke" d="m3 14 5-5 3 3 6-7m-5 0h5v5"/></symbol>
 </svg>

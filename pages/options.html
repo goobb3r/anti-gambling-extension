@@ -40,7 +40,8 @@
                             <div class="reminder-content">
                                 <h2 id="reminder-heading">What matters to you</h2>
                                 <p id="reason" dir="auto" hidden></p>
-                                <a id="add-reminder" href="settings.html#reason" hidden>Add your reminder</a>
+                                <p id="reminder-prompt">What would you like to make more room for?</p>
+                                <a id="reminder-link" href="settings.html#reason">Add your reminder</a>
                             </div>
                         </section>
                         <div class="plan-details">
@@ -68,22 +69,74 @@
                         <section class="activity-panel" aria-labelledby="activity-heading">
                             <div class="overview-heading">
                                 <h2 id="activity-heading">Your activity</h2>
-                                <label class="period-label" for="period"><span class="sr-only">Activity period</span>
-                                    <span class="select-field"><select id="period"><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select><svg class="ui-icon select-chevron" aria-hidden="true"><use href="../assets/ui-icons.svg#chevron"></use></svg></span>
-                                </label>
+                                <div class="dashboard-dropdown">
+                                    <button id="period" class="dashboard-dropdown-trigger static" type="button" aria-expanded="false" aria-controls="period-options custom-period">
+                                        <span class="sr-only">Activity period </span><span id="period-label">Last 7 days</span>
+                                        <svg class="ui-icon dashboard-dropdown-chevron" aria-hidden="true"><use href="../assets/ui-icons.svg#chevron"></use></svg>
+                                    </button>
+                                    <div id="period-options" class="dashboard-dropdown-options" role="group" aria-label="Activity periods" inert>
+                                        <button class="static" type="button" data-days="7" aria-pressed="true">Last 7 days</button>
+                                        <button class="static" type="button" data-days="14" aria-pressed="false">Last 14 days</button>
+                                        <button class="static" type="button" data-days="30" aria-pressed="false">Last 30 days</button>
+                                        <button class="static" type="button" data-days="60" aria-pressed="false">Last 60 days</button>
+                                        <button class="static" type="button" data-days="90" aria-pressed="false">Last 90 days</button>
+                                        <button class="static" type="button" aria-controls="custom-period" aria-pressed="false">Custom range</button>
+                                    </div>
+                                    <div id="custom-period" class="period-calendar" role="group" aria-label="Custom date range" inert>
+                                        <div class="period-calendar-header">
+                                            <select id="calendar-year" aria-label="Year"></select>
+                                            <select id="calendar-month" aria-label="Month"></select>
+                                        </div>
+                                        <div class="period-calendar-nav">
+                                            <button id="calendar-previous" class="static" type="button" aria-label="Previous month"><svg class="ui-icon" aria-hidden="true"><use href="../assets/ui-icons.svg#chevron"></use></svg></button>
+                                            <span id="calendar-heading" aria-live="polite"></span>
+                                            <button id="calendar-next" class="static" type="button" aria-label="Next month"><svg class="ui-icon" aria-hidden="true"><use href="../assets/ui-icons.svg#chevron"></use></svg></button>
+                                        </div>
+                                        <table class="period-calendar-grid" role="grid" aria-labelledby="calendar-heading" aria-multiselectable="true">
+                                            <thead><tr id="calendar-weekdays"></tr></thead>
+                                            <tbody id="calendar-days"></tbody>
+                                        </table>
+                                        <p id="calendar-summary" role="status"></p>
+                                        <div class="period-calendar-actions">
+                                            <button id="calendar-clear" class="button secondary" type="button">Clear</button>
+                                            <button id="calendar-apply" class="button" type="button">Apply</button>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                             <section class="metrics" aria-label="Activity summary">
-                                <div class="metric metric-interrupt">
-                                    <span>Times Steady stepped in</span>
-                                    <strong id="interruptions">0</strong>
+                                <div class="metric" data-metric="interruptions">
+                                    <span class="metric-label">Times Steady stepped in</span>
+                                    <div class="metric-reading">
+                                        <strong id="interruptions">0</strong>
+                                        <span class="metric-change" hidden>
+                                            <svg class="metric-trend" aria-hidden="true" width="16" height="16"><use href="../assets/ui-icons.svg#trend"></use></svg>
+                                            <span></span>
+                                        </span>
+                                    </div>
+                                    <p class="metric-baseline" hidden></p>
                                 </div>
-                                <div class="metric metric-left">
-                                    <span>Times you left</span>
-                                    <strong id="left">0</strong>
+                                <div class="metric" data-metric="left">
+                                    <span class="metric-label">Times you left</span>
+                                    <div class="metric-reading">
+                                        <strong id="left">0</strong>
+                                        <span class="metric-change" hidden>
+                                            <svg class="metric-trend" aria-hidden="true" width="16" height="16"><use href="../assets/ui-icons.svg#trend"></use></svg>
+                                            <span></span>
+                                        </span>
+                                    </div>
+                                    <p class="metric-baseline" hidden></p>
                                 </div>
-                                <div class="metric metric-continued">
-                                    <span>Times you continued</span>
-                                    <strong id="continued">0</strong>
+                                <div class="metric" data-metric="continued">
+                                    <span class="metric-label">Times you continued</span>
+                                    <div class="metric-reading">
+                                        <strong id="continued">0</strong>
+                                        <span class="metric-change" hidden>
+                                            <svg class="metric-trend" aria-hidden="true" width="16" height="16"><use href="../assets/ui-icons.svg#trend"></use></svg>
+                                            <span></span>
+                                        </span>
+                                    </div>
+                                    <p class="metric-baseline" hidden></p>
                                 </div>
                             </section>
                             <section class="panel chart-panel">
@@ -107,7 +160,19 @@
                     <section class="panel recent-panel">
                         <div class="panel-heading">
                             <h2>Recent activity</h2>
-                            <span id="recent-count" class="caption"></span>
+                            <div id="recent-limit-picker" class="dashboard-dropdown" hidden>
+                                <button id="recent-limit" class="dashboard-dropdown-trigger static" type="button" aria-expanded="false" aria-controls="recent-limit-options">
+                                    <span class="sr-only">Recent activity rows </span><span id="recent-count" aria-live="polite"></span>
+                                    <svg class="ui-icon dashboard-dropdown-chevron" aria-hidden="true"><use href="../assets/ui-icons.svg#chevron"></use></svg>
+                                </button>
+                                <div id="recent-limit-options" class="dashboard-dropdown-options" role="group" aria-label="Recent activity rows" inert>
+                                    <button class="static" type="button" data-limit="5" aria-pressed="true">Show 5</button>
+                                    <button class="static" type="button" data-limit="10" aria-pressed="false">Show 10</button>
+                                    <button class="static" type="button" data-limit="25" aria-pressed="false">Show 25</button>
+                                    <button class="static" type="button" data-limit="50" aria-pressed="false">Show 50</button>
+                                    <button class="static" type="button" data-limit="all" aria-pressed="false">Show all</button>
+                                </div>
+                            </div>
                         </div>
                         <div id="recent-empty" class="empty-state">
                             <h3>No recent activity</h3>
@@ -133,13 +198,43 @@
                             </table>
                         </div>
                     </section>
-                    <details class="activity-help checkin-history">
-                        <summary>Check-in history</summary>
-                        <div class="activity-help-content">
-                            <p id="checkin-history-status" role="status">Loading check-ins…</p>
-                            <ul id="checkin-history-list" tabindex="0" aria-label="Saved check-ins" hidden></ul>
+                    <section class="panel checkin-history" aria-labelledby="checkin-history-heading">
+                        <div class="checkin-history-header">
+                            <div>
+                                <h2 id="checkin-history-heading">Check-in history</h2>
+                                <p class="caption">Share of answers by response. Uses the activity date range.</p>
+                            </div>
+                            <div class="checkin-question">
+                                <label class="sr-only" for="checkin-question">Check-in question</label>
+                                <select id="checkin-question"></select>
+                            </div>
                         </div>
-                    </details>
+                        <p id="checkin-chart-status" class="caption" role="status">Loading check-ins…</p>
+                        <div id="checkin-chart" class="checkin-chart" hidden>
+                            <svg id="checkin-radar" class="checkin-radar" viewBox="0 0 360 284" aria-hidden="true"></svg>
+                            <table class="checkin-comparison" aria-label="Check-in answer counts and percentages">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Response</th>
+                                        <th scope="col" class="checkin-current">Selected period</th>
+                                        <th scope="col" class="checkin-previous">Previous period</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="checkin-comparison"></tbody>
+                                <tfoot id="checkin-totals"></tfoot>
+                            </table>
+                        </div>
+                        <details class="activity-help checkin-entries">
+                            <summary>
+                                Individual responses
+                                <svg class="ui-icon" aria-hidden="true"><use href="../assets/ui-icons.svg#chevron"></use></svg>
+                            </summary>
+                            <div class="checkin-entries-content">
+                                <p id="checkin-history-status" role="status">Loading check-ins…</p>
+                                <ul id="checkin-history-list" tabindex="0" aria-label="Saved check-ins" hidden></ul>
+                            </div>
+                        </details>
+                    </section>
                     <details class="activity-help">
                         <summary>How activity is counted</summary>
                         <div class="activity-help-content">
