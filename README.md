@@ -10,6 +10,8 @@ A dependency-free Chrome Manifest V3 extension for interrupting visits to listed
 4. Settings opens on first installation. Stop gambling is enabled by default; choose Stop gambling or Reduce gambling, reminder, coping action, optional email contact, and resource region. Save the plan.
 5. Pin Steady from Chrome's Extensions menu for quick access.
 
+For a dashboard preloaded with sample activity, follow the [feedback development setup](#preview-the-feedback-development-extension).
+
 ## Dashboard and settings
 
 **Your plan** is the dashboard: your personal reminder, protection status, domain count, coping action, support links, daily interruption chart, and five most recent episodes. Use the period selector to view the last 7 or 30 calendar days, including today, in your browser's local timezone. Data updates when activity or settings change. All figures use real local records; a new installation displays an empty state.
@@ -34,15 +36,48 @@ Use `example.com` as a custom blocked domain so testing does not require opening
 - Clear activity: counts disappear but the plan and current deadline remain. Reset: personal data is deleted and default blocking restored.
 - Check the extension card and service-worker console for errors.
 
-## Visual feedback during development
+## Preview the feedback development extension
 
-Agentation is available in a separate development copy of Steady. Install development dependencies with `pnpm install`, then run `pnpm dev:feedback` (or `npm run dev:feedback`). Load the generated `.dev-extension` folder using **Load unpacked** at `chrome://extensions`. Disable the regular Steady extension while testing this copy to avoid overlapping blockers.
+The feedback development build includes a sample plan, demo visits and check-ins, and the Agentation toolbar. The demo loads on first use in a fresh Chrome profile. Build the extension on each computer from the repository source.
 
-The development copy loads built-in sample visits and check-ins once. It keeps existing development activity and only creates a sample plan if you haven't saved one. The sample plan includes `example.com` so you can test the pause screen. To start a fresh demo, use **Delete all data & reset** in the development copy, then reload it at `chrome://extensions`.
+### 1. Get the source on the preview computer
 
-Open a Steady screen, activate the Agentation toolbar, click an element, and add a note. Use its Copy action and paste the feedback into this chat. No server endpoint or live agent connection is configured. Annotations stay in the browser until you deliberately share them. The popup closes when it loses focus, so copy its feedback before switching back to this chat.
+Use a current desktop version of Chrome and install Node.js LTS, which includes `npm` and `npx`. [Download Node.js](https://nodejs.org/en/download/)
 
-After source edits, run the feedback build again and reload the development extension. The normal project folder never loads the toolbar. Do not distribute `.dev-extension`; it includes development tools and React. Browser annotation and clipboard behavior still need a manual check in Chrome.
+If you want to preview changes from another computer, push the commits you want to try to GitHub first. Once the repository is public, choose **Code → Download ZIP** and extract it. [Steady on GitHub](https://github.com/goobb3r/anti-gambling-extension)
+
+If you have Git installed, you can clone the repository instead.
+
+```sh
+git clone https://github.com/goobb3r/anti-gambling-extension.git
+cd anti-gambling-extension
+```
+
+### 2. Build the feedback copy
+
+Open a terminal in the folder containing `package.json` and `pnpm-lock.yaml`. Run both commands from that folder.
+
+```sh
+npx --yes pnpm@11.25.0 install --frozen-lockfile
+npm run dev:feedback
+```
+
+The build prints `Feedback extension ready` and the path to the generated `.dev-extension` folder. That folder contains the Chrome manifest, the toolbar, and the demo data bundle.
+
+### 3. Load it in Chrome
+
+1. Open `chrome://extensions` and turn on **Developer mode**.
+2. Click **Load unpacked** and select the generated `.dev-extension` folder. The extension card should say **Steady — on your terms (Feedback development)**. [Chrome's unpacked extension guide](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked)
+3. If Settings opens automatically, click **Your plan** in its sidebar. You can also open **Steady** from Chrome's Extensions menu and click **Open my plan & activity**.
+4. Look for sample counts under **Your activity** and saved answers under **Check-in history**. The sample data is added automatically and dated relative to the day it is loaded. Open `https://example.com` in that Chrome profile if you also want to preview the interruption page.
+
+Use a separate Chrome profile if you have the regular Steady extension installed, or disable the regular copy in the preview profile to avoid overlapping blockers.
+
+### Preview again or share feedback
+
+- After updating the source, run `npm run dev:feedback` again. Click **Reload** on the feedback development card at `chrome://extensions`, then refresh any open Steady pages. Keep `.dev-extension` local to the preview computer.
+- To start the demo over, use a fresh Chrome profile. If you want to clear what you recorded in the development copy, choose **Delete all data & reset** in its Settings, then reload the extension to seed a new demo.
+- To leave a note, open a Steady screen, activate the Agentation toolbar, select an element, and add your feedback. Use **Copy** to share the note. If you're annotating the popup, copy the note before switching windows because the popup closes when it loses focus.
 
 ## Automated checks
 
